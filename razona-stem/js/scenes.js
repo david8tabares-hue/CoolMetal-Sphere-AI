@@ -438,12 +438,12 @@
       crystalShape('#8B5CF6', 'class="logo-crystal lc2" transform="translate(790,190) scale(1.6)"') +
       crystalShape('#FFD76A', 'class="logo-crystal lc3" transform="translate(180,90) scale(.9)"') +
       crystalShape('#10B981', 'class="logo-crystal lc4" transform="translate(720,90) scale(.9)"') +
-      '<text class="logo-razona" x="450" y="205" text-anchor="middle" font-family="\'Trajan Pro\',\'Cinzel\',\'Book Antiqua\',\'Palatino Linotype\',Georgia,serif" font-weight="700" font-size="132" letter-spacing="8" fill="url(#' + g + 'gold)" stroke="#5A3E0E" stroke-width="2" filter="url(#' + g + 'glow)">RAZONA</text>' +
+      '<text class="logo-razona" x="450" y="205" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="140" letter-spacing="8" fill="url(#' + g + 'gold)" stroke="#5A3E0E" stroke-width="2" filter="url(#' + g + 'glow)">RAZONA</text>' +
       '<g class="logo-stem"><path d="M300 236 L380 236 M520 236 L600 236" stroke="url(#' + g + 'stem)" stroke-width="2"/>' +
-      '<text x="450" y="262" text-anchor="middle" font-family="\'Book Antiqua\',\'Palatino Linotype\',Georgia,serif" font-weight="700" font-size="58" letter-spacing="22" fill="url(#' + g + 'stem)" filter="url(#' + g + 'glow)">STEM</text></g>' +
+      '<text x="450" y="262" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="58" letter-spacing="22" fill="url(#' + g + 'stem)" filter="url(#' + g + 'glow)">STEM</text></g>' +
       '<g class="logo-sub"><path d="M330 306 L432 306 M468 306 L570 306" stroke="#D4AF37" stroke-opacity=".7" stroke-width="1.5"/><path d="M450 296 L460 306 L450 316 L440 306 Z" fill="#FFD76A"/><circle cx="326" cy="306" r="2.5" fill="#D4AF37"/><circle cx="574" cy="306" r="2.5" fill="#D4AF37"/></g>' +
       '<g class="logo-sparks" fill="#FFF6D8"><path d="M250 120 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/><path d="M660 300 l2 7 7 2 -7 2 -2 7 -2 -7 -7 -2 7 -2z"/><path d="M640 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><circle cx="300" cy="320" r="2"/><circle cx="600" cy="140" r="2"/></g>' +
-      (opts.subtitle ? '<text x="450" y="370" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="22" fill="#D4AF37">El misterio de los cuatro cristales de Hogwarts</text>' : '') +
+      (opts.subtitle ? '<text x="450" y="370" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" fill="#D4AF37">El misterio de los cuatro cristales de Hogwarts</text>' : '') +
       '</svg>';
   }
 
@@ -507,7 +507,7 @@
     return '<svg class="badge-svg" viewBox="0 0 80 90" aria-hidden="true" focusable="false">' +
       '<path d="M40 4 L72 16 L72 46 C72 66 56 80 40 86 C24 80 8 66 8 46 L8 16 Z" fill="#0B1230" stroke="' + c + '" stroke-width="4"/>' +
       '<path d="M40 12 L64 21 L64 46 C64 61 52 72 40 77 C28 72 16 61 16 46 L16 21 Z" fill="' + c + '" opacity="' + (locked ? '.15' : '.22') + '"/>' +
-      '<text x="40" y="56" text-anchor="middle" font-size="30" fill="' + (locked ? '#5B6178' : '#F5E6C8') + '" font-family="Georgia,serif">' + glyph + '</text></svg>';
+      '<text x="40" y="56" text-anchor="middle" font-size="30" fill="' + (locked ? '#5B6178' : '#F5E6C8') + '" font-family="Fredoka,Nunito,sans-serif">' + glyph + '</text></svg>';
   }
 
   /* ---------------------------------------------------------------------

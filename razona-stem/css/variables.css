@@ -2,6 +2,11 @@
    RAZONA STEM — variables.css
    Paleta cromática oficial del proyecto (sección 07) y tokens de diseño.
    ========================================================================= */
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/fonts/fredoka-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/fredoka-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/nunito-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/nunito-latin-700-normal.woff2') format('woff2'); }
+
 :root {
   /* Paleta */
   --negro-magico: #050814;      /* fondos profundos */
@@ -29,9 +34,10 @@
   --warn: #F59E0B;
   --danger: #F87171;
 
-  /* Tipografía (fuentes del sistema: sin descargas externas) */
-  --font-display: 'Trajan Pro', 'Cinzel', 'Book Antiqua', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-body: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Tipografía (v1.4): fuentes redondeadas de estilo caricatura incluidas en
+     el sitio (assets/fonts, licencia OFL): se ven igual en todos los equipos. */
+  --font-display: 'Fredoka', 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
   --font-mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
   --fs-base: 16px;
   --fs-xs: 0.78rem;

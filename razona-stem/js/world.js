@@ -50,6 +50,19 @@
     el.style.zIndex = String(20 + Math.round((1 - y) * 60));
   }
 
+  /* v1.4: lo que se mueve en cada fotograma (personaje y villanos) se coloca
+     con la propiedad `translate` en píxeles en lugar de left/bottom en %.
+     Así el navegador solo recompone la capa (GPU) y no recalcula el diseño. */
+  function placeFast(el, x, y) {
+    if (!el) return;
+    var p = el.parentElement, w = p ? p.clientWidth : 0, h = p ? p.clientHeight : 0;
+    if (!w || !h) { place(el, x, y); return; }
+    if (el.style.left !== '0px') { el.style.left = '0px'; el.style.bottom = '0px'; }
+    el.style.translate = 'calc(-50% + ' + (x * w).toFixed(1) + 'px) ' + (-(FLOOR_BOTTOM + y * FLOOR_DEPTH) / 100 * h).toFixed(1) + 'px';
+    el.style.setProperty('--depth-scale', depthScale(y).toFixed(3));
+    el.style.zIndex = String(20 + Math.round((1 - y) * 60));
+  }
+
   /* ---------- Distancias (la profundidad cuenta menos que el ancho) ---------- */
   function dist(ax, ay, bx, by) { var dx = ax - bx, dy = (ay - by) * 0.45; return Math.sqrt(dx * dx + dy * dy); }
 
@@ -90,6 +103,13 @@
     }
     var mag = Math.sqrt(vx * vx + vy * vy);
     if (manual && mag > 1) { vx /= mag; vy /= mag; }
+    // v1.4: arranque y frenado suaves (inercia breve) para que el paso se sienta natural
+    var k = Math.min(1, dt * (manual || W.target ? 14 : 18));
+    W.svx = (W.svx || 0) + (vx - (W.svx || 0)) * k;
+    W.svy = (W.svy || 0) + (vy - (W.svy || 0)) * k;
+    if (W.target) { W.svx = vx; W.svy = vy; } // las rutas automáticas llegan exactas
+    vx = W.svx; vy = W.svy;
+    if (Math.abs(vx) < 0.02 && Math.abs(vy) < 0.02) { W.svx = W.svy = 0; }
     var moving = Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02;
     if (moving) {
       W.x = clamp(W.x + vx * SPEED_X * dt, MIN_X, maxX());
@@ -139,7 +159,7 @@
         if (v.x < v.x0 - v.range) { v.x = v.x0 - v.range; v.dir = 1; }
         v.y += (v.y0 - v.y) * Math.min(1, dt * 0.8);
       }
-      place(v.el, v.x, v.y);
+      placeFast(v.el, v.x, v.y);
       v.el.classList.toggle('face-left', v.dir < 0);
       v.el.classList.toggle('chasing', chase);
       // contacto: quita energía (con enfriamiento) y empuja al personaje
@@ -242,9 +262,11 @@
   }
 
   function render() {
-    place(W.player, W.x, W.y);
+    placeFast(W.player, W.x, W.y);
     if (RS.FX && RS.FX.cameraParallax) RS.FX.cameraParallax((W.x - 0.5) * 2, (0.5 - W.y) * 0.6);
   }
+  // las posiciones en píxeles se recalculan al cambiar el tamaño de la ventana
+  window.addEventListener('resize', function () { if (W.player && W.player.isConnected) render(); });
 
   function setFacing(f) {
     if (f === W.facing) return;

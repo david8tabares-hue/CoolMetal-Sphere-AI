@@ -580,7 +580,7 @@
     var s = G.session, c = RS.Characters.get(s.characterId);
     var p = $('hud-portrait'); U.clear(p); p.appendChild(RS.Characters.portrait(c.id, { ring: c.colors.secondary }));
     $('hud-alias').textContent = s.alias;
-    $('hud-grade').textContent = gradeName(s.grade) + (s.mode === 'practice' ? ' · práctica' : '');
+    $('hud-grade').textContent = (C.grades[s.grade - 1] ? C.grades[s.grade - 1].short : gradeName(s.grade)) + (s.mode === 'practice' ? ' · práctica' : '');
     $('hud-settings').innerHTML = RS.Art.icon('gear');
     var prog = $('hud-progress'); U.clear(prog);
     s.questionIds.forEach(function (id, i) {

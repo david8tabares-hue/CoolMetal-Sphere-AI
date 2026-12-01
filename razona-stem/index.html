@@ -66,15 +66,16 @@
           <p class="menu-subtitle">El misterio de los cuatro cristales de Hogwarts</p>
           <p class="tagline">La magia más poderosa nace de tu razonamiento.</p>
           <nav class="menu-nav" aria-label="Menú principal">
-            <button type="button" class="btn-magic btn-primary" data-action="new-game">Nueva aventura</button>
-            <button type="button" class="btn-magic" id="btn-continue" data-action="continue">Continuar partida</button>
-            <button type="button" class="btn-magic" data-action="choose-character">Seleccionar personaje</button>
-            <button type="button" class="btn-magic" data-action="help">Cómo jugar</button>
-            <button type="button" class="btn-magic" data-action="leaderboard">Salón de la fama</button>
-            <button type="button" class="btn-magic" data-action="teacher">Modo docente</button>
-            <button type="button" class="btn-magic" data-action="settings">Configuración</button>
-            <button type="button" class="btn-magic" data-action="credits">Créditos</button>
-          </nav>
+          <button type="button" class="btn-magic btn-primary" data-action="new-game">¡Jugar!</button>
+          <button type="button" class="btn-magic" id="btn-continue" data-action="continue">Continuar partida</button>
+          <button type="button" class="btn-magic" data-action="help">Cómo jugar</button>
+          <button type="button" class="btn-magic" data-action="leaderboard">Récords</button>
+          <button type="button" class="btn-magic" data-action="settings">Ajustes</button>
+        </nav>
+        <div class="menu-links">
+          <button type="button" class="link-btn" data-action="teacher">Modo docente</button>
+          <button type="button" class="link-btn" data-action="credits">Créditos</button>
+        </div>
           <p id="continue-info" class="menu-note" aria-live="polite"></p>
           <p id="storage-warning" class="storage-warning" hidden>El almacenamiento local no está disponible en este navegador: la partida se mantiene solo en memoria y la persistencia no está garantizada. Exporta tus resultados al terminar.</p>
           <p class="menu-disclaimer">Proyecto educativo no oficial inspirado en el universo de Harry Potter. Sin fines comerciales.</p>
@@ -194,7 +195,7 @@
 
         <footer class="hud hud-bottom">
           <div class="hud-tools">
-            <button type="button" class="tool-btn" id="btn-spellbook" data-action="spellbook"><span class="tool-icon" data-icon="book"></span><span class="tool-label">Libro de hechizos</span><kbd>L</kbd></button>
+            <button type="button" class="tool-btn" id="btn-spellbook" data-action="spellbook"><span class="tool-icon" data-icon="book"></span><span class="tool-label">Hechizos</span><kbd>L</kbd></button>
             <div id="hud-inventory" class="inventory" role="list" aria-label="Inventario de cristales"></div>
             <button type="button" class="tool-btn ability-btn" id="btn-ability"></button>
           </div>

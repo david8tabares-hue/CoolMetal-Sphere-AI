@@ -989,3 +989,69 @@ html.reduced-motion .villain .v-art, html.reduced-motion .orb-core { animation: 
 .scene-svg .layer :is(path, rect, ellipse, polygon):not([stroke]):not(.flame):not(.win):not(.door-light) {
   stroke: #1A1424; stroke-width: 2.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke;
 }
+
+/* =========================================================================
+   v1.4 · INTERFAZ SIMPLE ESTILO CARICATURA
+   - Botones «de juguete»: color plano, contorno de tinta y sombra sólida
+     que se hunde al pulsar (respuesta táctil clara).
+   - Paneles sólidos sin backdrop-filter: el desenfoque sobre una escena
+     animada era lo más caro de pintar en equipos modestos.
+   - Sin cursivas ni mayúsculas espaciadas: lectura más fácil.
+   ========================================================================= */
+:root { --ink: #1A1424; --toon-panel: #1F2552; --toon-panel-2: #272F66; --toon-btn: #2E3878; --toon-yellow: #FFC93C; }
+
+.btn-magic { border: 3px solid var(--ink); border-radius: 16px; background: var(--toon-btn); letter-spacing: .01em; font-weight: 600;
+  box-shadow: 0 5px 0 var(--ink); transition: transform 90ms ease-out, box-shadow 90ms ease-out, background 160ms; }
+.btn-magic::before, .btn-magic::after { content: none; }
+.btn-magic:hover { transform: translateY(-2px); border-color: var(--ink); background: #3A4590; box-shadow: 0 7px 0 var(--ink); }
+.btn-magic:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn-primary { background: var(--toon-yellow); color: #2A1A00; border-color: var(--ink); text-shadow: none; }
+.btn-primary:hover { background: #FFD666; box-shadow: 0 7px 0 var(--ink); }
+.btn-danger { background: #C2413A; border-color: var(--ink); }
+.btn-magic[disabled], .btn-magic[aria-disabled="true"] { background: #232848; color: rgba(244, 238, 226, .45); box-shadow: 0 3px 0 var(--ink); }
+.icon-btn, .tool-btn, .btn-ghost { border: 3px solid var(--ink); background: var(--toon-btn); box-shadow: 0 4px 0 var(--ink); transition: transform 90ms ease-out, box-shadow 90ms ease-out; }
+.icon-btn:hover, .tool-btn:hover, .btn-ghost:hover { border-color: var(--ink); box-shadow: 0 6px 0 var(--ink); transform: translateY(-1px); }
+.icon-btn:active, .tool-btn:active, .btn-ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.tool-btn kbd { opacity: .55; font-size: .72em; }
+.ability-btn { border-color: var(--ink); background: #4B2E8F; }
+.powers-btn { background: #155E75; }
+.inventory { border: 3px solid var(--ink); background: var(--toon-panel); box-shadow: 0 4px 0 var(--ink); }
+
+/* Paneles */
+dialog .dialog-inner, .dialog-inner, .panel-ornate, .parchment, .menu-nav,
+.stage-center > .challenge, .stage-center > .crystal-award, .stage-center > .battle-intro {
+  background: var(--toon-panel); border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 8px 0 rgba(10, 8, 20, .55);
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+dialog::backdrop, .magic-dialog::backdrop { background: rgba(6, 6, 18, .72); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rune-option { border: 3px solid var(--ink); border-radius: 16px; background: var(--toon-panel-2); box-shadow: 0 4px 0 var(--ink); transition: transform 90ms ease-out, box-shadow 90ms ease-out, background 160ms; }
+.rune-option:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.rune-glyph { border: 2px solid var(--ink); }
+
+/* Tipografía: redonda, recta y legible */
+.menu-subtitle, .dlg-text, .guardian-line p, .ending-lead, .results-lead, .fb-voice, .map-whisper, .empty-note { font-style: normal; }
+.dlg-name, .hud-room, .stat-label, .eyebrow, .ch-meta, .char-house, .grade-diff, .spell-meta, .review-status { text-transform: none; letter-spacing: .02em; }
+.eyebrow { font-weight: 700; }
+.timer { font-family: var(--font-display); letter-spacing: .03em; text-shadow: 0 3px 0 var(--ink); }
+.timer[data-paused="true"] { opacity: .7; }
+.timer[data-paused="true"]::after { content: ' ⏸'; font-size: .6em; vertical-align: middle; }
+.stat-value { text-shadow: 0 2px 0 var(--ink); }
+.energy { height: 20px; border: 3px solid var(--ink); background: #0E1030; }
+.energy-fill { box-shadow: none; }
+
+/* Menú principal simplificado */
+.menu-nav { grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px; width: min(560px, 94vw); }
+.menu-nav .btn-primary, .menu-nav #btn-continue { grid-column: 1 / -1; }
+.menu-nav .btn-primary { font-size: 1.35rem; min-height: 60px; }
+.menu-nav #btn-continue[disabled] { display: none; }
+.menu-nav > .btn-magic:last-child:nth-child(even) { grid-column: auto; }
+.menu-links { display: flex; gap: 18px; justify-content: center; margin-top: 14px; }
+.link-btn { background: none; border: 0; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: var(--tap); padding: 0 6px; }
+.link-btn:hover { color: var(--dorado-luminoso); }
+.logo-wrap { filter: none; }
+
+/* Retratos y tarjetas */
+.char-card { border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.char-card:hover { box-shadow: 0 8px 0 var(--ink); }
+.hud-portrait { border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); background: #2E3470; }
+.stage-actor .figure { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .45)); }
+.vis text, .scene-svg text, .map-svg text { font-family: var(--font-display); }

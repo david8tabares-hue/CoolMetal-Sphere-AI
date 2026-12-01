@@ -139,3 +139,17 @@
   .character-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .multi-group { grid-template-columns: 1fr; }
 }
+
+/* ---------- v1.4 · Móvil: objetivos táctiles de 44 px y etiquetas visibles ---------- */
+@media (max-width: 720px) {
+  .hud-stats .icon-btn { width: var(--tap); height: var(--tap); }
+  .energy { height: 16px; min-width: 96px; }
+  .hud-alias { font-size: var(--fs-md); }
+  .hud-grade .hud-rank, .hud-grade .rank-sep { display: none; }
+  .menu-nav { grid-template-columns: 1fr 1fr; }
+  .menu-nav .btn-magic:not(.btn-primary):not(#btn-continue):last-child { grid-column: 1 / -1; }
+  /* Herramientas inferiores: icono + etiqueta corta debajo (antes solo iconos) */
+  .tool-btn { flex-direction: column; gap: 0; padding: .3em .55em; min-width: 54px; border-radius: 14px; }
+  .tool-btn .tool-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: .64rem; line-height: 1.1; white-space: nowrap; }
+  .tool-btn .tool-label.long { display: none; }
+}
