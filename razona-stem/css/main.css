@@ -1101,3 +1101,56 @@ html.mode-auto .rune-option { cursor: pointer; }
 html.reduced-motion .auto-bar::after { animation-duration: var(--auto-dur, 5s) !important; animation-iteration-count: 1 !important; }
 .dialogue .auto-bar, .ch-feedback .auto-bar { margin-left: 0; }
 html.mode-auto .dialogue, html.mode-auto .ch-feedback { cursor: pointer; }
+
+/* =========================================================================
+   v1.10 · MENOS TEXTO, MÁS ACCIÓN (modo automático)
+   ========================================================================= */
+/* Desafío: solo la pregunta, la ilustración y las respuestas */
+html.mode-auto .challenge .guardian-line, html.mode-auto .challenge .ch-meta, html.mode-auto .ch-attempts { display: none; }
+html.mode-auto .ch-question { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 700; line-height: 1.35; }
+/* Mensajes tras responder: una línea */
+html.mode-auto .ch-feedback.is-correct > p:not(.fb-title) { display: none; }
+html.mode-auto .ch-feedback.is-wrong > p:not(.fb-title):not(:nth-child(3)) { display: none; }
+html.mode-auto .ch-feedback.is-failed > p:not(.fb-title):not(:nth-child(2)):not(:nth-child(3)) { display: none; }
+html.mode-auto .ch-feedback .fb-title { font-size: 1.25rem; }
+html.mode-auto .ch-feedback.is-correct { text-align: center; }
+/* Premio del cristal: solo el cristal y su nombre */
+html.mode-auto .crystal-award > p, html.mode-auto .crystal-award .room-expl { display: none; }
+html.mode-auto .crystal-award .crystal-big { width: 140px; height: 210px; margin-inline: auto; }
+html.mode-auto .battle-intro > p:not(.eyebrow) { display: none; }
+/* Diálogo como globo de cómic, letra grande */
+html.mode-auto .dialogue .dlg-text { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 700; }
+
+/* «¡A jugar!»: cuatro fichas grandes */
+.simple-steps.tiles { grid-template-columns: repeat(2, 1fr); }
+.simple-steps.tiles li { flex-direction: column; text-align: center; gap: 6px; font-weight: 700; padding: 16px 10px; }
+.simple-steps.tiles .ss-ico { font-size: 2.6rem; width: auto; animation: fxTileIcon 1.6s ease-in-out infinite; }
+.simple-steps.tiles li:nth-child(2) .ss-ico { animation-delay: .2s; } .simple-steps.tiles li:nth-child(3) .ss-ico { animation-delay: .4s; } .simple-steps.tiles li:nth-child(4) .ss-ico { animation-delay: .6s; }
+@keyframes fxTileIcon { 0%, 100% { transform: none; } 50% { transform: translateY(-6px) scale(1.15) rotate(-6deg); } }
+
+/* Pantallas grandes: el panel a la derecha para ver al personaje reaccionar */
+@media (min-width: 1100px) {
+  html.mode-auto .stage-center { align-items: flex-end; padding-right: 3%; }
+  html.mode-auto .stage-center > .challenge { width: min(720px, 60%); }
+}
+
+/* Rayo mágico hacia la respuesta */
+.fx-bolt { position: fixed; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; pointer-events: none; z-index: 200;
+  background: radial-gradient(circle, #fff 0 25%, #C4B5FD 45%, rgba(139, 92, 246, 0) 72%);
+  box-shadow: 0 0 24px 10px rgba(167, 139, 250, .8), -18px 0 30px 4px rgba(167, 139, 250, .5);
+  transition: transform 360ms cubic-bezier(.5, 0, .7, 1); }
+.rune-option.fx-zap { animation: fxZap .45s ease-out; }
+@keyframes fxZap { 0% { filter: brightness(2.6) saturate(1.6); transform: scale(1.06); } 100% { filter: none; transform: none; } }
+
+/* Respuestas vivas: se mecen suavemente esperando el toque */
+html.mode-auto .rune-option:not([disabled]):not(.is-right):not(.is-wrong) .rune-glyph { animation: fxGlyphFloat 2.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .25s); }
+@keyframes fxGlyphFloat { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-4deg); } }
+html.mode-auto .rune-option:hover:not([disabled]) { transform: translateY(-3px) scale(1.02); }
+
+/* Racha en el HUD */
+.streak-chip { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-family: var(--font-display); font-weight: 700;
+  background: #FF7A1A; color: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); vertical-align: middle; animation: fxPopIn .4s cubic-bezier(.2, .9, .3, 1.6); }
+.streak-chip[hidden] { display: none; }
+.streak-chip .fl { display: inline-block; animation: fxFlame .5s ease-in-out infinite alternate; }
+@keyframes fxFlame { from { transform: scale(1) rotate(-6deg); } to { transform: scale(1.25) rotate(6deg); } }
+html.mode-auto .toast-achievement, html.mode-auto .toast-info, html.mode-auto .toast-ok { display: none; } /* v1.10: sin avisos de texto en automático */

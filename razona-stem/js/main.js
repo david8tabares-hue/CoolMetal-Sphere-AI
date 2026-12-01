@@ -729,6 +729,34 @@
     })(t0);
   }
 
+  /* v1.10: un rayo mágico sale de la varita (o del borde) y golpea la respuesta elegida */
+  function spellTo(target, done) {
+    if (!target || RS.FX.isReduced()) { setTimeout(done, 150); return; }
+    var wand = document.querySelector('#stage-player .wand-tip');
+    var a = wand && wand.getBoundingClientRect().width ? wand.getBoundingClientRect() : { left: 40, top: window.innerHeight - 120, width: 0, height: 0 };
+    var b = target.getBoundingClientRect();
+    var x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + 44, y1 = b.top + b.height / 2;
+    var bolt = h('div', { className: 'fx-bolt', 'aria-hidden': 'true' });
+    bolt.style.left = x0 + 'px'; bolt.style.top = y0 + 'px';
+    $('fx-layer').appendChild(bolt);
+    castPose(); RS.Audio.play('spell');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bolt.style.transform = 'translate(' + (x1 - x0) + 'px,' + (y1 - y0) + 'px) scale(1.4)'; }); });
+    setTimeout(function () {
+      if (bolt.parentNode) bolt.parentNode.removeChild(bolt);
+      RS.FX.shockwave(target, '#C4B5FD');
+      react(target, 'fx-zap', 500);
+      done();
+    }, 380);
+  }
+
+  /* v1.10: fueguito de racha junto al nombre de la sala */
+  function showStreak(n) {
+    var chip = $('streak-chip');
+    if (!chip) { chip = h('span', { id: 'streak-chip', className: 'streak-chip', 'aria-hidden': 'true' }); $('hud-room').appendChild(chip); }
+    if (n >= 2) { chip.hidden = false; chip.innerHTML = '<span class="fl">🔥</span>x' + n; chip.style.animation = 'none'; void chip.offsetWidth; chip.style.animation = ''; }
+    else chip.hidden = true;
+  }
+
   /* v1.9: reacciones de los personajes */
   function react(el, cls, ms) {
     if (!el) return;
@@ -765,6 +793,7 @@
       if (first) RS.FX.confetti(40);
       var sc = $('hud-score'); if (sc) RS.FX.pulse(sc, 'fx-bump');
       react($('stage-player'), 'cheer', 1300); react($('stage-guardian'), 'clap', 1300);
+      showStreak(st);
       RS.FX.burstAt($('stage-player'), ['#FFC93C', '#FFFFFF', '#38BDF8'], 40);
     }, 40);
   });
@@ -778,6 +807,7 @@
       if (bad) RS.FX.burstAt(bad, ['#F87171', '#1A1424'], 26);
       if (!G.session || G.session.finishedAt) return; // la derrota tiene su propio sello
       react($('stage-player'), 'sad', 1300); react($('stage-guardian'), 'nope', 1100);
+      showStreak(0);
       RS.FX.stamp(e.final ? '¡OH, NO!' : '¡CASI!', 'bad', e.final ? 'Mira la explicación' : 'Te queda otro intento');
     }, 40);
   });
@@ -1118,7 +1148,10 @@
     }, 22);
   }
 
+  /* v1.10: en automático, solo la primera frase de las dos primeras líneas */
+  function firstSentence(t) { var m = String(t).match(/^.*?[.!?…»](\s|$)/); return m ? m[0].trim() : String(t); }
   function showDialogue(lines, onDone, onShow) {
+    if (auto()) lines = lines.slice(0, 2).map(function (l) { return { who: l.who, text: firstSentence(l.text) }; });
     var center = $('stage-center');
     var i = 0;
     pauseClock();
@@ -1163,12 +1196,12 @@
     var center = openPanel('card');
     var ok = h('button', { type: 'button', className: 'btn-magic btn-primary', text: '¡Vamos!' });
     center.appendChild(h('article', { className: 'tutorial simple-card panel-ornate appear', 'aria-labelledby': 'tut-h' }, [
-      h('h2', { id: 'tut-h', text: 'Así se juega' }),
-      h('ol', { className: 'simple-steps' }, [
-        h('li', null, [h('span', { className: 'ss-ico', text: '🧠' }), h('span', { text: 'Lee el desafío y elige A, B, C o D.' })]),
-        h('li', null, [h('span', { className: 'ss-ico', text: '✌️' }), h('span', { text: 'Tienes 2 intentos. Si fallas, recibes una pista.' })]),
-        h('li', null, [h('span', { className: 'ss-ico', text: '❤️' }), h('span', { text: 'Cada error te quita energía. Si llega a 0, pierdes.' })]),
-        h('li', null, [h('span', { className: 'ss-ico', text: '💎' }), h('span', { text: 'Gana los 4 cristales y vence a Voldemort.' })])
+      h('h2', { id: 'tut-h', text: '¡A jugar!' }),
+      h('ol', { className: 'simple-steps tiles' }, [
+        h('li', null, [h('span', { className: 'ss-ico', text: '👆' }), h('span', { text: 'Toca la respuesta' })]),
+        h('li', null, [h('span', { className: 'ss-ico', text: '✌️' }), h('span', { text: '2 intentos' })]),
+        h('li', null, [h('span', { className: 'ss-ico', text: '❤️' }), h('span', { text: 'Cuida tu energía' })]),
+        h('li', null, [h('span', { className: 'ss-ico', text: '💎' }), h('span', { text: 'Gana 4 cristales' })])
       ]),
       ok
     ]));
@@ -1192,7 +1225,7 @@
       } else openDoor();
     });
     setTimeout(function () { ok.focus(); }, 40);
-    autoAdvance(ok, 9);
+    autoAdvance(ok, 5);
   }
 
   /* Sigue a la siguiente sala (modo sencillo/automático) o abre el mapa (modo aventura).
@@ -1259,7 +1292,7 @@
     if (panel) panel.addEventListener('click', onTap);
     timer = setTimeout(fire, secs * 1000);
   }
-  function readSecs(text, base) { return Math.min(12, (base || 2.5) + String(text || '').length * 0.045); }
+  function readSecs(text, base) { return Math.min(6, (base || 1.6) + String(text || '').length * 0.04); }
 
   function giveItems() {
     var seq = [
@@ -1342,7 +1375,7 @@
       if (el) el.classList.add(s.crystals[cat] === 'active' ? 'lit' : 'dim');
     });
     setTimeout(function () { btn.focus(); }, 40);
-    autoAdvance(btn, 7);
+    autoAdvance(btn, 4);
   }
 
   /* ---------- Presentación de desafíos ---------- */
@@ -1372,7 +1405,7 @@
         if (cb && !cb.hidden && window.innerHeight < 760) cb.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' });
       },
       onSubmit: function () { onConfirm(); },
-      onPick: function () { if (auto() && !ui.busy) setTimeout(function () { if (ui.comp === comp) onConfirm(); }, 280); }
+      onPick: function (id) { if (auto() && !ui.busy) { ui.busy = true; spellTo(comp.el.querySelector('.rune-option[data-id="' + id + '"]'), function () { ui.busy = false; if (ui.comp === comp) onConfirm(); }); } }
     });
     ui.comp = comp; ui.compQuestion = q.id;
     var visual = RS.Visuals.render(q);
@@ -1544,7 +1577,7 @@
     var cont = h('button', { type: 'button', className: 'btn-magic btn-primary btn-continue', text: 'Continuar' });
     cont.addEventListener('click', onContinue);
     fb.appendChild(cont);
-    autoAdvance(cont, /is-failed/.test(fb.className) ? 14 : 6);
+    autoAdvance(cont, /is-failed/.test(fb.className) ? 9 : 2.8);
     ui.busy = false;
     setTimeout(function () { cont.focus({ preventScroll: true }); cont.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
   }
@@ -1654,7 +1687,7 @@
       announce(cr.name + ' recuperado, ' + (st === 'active' ? 'activo' : 'inactivo') + '.');
     }
     setTimeout(function () { btn.focus({ preventScroll: true }); }, 60);
-    autoAdvance(btn, st === 'inactive' ? 12 : 6);
+    autoAdvance(btn, st === 'inactive' ? 8 : 3.5);
   }
 
   function showRoomComplete() {
