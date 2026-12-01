@@ -37,7 +37,7 @@
      2. Máquina de estados
      ====================================================================== */
   var MAIN = ['BOOT', 'MAIN_MENU', 'PLAYER_SETUP', 'CHARACTER_SELECTION', 'INTRO', 'GREAT_HALL', 'LIBRARY', 'POTIONS',
-    'FORBIDDEN_FOREST', 'ROOM_OF_REQUIREMENT', 'FINAL_BATTLE', 'ENDING', 'RESULTS', 'TEACHER_MODE', 'EXPIRED'];
+    'FORBIDDEN_FOREST', 'ROOM_OF_REQUIREMENT', 'FINAL_BATTLE', 'ENDING', 'RESULTS', 'TEACHER_MODE', 'EXPIRED', 'DEFEATED'];
   var COMPLEMENTARY = ['SETTINGS', 'HELP', 'MAP', 'LEADERBOARD', 'CREDITS'];
   var PLAY = ['INTRO', 'GREAT_HALL', 'LIBRARY', 'POTIONS', 'FORBIDDEN_FOREST', 'ROOM_OF_REQUIREMENT', 'FINAL_BATTLE'];
 
@@ -46,15 +46,16 @@
     MAIN_MENU: ['PLAYER_SETUP', 'CHARACTER_SELECTION', 'TEACHER_MODE', 'RESULTS', 'EXPIRED'].concat(PLAY),
     PLAYER_SETUP: ['CHARACTER_SELECTION', 'MAIN_MENU'],
     CHARACTER_SELECTION: ['INTRO', 'PLAYER_SETUP', 'MAIN_MENU'],
-    INTRO: ['GREAT_HALL', 'EXPIRED', 'MAIN_MENU'],
-    GREAT_HALL: ['LIBRARY', 'EXPIRED', 'MAIN_MENU'],
-    LIBRARY: ['POTIONS', 'EXPIRED', 'MAIN_MENU'],
-    POTIONS: ['FORBIDDEN_FOREST', 'EXPIRED', 'MAIN_MENU'],
-    FORBIDDEN_FOREST: ['ROOM_OF_REQUIREMENT', 'EXPIRED', 'MAIN_MENU'],
-    ROOM_OF_REQUIREMENT: ['FINAL_BATTLE', 'EXPIRED', 'MAIN_MENU'],
-    FINAL_BATTLE: ['ENDING', 'EXPIRED', 'MAIN_MENU'],
+    INTRO: ['GREAT_HALL', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
+    GREAT_HALL: ['LIBRARY', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
+    LIBRARY: ['POTIONS', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
+    POTIONS: ['FORBIDDEN_FOREST', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
+    FORBIDDEN_FOREST: ['ROOM_OF_REQUIREMENT', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
+    ROOM_OF_REQUIREMENT: ['FINAL_BATTLE', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
+    FINAL_BATTLE: ['ENDING', 'EXPIRED', 'DEFEATED', 'MAIN_MENU'],
     ENDING: ['RESULTS'],
     EXPIRED: ['RESULTS'],
+    DEFEATED: ['RESULTS', 'INTRO', 'MAIN_MENU'],   // v1.4: energía agotada = partida perdida
     RESULTS: ['MAIN_MENU', 'PLAYER_SETUP', 'TEACHER_MODE'],
     TEACHER_MODE: ['MAIN_MENU', 'INTRO', 'RESULTS']
   };
@@ -638,7 +639,7 @@
       if (!s.finishedAt) {
         s.finishedAt = s.timerEnabled ? Math.min(now(), s.endAt) : now();
         s.expired = reason === 'expired';
-        s.outcome = s.expired && this.finalCorrect() < C.challengesPerCategory ? 'pending' : this.outcome();
+        s.outcome = reason === 'defeated' ? 'defeated' : (s.expired && this.finalCorrect() < C.challengesPerCategory ? 'pending' : this.outcome());
         this.checkAchievements();
       }
       var record = this.buildRecord();

@@ -99,7 +99,7 @@
     if (!isNum(r.firstTryIndependent) || r.firstTryIndependent < 0 || r.firstTryIndependent > 10) return false;
     if (!isNum(r.hintsUsed) || r.hintsUsed < 0 || r.hintsUsed > 10) return false;
     if (!isNum(r.correct) || r.correct < 0 || r.correct > 10) return false;
-    if (['victory', 'partial', 'pending'].indexOf(r.outcome) === -1) return false;
+    if (['victory', 'partial', 'pending', 'defeated'].indexOf(r.outcome) === -1) return false;
     return true;
   }
 

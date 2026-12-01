@@ -242,6 +242,22 @@
         </div>
       </section>
 
+      <!-- ============ DEFEATED (v1.4: energía agotada) ============ -->
+      <section id="screen-defeat" class="screen screen-defeat" aria-labelledby="defeat-title">
+        <div class="defeat-bg" aria-hidden="true"><span class="defeat-moon"></span><span class="defeat-bolt"></span></div>
+        <div id="defeat-art" class="defeat-art" aria-hidden="true"></div>
+        <div class="defeat-box">
+          <h2 id="defeat-title" class="defeat-title" aria-label="¡Has perdido!"></h2>
+          <p class="defeat-lead">Tu energía mágica llegó a cero y Voldemort se quedó con los cristales… por ahora.</p>
+          <div id="defeat-stats" class="defeat-stats"></div>
+          <div class="defeat-actions">
+            <button type="button" class="btn-magic btn-primary" id="btn-defeat-retry">¡Revancha!</button>
+            <button type="button" class="btn-magic" id="btn-defeat-results">Ver resultados</button>
+            <button type="button" class="btn-magic" id="btn-defeat-menu">Menú</button>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ RESULTS ============ -->
       <section id="screen-results" class="screen screen-scroll" aria-labelledby="results-title">
         <div id="results-content" class="results-content"></div>
@@ -264,6 +280,7 @@
     </main>
 
     <!-- Capa de efectos DOM (textos flotantes, nombres de hechizos) -->
+    <div id="danger-vignette" class="danger-vignette" aria-hidden="true"></div>
     <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
     <div id="transition" class="transition-veil" aria-hidden="true"></div>
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
@@ -335,7 +352,7 @@
             <tr><td>Pista general</td><td>−5</td></tr>
             <tr><td>Cristal activo recuperado</td><td>+10</td></tr>
           </tbody></table>
-          <p class="field-note">Si la energía llega a 0 te debilitas, pero puedes seguir jugando: la energía es narrativa y no reemplaza la evaluación.</p>
+          <p class="field-note"><strong>Si la energía llega a 0, pierdes la partida.</strong> Tus resultados se guardan y puedes intentarlo de nuevo. Cuídala con pociones, el amuleto y esquivando villanos.</p>
           <h3>Puntuación (máx. 1.000)</h3>
           <table class="magic-table compact"><tbody>
             <tr><td>Correcta al primer intento</td><td>100</td></tr>

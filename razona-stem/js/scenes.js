@@ -521,7 +521,7 @@
       ]
     },
     library: {
-      intro: [{ who: 'mcgonagall', text: 'Bienvenido a la Biblioteca Prohibida. Los libros han perdido sus fórmulas y los candados solo obedecen a la lógica. Concéntrese.' }],
+      intro: [{ who: 'mcgonagall', text: 'Bienvenido a la Biblioteca Prohibida. Los libros han perdido sus fórmulas y los candados solo obedecen a la lógica. Concéntrate.' }],
       outroActive: 'Excelente trabajo. El Cristal de las Matemáticas vuelve a brillar gracias a su razonamiento.',
       outroInactive: 'El cristal permanece apagado, pero cada explicación que lea hoy le hará más fuerte. Continúe.'
     },
@@ -538,7 +538,7 @@
     room: {
       intro: [{ who: 'flitwick', text: '¡La Sala de los Menesteres se ha convertido en un taller de máquinas mágicas! Programe bien sus instrucciones y los artefactos le obedecerán.' }],
       outroActive: '¡Maravilloso! ¡Las máquinas ejecutan su algoritmo a la perfección! El Cristal de la Tecnología es suyo.',
-      outroInactive: 'Un algoritmo se depura paso a paso. Tome el cristal y revise las explicaciones con calma.'
+      outroInactive: 'Un algoritmo se depura paso a paso. Toma el cristal y revisa las explicaciones con calma.'
     },
     chamber: {
       intro: [

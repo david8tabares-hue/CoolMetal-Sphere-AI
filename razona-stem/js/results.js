@@ -15,7 +15,7 @@
   function gradeName(id) { var g = U.gradeById(id); return g ? g.name : '—'; }
   function charName(id) { var c = RS.Characters.get(id); return c ? c.name : id; }
   function charHouse(id) { var c = RS.Characters.get(id); return c && c.house ? c.house : '—'; }
-  function outcomeText(o) { return { victory: 'Victoria completa', partial: 'Restauración parcial', pending: 'Misión pendiente' }[o] || '—'; }
+  function outcomeText(o) { return { victory: 'Victoria completa', partial: 'Restauración parcial', pending: 'Misión pendiente', defeated: 'Derrota: energía agotada' }[o] || '—'; }
   function statusText(s) { return { correct: 'Resuelto', failed: 'No resuelto', pending: 'Pendiente' }[s] || s; }
 
   /* ---------- Gráfico de barras de competencias (SVG accesible) ---------- */
@@ -179,7 +179,8 @@
     opts = opts || {};
     U.clear(container);
     var heading, lead;
-    if (record.outcome === 'victory') { heading = '¡HOGWARTS HA SIDO RESTAURADO!'; lead = 'Has demostrado que el conocimiento y el razonamiento pueden superar incluso la magia más poderosa.'; }
+    if (record.outcome === 'defeated') { heading = 'HAS PERDIDO… ESTA VEZ'; lead = 'Tu energía mágica se agotó antes de terminar la misión. Revisa las explicaciones y vuelve a intentarlo: cada error es una pista para la próxima partida.'; }
+    else if (record.outcome === 'victory') { heading = '¡HOGWARTS HA SIDO RESTAURADO!'; lead = 'Has demostrado que el conocimiento y el razonamiento pueden superar incluso la magia más poderosa.'; }
     else if (record.outcome === 'partial') {
       heading = 'Restauración parcial de Hogwarts';
       var weak = C.crystalOrder.filter(function (c) { return record.crystalStates ? record.crystalStates[c] !== 'active' : false; })

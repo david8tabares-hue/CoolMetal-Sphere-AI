@@ -241,6 +241,82 @@
     if (!plxPending) { plxPending = true; requestAnimationFrame(applyParallax); }
   };
 
+  /* ======================================================================
+     v1.4 · EFECTOS DE IMPACTO
+     Destello de pantalla, sello de texto gigante, temblor, onda expansiva y
+     confeti. Todo con transform/opacity (GPU). Con «movimiento reducido»
+     no hay temblor ni confeti y los destellos son suaves.
+     ====================================================================== */
+  function fxRoot() { return fxLayer || document.getElementById('fx-layer') || document.body; }
+  function tempNode(cls, ms, parent) {
+    var n = document.createElement('div');
+    n.className = cls; n.setAttribute('aria-hidden', 'true');
+    (parent || fxRoot()).appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, ms);
+    return n;
+  }
+  /* Destello de color a pantalla completa */
+  RS.FX.flash = function (color, strength) {
+    var n = tempNode('fx-flash', 700);
+    n.style.setProperty('--flash', color || '#FFFFFF');
+    n.style.setProperty('--flash-a', String(reduced ? 0.18 : (strength || 0.55)));
+  };
+  /* Texto gigante que entra con rebote: «¡CORRECTO!», «¡RACHA x3!», «¡KO!»… */
+  RS.FX.stamp = function (text, kind, sub) {
+    var n = tempNode('fx-stamp fx-stamp-' + (kind || 'good'), 1500);
+    var t = document.createElement('span'); t.className = 'fx-stamp-text'; t.textContent = text; n.appendChild(t);
+    if (sub) { var s2 = document.createElement('span'); s2.className = 'fx-stamp-sub'; s2.textContent = sub; n.appendChild(s2); }
+  };
+  /* Temblor de cámara (1 = golpe, 2 = fuerte, 3 = derrota) */
+  RS.FX.quake = function (level) {
+    if (reduced) return;
+    var el = document.getElementById('app');
+    if (!el) return;
+    var cls = 'fx-quake-' + (level || 1);
+    el.classList.remove('fx-quake-1', 'fx-quake-2', 'fx-quake-3'); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, level === 3 ? 1100 : 520);
+  };
+  /* Onda expansiva desde un elemento */
+  RS.FX.shockwave = function (el, color) {
+    if (!el) return;
+    var c = center(el);
+    var n = tempNode('fx-shock', 800);
+    n.style.left = c.x + 'px'; n.style.top = c.y + 'px';
+    n.style.setProperty('--shock', color || '#FFD76A');
+    burst(c.x, c.y, [color || '#FFD76A', '#FFFFFF'], 46, 5.5);
+  };
+  /* Confeti de colores que cae desde arriba */
+  var CONFETTI = ['#FFC93C', '#38BDF8', '#8B5CF6', '#10B981', '#F472B6', '#FFFFFF', '#F87171'];
+  RS.FX.confetti = function (n, colors) {
+    if (reduced) return;
+    var box = tempNode('fx-confetti', 4200);
+    var count = Math.round((n || 70) * Math.max(0.4, budgetFactor));
+    var pal = colors || CONFETTI;
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('i');
+      p.style.left = (Math.random() * 100).toFixed(1) + '%';
+      p.style.background = pal[i % pal.length];
+      p.style.setProperty('--dx', (rand(-120, 120)).toFixed(0) + 'px');
+      p.style.setProperty('--rot', (rand(360, 1080) * (Math.random() < 0.5 ? -1 : 1)).toFixed(0) + 'deg');
+      p.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's';
+      p.style.animationDuration = rand(1.8, 3.2).toFixed(2) + 's';
+      if (Math.random() < 0.35) p.className = 'round';
+      box.appendChild(p);
+    }
+  };
+  /* Combo para los momentos grandes */
+  RS.FX.celebrate = function (el, color, text, sub) {
+    RS.FX.flash(color || '#FFD76A', 0.45);
+    if (el) RS.FX.shockwave(el, color);
+    if (text) RS.FX.stamp(text, 'good', sub);
+    RS.FX.confetti(60);
+  };
+  /* Viñeta roja que late cuando queda poca energía */
+  RS.FX.danger = function (on) {
+    var el = document.getElementById('app');
+    if (el) el.classList.toggle('fx-danger', !!on);
+  };
+
   /* ---------- Relámpagos suaves (sin destellos rápidos) ---------- */
   var lightningTimer = null;
   RS.FX.lightning = function (enabled) {

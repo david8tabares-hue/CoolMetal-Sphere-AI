@@ -15,6 +15,12 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem.netlify.app (Netlify; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.5
+
+- **Se puede perder**: si la energía mágica llega a 0, la partida termina. Secuencia de derrota (destello rojo, temblor, el personaje cae, «¡K.O.!») y pantalla **«¡HAS PERDIDO!»** con letras que caen, Voldemort que se ríe, cristales rotos, humo y relámpagos. Botones: **¡Revancha!** (misma configuración), Ver resultados y Menú. El resultado se guarda como «Derrota: energía agotada».
+- **Animaciones de impacto**: sellos gigantes («¡GENIAL!», «¡CASI!», «¡RACHA x3!», «¡CRISTAL!», «¡K.O.!», «¡IMPACTO!»), destellos de pantalla, temblor de cámara, ondas expansivas, confeti, rebote de la respuesta correcta y del marcador, y una viñeta roja que late cuando queda poca energía (≤ 25).
+- Con «Movimiento reducido» no hay temblor ni confeti y los destellos son suaves.
+
 ## Novedades de la versión 1.4
 
 - **Estilo caricatura**: personajes, guardianes y villanos redibujados en SVG con proporciones «chibi», contorno de tinta, colores planos y ojos grandes. Parpadean, respiran y mueven la cabeza (animaciones solo con `transform`). Los escenarios tienen el mismo contorno.

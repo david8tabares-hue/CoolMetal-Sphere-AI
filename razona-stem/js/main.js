@@ -22,17 +22,17 @@
   var SCREEN = {
     BOOT: 'screen-boot', MAIN_MENU: 'screen-menu', PLAYER_SETUP: 'screen-setup', CHARACTER_SELECTION: 'screen-characters',
     INTRO: 'screen-intro', GREAT_HALL: 'screen-game', LIBRARY: 'screen-game', POTIONS: 'screen-game', FORBIDDEN_FOREST: 'screen-game',
-    ROOM_OF_REQUIREMENT: 'screen-game', FINAL_BATTLE: 'screen-game', ENDING: 'screen-ending', EXPIRED: 'screen-expired',
+    ROOM_OF_REQUIREMENT: 'screen-game', FINAL_BATTLE: 'screen-game', ENDING: 'screen-ending', EXPIRED: 'screen-expired', DEFEATED: 'screen-defeat',
     RESULTS: 'screen-results', TEACHER_MODE: 'screen-teacher'
   };
   var ROOM_SCENE = { GREAT_HALL: 'great-hall', LIBRARY: 'library', POTIONS: 'potions', FORBIDDEN_FOREST: 'forest', ROOM_OF_REQUIREMENT: 'room', FINAL_BATTLE: 'chamber' };
   var AMBIENT = { menu: 'dust', 'great-hall': 'candles', library: 'dust', potions: 'bubbles', forest: 'fireflies', room: 'sparks', chamber: 'spores' };
   var GUARDIAN_LINES = {
     dumbledore: { ok: 'Espléndido. Así se piensa con claridad.', bad: 'Cada error puede mostrarte una nueva forma de comprender el problema.' },
-    mcgonagall: { ok: 'Impecable. Así se razona.', bad: 'Revise la relación entre los datos antes de decidir.' },
-    snape: { ok: 'Correcto. La precisión tiene su recompensa.', bad: 'La precisión importa. Observe nuevamente las cantidades.' },
+    mcgonagall: { ok: 'Impecable. Así se razona.', bad: 'Revisa la relación entre los datos antes de decidir.' },
+    snape: { ok: 'Correcto. La precisión tiene su recompensa.', bad: 'La precisión importa. Observa de nuevo las cantidades.' },
     hagrid: { ok: '¡Eso es! ¡Sabía que podías!', bad: 'Casi, casi. Mira otra vez cómo encajan las piezas.' },
-    flitwick: { ok: '¡Espléndido! ¡La máquina obedece!', bad: 'Ejecute el algoritmo paso a paso, con calma.' },
+    flitwick: { ok: '¡Espléndido! ¡La máquina obedece!', bad: 'Ejecuta el algoritmo paso a paso, con calma.' },
     voldemort: { ok: '¡Imposible…! ¿Cómo puede tu razonamiento atravesar mi magia?', bad: 'Tu razonamiento flaquea… y mi poder crece.' }
   };
   var SELF_TALK = {
@@ -56,7 +56,7 @@
   /* Lo que dice cada guardián si el estudiante se acerca a hablar. */
   var TALK = {
     dumbledore: 'Camina hasta la puerta sellada del fondo. Allí podrás usar tu libro de hechizos.',
-    mcgonagall: 'Las runas brillantes guardan mis acertijos. Acérquese y examínelas.',
+    mcgonagall: 'Las runas brillantes guardan mis acertijos. Acércate y examínalas.',
     snape: 'Los calderos no se vigilan solos. Examine la runa que brilla.',
     hagrid: '¡Las runas del bosque te esperan! No te alejes del sendero.',
     flitwick: '¡Las máquinas responden en los círculos rúnicos! ¡Adelante!',
@@ -242,6 +242,7 @@
       case 'INTRO': playIntro(); break;
       case 'ENDING': break;
       case 'EXPIRED': setScene('menu'); break;
+      case 'DEFEATED': renderDefeat(); break;
       case 'RESULTS': setScene('menu'); break;
       case 'TEACHER_MODE': setScene('menu'); RS.Teacher.render($('teacher-root')); focusFirst($('screen-teacher')); break;
     }
@@ -686,6 +687,10 @@
     updateHUD();
     if (e.delta) RS.FX.floatText($('hud-energy'), (e.delta > 0 ? '+' : '') + e.delta + ' energía', e.delta > 0 ? 'gain' : 'loss');
     if (e.value > 0) { $('stage-player').classList.remove('weakened'); }
+    if (e.delta) RS.FX.pulse($('hud-energy'), 'fx-hit');
+    RS.FX.danger(e.value > 0 && e.value <= 25 && !G.session.finishedAt);
+    if (e.delta < 0 && e.reason === 'villain' && e.value > 0) { RS.FX.flash('#FF2D2D', 0.45); RS.FX.quake(1); RS.FX.burstAt($('stage-player'), ['#F87171', '#FFFFFF'], 30); }
+    if (e.delta >= 20) { RS.FX.flash('#34D399', 0.35); RS.FX.shockwave($('stage-player'), '#34D399'); }
   });
   RS.Events.on('gems:change', function (e) {
     if (!G.session) return;
@@ -697,13 +702,131 @@
     }
   });
   RS.Events.on('power:amulet-used', function () { toast('El amuleto protector absorbió el golpe.', 'ok'); });
-  RS.Events.on('energy:depleted', function () {
-    RS.Audio.play('weak');
-    if (!ui.weakenedShown) {
-      ui.weakenedShown = true;
-      toast('Tu energía se ha agotado: te sientes débil, pero puedes seguir razonando. La energía no afecta tu puntuación.', 'warn');
-    }
+  /* ---------- v1.4 · Efectos de impacto en los momentos clave ---------- */
+  var PRAISE = ['¡CORRECTO!', '¡GENIAL!', '¡BRILLANTE!', '¡EXACTO!', '¡MAGISTRAL!'];
+  RS.Events.on('answer:correct', function (e) {
+    setTimeout(function () {
+      var opt = document.querySelector('#stage-center .rune-option.is-right') || document.querySelector('#stage-center .challenge');
+      var st = G.session ? G.session.streak : 0;
+      var first = e.attempt <= 1;
+      RS.FX.flash(first ? '#FFC93C' : '#34D399', first ? 0.5 : 0.35);
+      if (opt) RS.FX.shockwave(opt, first ? '#FFC93C' : '#34D399');
+      if (st >= 3 && st % 3 === 0) { RS.FX.stamp('¡RACHA x' + st + '!', 'combo', '+1 gema de bonificación'); RS.FX.confetti(90); }
+      else RS.FX.stamp(first ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '¡BIEN!', 'good', '+' + e.points + ' puntos');
+      if (first) RS.FX.confetti(40);
+      var sc = $('hud-score'); if (sc) RS.FX.pulse(sc, 'fx-bump');
+    }, 40);
   });
+  RS.Events.on('answer:wrong', function (e) {
+    setTimeout(function () {
+      var panel = document.querySelector('#stage-center .challenge');
+      RS.FX.flash('#FF2D2D', e.final ? 0.6 : 0.45);
+      RS.FX.quake(e.final ? 2 : 1);
+      if (panel) RS.FX.pulse(panel, 'fx-wrong');
+      var bad = document.querySelector('#stage-center .rune-option.is-wrong');
+      if (bad) RS.FX.burstAt(bad, ['#F87171', '#1A1424'], 26);
+      if (!G.session || G.session.finishedAt) return; // la derrota tiene su propio sello
+      RS.FX.stamp(e.final ? '¡OH, NO!' : '¡CASI!', 'bad', e.final ? 'Mira la explicación' : 'Te queda otro intento');
+    }, 40);
+  });
+  RS.Events.on('crystal:obtain', function (e) {
+    var col = (C.crystals[e.category] || {}).color || '#C4B5FD';
+    setTimeout(function () {
+      RS.FX.flash(col, 0.6);
+      RS.FX.stamp(e.state === 'active' ? '¡CRISTAL!' : 'Cristal apagado', e.state === 'active' ? 'crystal' : 'bad', (C.crystals[e.category] || {}).name);
+      if (e.state === 'active') { RS.FX.confetti(110, [col, '#FFFFFF', '#FFC93C']); RS.FX.shockwave($('hud-inventory'), col); RS.FX.quake(1); }
+    }, 200);
+  });
+  RS.Events.on('villain:defeated', function () {
+    RS.FX.stamp('¡K.O.!', 'ko', '+2 gemas');
+    RS.FX.flash('#A3E635', 0.35);
+    RS.FX.quake(1);
+  });
+  RS.Events.on('game:finish', function (e) {
+    if (e.record && e.record.outcome === 'victory') setTimeout(function () { RS.FX.confetti(160); RS.FX.flash('#FFC93C', 0.6); }, 1200);
+    else if (e.record && e.record.outcome === 'partial') setTimeout(function () { RS.FX.confetti(80); }, 1200);
+  });
+
+  /* v1.4: energía en cero = partida perdida, con secuencia dramática */
+  RS.Events.on('energy:depleted', function () { handleDefeat(); });
+
+  function handleDefeat() {
+    var s = G.session;
+    if (!s || s.finishedAt || ui.defeating || !RS.State.isPlaying()) return;
+    ui.defeating = true;
+    if (ui.comp) ui.comp.setDisabled(true);
+    if (RS.World) RS.World.enable(false);
+    var record = G.finish('defeated');   // se guarda el resultado de inmediato
+    RS.Timer.stop();
+    ui.lastRecord = record;
+    var app = $('app'), pl = $('stage-player');
+    RS.FX.danger(false);
+    RS.Audio.play('curse');
+    RS.FX.flash('#FF1A1A', 0.8);
+    RS.FX.quake(3);
+    app.classList.add('fx-dying');
+    if (pl) { pl.classList.add('ko'); RS.FX.burstAt(pl, ['#7F1D1D', '#F87171', '#1A1424'], 60); }
+    setTimeout(function () { RS.FX.stamp('¡K.O.!', 'bad', 'Energía agotada'); RS.Audio.play('shatter'); }, 450);
+    setTimeout(function () {
+      app.classList.remove('fx-dying');
+      ui.defeating = false;
+      if (pl) pl.classList.remove('ko');
+      if (ui.intro) { var it = ui.intro; ui.intro = null; it.skip(); }
+      RS.State.go('DEFEATED');
+    }, 2300);
+  }
+
+  function renderDefeat() {
+    setScene('menu');
+    var record = ui.lastRecord, s = G.session;
+    // título letra a letra
+    var title = $('defeat-title'); U.clear(title);
+    var li = 0;
+    ['¡HAS', 'PERDIDO!'].forEach(function (word) {   // cada palabra no se parte al cambiar de línea
+      var w = h('span', { className: 'dw', 'aria-hidden': 'true' });
+      word.split('').forEach(function (ch) {
+        var sp = h('span', { className: 'dl', text: ch });
+        sp.style.animationDelay = (li * 0.07).toFixed(2) + 's, ' + (1 + li * 0.07).toFixed(2) + 's';
+        li++;
+        w.appendChild(sp);
+      });
+      title.appendChild(w);
+    });
+    // escena: Voldemort ríe, el personaje cae, los cristales se rompen
+    var art = $('defeat-art'); U.clear(art);
+    for (var k = 0; k < 4; k++) {
+      var sm = h('span', { className: 'd-smoke' }); sm.style.left = (10 + k * 24) + '%'; sm.style.animationDelay = (k * 0.9) + 's'; art.appendChild(sm);
+    }
+    var vw = h('div', { className: 'd-villain' }, RS.Characters.figure('voldemort', { facing: 'left', wandGlow: '#22C55E' }));
+    var pw = h('div', { className: 'd-player' }, RS.Characters.figure(record ? record.characterId : (s && s.characterId) || 'harry', { wandGlow: '#555' }));
+    art.appendChild(vw); art.appendChild(pw);
+    C.crystalOrder.forEach(function (cat, i) {
+      var sh = h('div', { className: 'd-shard', html: RS.Art.crystalIcon(C.crystals[cat].color, 'inactive') });
+      sh.style.left = (30 + i * 9) + '%'; sh.style.animationDelay = (0.6 + i * 0.18) + 's'; sh.style.setProperty('--r', (i % 2 ? -1 : 1) * (30 + i * 20) + 'deg');
+      art.appendChild(sh);
+    });
+    // estadísticas con aparición escalonada
+    var st = $('defeat-stats'); U.clear(st);
+    if (record) {
+      [[record.score, 'puntos'], [record.correct + '/10', 'aciertos'], [record.activeCrystals + '/4', 'cristales']].forEach(function (d, i) {
+        var box = h('div', { className: 'ds' }, [h('b', { text: String(d[0]) }), h('span', { text: d[1] })]);
+        box.style.animationDelay = (1.6 + i * 0.15) + 's';
+        st.appendChild(box);
+      });
+    }
+    RS.Audio.play('thunder');
+    setTimeout(function () { RS.FX.burstAt($('defeat-title'), ['#FF4D4D', '#FFC93C', '#1A1424'], 80); RS.FX.quake(2); }, 900);
+    setTimeout(function () { var b = $('btn-defeat-retry'); if (b) b.focus(); }, 2300);
+    announce('Has perdido: tu energía llegó a cero. Puedes pedir la revancha o ver tus resultados.');
+  }
+
+  function retryAfterDefeat() {
+    var s = G.session;
+    if (!s) { RS.State.go('MAIN_MENU'); return; }
+    ui.alias = s.alias; ui.selectedGrade = s.grade; ui.selectedChar = s.characterId;
+    if (s.mode === 'practice') startPractice({ alias: s.alias, grade: s.grade, characterId: s.characterId, timerEnabled: s.timerEnabled });
+    else startNormalGame();
+  }
   RS.Events.on('achievement:unlock', function (e) {
     var a = RS.Achievements.get(e.id);
     if (!a) return;
@@ -1294,7 +1417,9 @@
       updateEnemyBar();
       RS.FX.shake($('stage'));
       RS.Scenes.react($('scene-bg'), 'chamber', k);
-      if (G.session.voldemortHp <= 0) gd.classList.add('defeated');
+      RS.FX.flash('#FFFFFF', 0.7); RS.FX.quake(2); RS.FX.shockwave(gd.querySelector('.figure') || gd, '#FFC93C');
+      if (G.session.voldemortHp <= 0) { gd.classList.add('defeated'); RS.FX.stamp('¡VOLDEMORT VENCIDO!', 'ko'); RS.FX.confetti(140); }
+      else RS.FX.stamp('¡IMPACTO!', 'good', 'Voldemort: ' + G.session.voldemortHp + ' de energía');
     } });
   }
   function counterAttack() {
@@ -1302,6 +1427,7 @@
     RS.FX.beam(anchor(gd.querySelector('.wand-tip'), $('enemy-bar')), anchor($('stage-player').querySelector('.figure'), $('hud-energy')), '#22C55E', function () {
       var pl = $('stage-player');
       pl.classList.remove('hurt'); void pl.offsetWidth; pl.classList.add('hurt');
+      RS.FX.flash('#22C55E', 0.5); RS.FX.quake(2);
       RS.Audio.play('curse');
     });
   }
@@ -1811,6 +1937,9 @@
       if (ui.lastRecord) showResults(ui.lastRecord, false);
     });
     $('btn-expired-results').addEventListener('click', function () { if (ui.lastRecord) showResults(ui.lastRecord, false); });
+    $('btn-defeat-retry').addEventListener('click', function () { RS.Audio.play('spell'); retryAfterDefeat(); });
+    $('btn-defeat-results').addEventListener('click', function () { if (ui.lastRecord) showResults(ui.lastRecord, false); });
+    $('btn-defeat-menu').addEventListener('click', function () { RS.State.go('MAIN_MENU'); });
     $('lb-clear').addEventListener('click', function () {
       var g = ui.lbGrade || 1;
       confirmDialog('¿Eliminar todos los resultados de ' + gradeName(g) + ' del salón de la fama de este navegador? Esta acción no se puede deshacer.', 'Eliminar', function () {
