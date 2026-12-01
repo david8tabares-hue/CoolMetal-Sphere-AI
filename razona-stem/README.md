@@ -15,6 +15,12 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem.netlify.app (Netlify; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.6
+
+- **Modo sencillo (por defecto)**: sin caminar, sin villanos, sin gemas ni poderes y sin mapa. Tras el diálogo del Gran Comedor, una tarjeta de 4 pasos («Así se juega») y se viaja solo a la Biblioteca. En cada sala los desafíos aparecen uno tras otro y, al ganar el cristal, «Siguiente sala» lleva directamente a la próxima. La barra inferior queda en: cristales, habilidad especial, Pista y Ayuda.
+- **Modo aventura** (Ajustes → Forma de jugar): recupera la exploración completa (caminar hasta las runas, villanos, gemas, poderes, libro de hechizos y mapa). Si se cambia a mitad de una sala, la sala se reanuda en el modo elegido.
+- La ayuda muestra solo lo que corresponde al modo activo.
+
 ## Novedades de la versión 1.5
 
 - **Se puede perder**: si la energía mágica llega a 0, la partida termina. Secuencia de derrota (destello rojo, temblor, el personaje cae, «¡K.O.!») y pantalla **«¡HAS PERDIDO!»** con letras que caen, Voldemort que se ríe, cristales rotos, humo y relámpagos. Botones: **¡Revancha!** (misma configuración), Ver resultados y Menú. El resultado se guarda como «Derrota: energía agotada».

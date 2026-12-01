@@ -123,6 +123,7 @@
     var root = document.documentElement;
     root.classList.toggle('high-contrast', !!prefs.highContrast);
     root.dataset.textSize = prefs.textSize;
+    root.classList.toggle('mode-simple', !prefs.adventure);
     root.classList.toggle('low-quality', prefs.quality === 'low');
     RS.FX.configure(prefs);
     RS.Audio.setPrefs(prefs);
@@ -142,6 +143,10 @@
     RS.Storage.savePrefs(prefs);
     applyPrefs();
     if (key === 'musicOn' || key === 'muted') updateMusic();
+    // Cambio de modo durante la exploración: la sala se reanuda en el modo nuevo
+    if (key === 'adventure' && G.session && !G.session.finishedAt && RS.State.isPlaying() && RS.State.get() !== 'INTRO' && !$('stage').dataset.panel) {
+      closeAllDialogs(); renderRoom();
+    }
   }
   function syncSettingsForm() {
     if (!$('set-master')) return;
@@ -157,13 +162,14 @@
     $('set-contrast').checked = prefs.highContrast;
     $('set-text').value = prefs.textSize;
     $('set-subtitles').checked = prefs.subtitles;
+    $('set-adventure').checked = !!prefs.adventure;
   }
   function bindSettings() {
     $('settings-form').addEventListener('submit', function (e) { e.preventDefault(); });
     var map = [
       ['set-muted', 'muted', 'check'], ['set-master', 'masterVolume', 'num'], ['set-music-on', 'musicOn', 'check'], ['set-music', 'musicVolume', 'num'],
       ['set-sfx-on', 'sfxOn', 'check'], ['set-sfx', 'sfxVolume', 'num'], ['set-quality', 'quality', 'str'], ['set-particles', 'particles', 'num'],
-      ['set-motion', 'reducedMotion', 'check'], ['set-contrast', 'highContrast', 'check'], ['set-text', 'textSize', 'str'], ['set-subtitles', 'subtitles', 'check']
+      ['set-motion', 'reducedMotion', 'check'], ['set-contrast', 'highContrast', 'check'], ['set-text', 'textSize', 'str'], ['set-subtitles', 'subtitles', 'check'], ['set-adventure', 'adventure', 'check']
     ];
     map.forEach(function (m) {
       var el = $(m[0]);
@@ -895,13 +901,13 @@
     closePanel();
     ui.comp = null;
     if (room.id === 'great-hall') {
-      if (s.tutorialDone) exploreHall();
+      if (s.tutorialDone) { if (simple()) goNextRoom(); else exploreHall(); }
       else runGreatHall();
       return;
     }
     if (s.roomPhase === 'intro') {
       var lines = RS.Scenes.scripts[room.id].intro.slice();
-      var start = function () { G.setRoomPhase('challenges'); explore(); };
+      var start = function () { G.setRoomPhase('challenges'); nextStep(); };
       if (room.id === 'chamber') showCrystalsBeforeBattle(function () { showDialogue(lines, start); });
       else showDialogue(lines, start);
       return;
@@ -912,7 +918,7 @@
       // Un desafío ya empezado (intentos, pistas o resuelto) se reabre directamente tras recargar.
       var cq = G.currentQuestion(), cp = cq ? s.progress[cq.id] : null;
       if (cp && (cp.status !== 'pending' || cp.attempts > 0 || cp.hintShown || cp.extraShown)) presentChallenge();
-      else explore();
+      else nextStep();
       return;
     }
     // fase completa
@@ -965,7 +971,7 @@
   /* Villanos y gemas de la sala (exploración). Los derrotados y recogidos se guardan. */
   function setupEntities(room) {
     var E = C.roomEntities[room.id];
-    if (!E) return;
+    if (!E || simple()) { RS.World.setEntities({ villains: [], orbs: [] }); return; }
     var st = G.roomState(room.id);
     var villains = [], orbs = [];
     E.villains.forEach(function (v, i) { if (st.villains.indexOf(i) === -1) villains.push({ id: i, kind: v.kind, x: v.x, y: v.y, range: v.range }); });
@@ -1078,9 +1084,51 @@
   }
 
   /* ---------- Gran Comedor: entrega de objetos y tutorial Alohomora ---------- */
+  /* v1.5 · Modo sencillo: sin caminar, villanos, gemas ni mapa.
+     Los desafíos aparecen uno tras otro y se viaja solo a la siguiente sala. */
+  function simple() { return !prefs.adventure; }
+
   function runGreatHall() {
     var lines = RS.Scenes.scripts['great-hall'].intro;
+    if (simple()) { showDialogue(lines, simpleCard); return; }
     showDialogue(lines, controlsCard, function (i) { if (i === 1) giveItems(); });
+  }
+
+  function simpleCard() {
+    var center = openPanel('card');
+    var ok = h('button', { type: 'button', className: 'btn-magic btn-primary', text: '¡Vamos!' });
+    center.appendChild(h('article', { className: 'tutorial simple-card panel-ornate appear', 'aria-labelledby': 'tut-h' }, [
+      h('h2', { id: 'tut-h', text: 'Así se juega' }),
+      h('ol', { className: 'simple-steps' }, [
+        h('li', null, [h('span', { className: 'ss-ico', text: '🧠' }), h('span', { text: 'Lee el desafío y elige A, B, C o D.' })]),
+        h('li', null, [h('span', { className: 'ss-ico', text: '✌️' }), h('span', { text: 'Tienes 2 intentos. Si fallas, recibes una pista.' })]),
+        h('li', null, [h('span', { className: 'ss-ico', text: '❤️' }), h('span', { text: 'Cada error te quita energía. Si llega a 0, pierdes.' })]),
+        h('li', null, [h('span', { className: 'ss-ico', text: '💎' }), h('span', { text: 'Gana los 4 cristales y vence a Voldemort.' })])
+      ]),
+      ok
+    ]));
+    ok.addEventListener('click', function () {
+      ok.disabled = true;
+      G.markTutorialDone();
+      var door = $('scene-door');
+      castPose();
+      RS.Spells.cast('alohomora', { from: anchor($('stage-player').querySelector('.wand-tip')), to: anchor(door), onHit: function () {
+        $('scene-bg').classList.add('door-open'); RS.Audio.play('door');
+      } });
+      setTimeout(function () { goNextRoom(); }, 1300);
+    });
+    setTimeout(function () { ok.focus(); }, 40);
+  }
+
+  /* Sigue a la siguiente sala (modo sencillo) o abre el mapa (modo aventura). */
+  function goNextRoom() {
+    if (!simple()) { openMap(true); return; }
+    travelTo(G.session.roomIndex + 1);
+  }
+
+  /* Siguiente paso dentro de la sala: en modo sencillo el desafío se abre solo. */
+  function nextStep() {
+    if (simple()) presentChallenge(); else explore();
   }
 
   function giveItems() {
@@ -1376,7 +1424,7 @@
     if (!G.advance()) return;
     RS.Audio.play('click');
     if (s.currentIndex > idx[1]) finishRoom();
-    else explore();
+    else nextStep();
   }
 
   /* ---------- Consecuencias visuales en el escenario ---------- */
@@ -1449,8 +1497,8 @@
     var big = h('div', { className: 'crystal-big is-' + st, html: RS.Art.crystalIcon(cr.color, st) });
     var script = RS.Scenes.scripts[room.id];
     var guardian = RS.Characters.get(room.guardian);
-    var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: 'Abrir el mapa y continuar' });
-    btn.addEventListener('click', function () { openMap(true); });
+    var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: simple() ? 'Siguiente sala' : 'Abrir el mapa y continuar' });
+    btn.addEventListener('click', function () { btn.disabled = true; goNextRoom(); });
     var expl = null;
     if (st === 'inactive') {
       expl = h('details', { className: 'room-expl', open: true }, [h('summary', { text: 'Explicaciones de los desafíos de esta sala' })]);
@@ -1479,8 +1527,8 @@
     var s = G.session, room = C.rooms[s.roomIndex];
     if (room.category && room.category !== 'final') { showCrystalAward(null, false); return; }
     var center = openPanel('card');
-    var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: 'Abrir el mapa y continuar' });
-    btn.addEventListener('click', function () { openMap(true); });
+    var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: simple() ? 'Siguiente sala' : 'Abrir el mapa y continuar' });
+    btn.addEventListener('click', function () { btn.disabled = true; goNextRoom(); });
     center.appendChild(h('article', { className: 'tutorial panel-ornate appear' }, [h('h2', { text: room.name + ': completado' }),
       h('p', { text: 'La puerta está abierta. Usa el mapa para dirigirte a la siguiente habitación.' }), btn]));
     setTimeout(function () { btn.focus(); }, 60);

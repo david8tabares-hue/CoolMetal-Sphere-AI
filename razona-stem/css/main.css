@@ -1055,3 +1055,24 @@ dialog::backdrop, .magic-dialog::backdrop { background: rgba(6, 6, 18, .72); -we
 .hud-portrait { border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); background: #2E3470; }
 .stage-actor .figure { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .45)); }
 .vis text, .scene-svg text, .map-svg text { font-family: var(--font-display); }
+
+/* =========================================================================
+   v1.5 · MODO SENCILLO (por defecto)
+   Solo lo esencial: energía, reloj, puntos, cristales, Pista, Habilidad y
+   Ayuda. Sin gemas, poderes, libro de hechizos, mapa, joystick ni villanos.
+   ========================================================================= */
+html.mode-simple .stat-gems, html.mode-simple #btn-powers, html.mode-simple #btn-spellbook, html.mode-simple #btn-map,
+html.mode-simple .joystick, html.mode-simple .world-action, html.mode-simple .world-spell, html.mode-simple .villain, html.mode-simple .orb,
+html.mode-simple .hotspot, html.mode-simple .objective, html.mode-simple .adv-only { display: none !important; }
+html.mode-simple .hud-bottom { justify-content: center; gap: 14px; }
+html.mode-simple .hud-tools, html.mode-simple .hud-help { flex-wrap: nowrap; }
+
+.simple-card { max-width: 520px; text-align: center; }
+.simple-steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 10px; text-align: left; }
+.simple-steps li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 16px; background: var(--toon-panel-2); border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink); font-size: var(--fs-lg); opacity: 0; animation: fxPopIn .45s cubic-bezier(.2, .9, .3, 1.5) forwards; }
+.simple-steps li:nth-child(1) { animation-delay: .15s; } .simple-steps li:nth-child(2) { animation-delay: .3s; }
+.simple-steps li:nth-child(3) { animation-delay: .45s; } .simple-steps li:nth-child(4) { animation-delay: .6s; }
+.ss-ico { font-size: 1.7rem; flex: none; width: 40px; text-align: center; }
+.simple-card .btn-primary { font-size: 1.3rem; min-height: 56px; padding-inline: 2.4em; }
+html:not(.mode-simple) .simple-only { display: none !important; }
