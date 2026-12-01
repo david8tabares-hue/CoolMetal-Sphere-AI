@@ -8,7 +8,7 @@
   'use strict';
 
   var CONFIG = {
-    version: '1.6.0',
+    version: '1.7.0',
     schemaVersion: 1,
 
     /* ---------- Tiempo ---------- */
@@ -165,7 +165,7 @@
 
     /* ---------- Preferencias por defecto (sección 45) ---------- */
     defaultPrefs: {
-      adventure: false,       // v1.4/1.5: false = modo sencillo (sin caminar, villanos, gemas ni mapa)
+      playMode: 'auto',       // v1.6: auto (el personaje camina solo) | simple (desafíos seguidos) | adventure (exploración completa)
       masterVolume: 0.8,
       musicVolume: 0.5,
       sfxVolume: 0.8,

@@ -15,6 +15,11 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem.netlify.app (Netlify; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.7
+
+- **Modo Automático (por defecto)**: el personaje **camina solo** hasta la puerta del Gran Comedor (lanza Alohomora), hasta cada runa para abrir su desafío y, al terminar la sala, hacia el fondo para pasar a la siguiente. Los diálogos, «Continuar», «Siguiente sala» y «Enfrentar a Voldemort» avanzan solos tras una cuenta atrás visible (6 s tras acertar, 14 s si hay que leer la solución); «Esperar» la detiene. El estudiante solo elige respuestas; teclado, joystick y toques no mueven al personaje.
+- **Ajustes → Modo de juego**: Automático, Sencillo (desafíos seguidos, avance con botones) o Aventura (exploración completa).
+
 ## Novedades de la versión 1.6
 
 - **Modo sencillo (por defecto)**: sin caminar, sin villanos, sin gemas ni poderes y sin mapa. Tras el diálogo del Gran Comedor, una tarjeta de 4 pasos («Así se juega») y se viaja solo a la Biblioteca. En cada sala los desafíos aparecen uno tras otro y, al ganar el cristal, «Siguiente sala» lleva directamente a la próxima. La barra inferior queda en: cristales, habilidad especial, Pista y Ayuda.

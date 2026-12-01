@@ -1063,7 +1063,7 @@ dialog::backdrop, .magic-dialog::backdrop { background: rgba(6, 6, 18, .72); -we
    ========================================================================= */
 html.mode-simple .stat-gems, html.mode-simple #btn-powers, html.mode-simple #btn-spellbook, html.mode-simple #btn-map,
 html.mode-simple .joystick, html.mode-simple .world-action, html.mode-simple .world-spell, html.mode-simple .villain, html.mode-simple .orb,
-html.mode-simple .hotspot, html.mode-simple .objective, html.mode-simple .adv-only { display: none !important; }
+html.mode-simple:not(.mode-auto) .hotspot, html.mode-simple .objective, html.mode-simple .adv-only { display: none !important; }
 html.mode-simple .hud-bottom { justify-content: center; gap: 14px; }
 html.mode-simple .hud-tools, html.mode-simple .hud-help { flex-wrap: nowrap; }
 
@@ -1076,3 +1076,15 @@ html.mode-simple .hud-tools, html.mode-simple .hud-help { flex-wrap: nowrap; }
 .ss-ico { font-size: 1.7rem; flex: none; width: 40px; text-align: center; }
 .simple-card .btn-primary { font-size: 1.3rem; min-height: 56px; padding-inline: 2.4em; }
 html:not(.mode-simple) .simple-only { display: none !important; }
+
+/* ---------- v1.6 · Modo automático ----------
+   Las runas se ven (el personaje camina hasta ellas) y los botones que
+   avanzan solos muestran una barra de cuenta atrás. */
+html.mode-auto .hotspot { pointer-events: none; }
+html.mode-auto .hs-prompt { display: none; }
+.btn-magic.auto-go { overflow: hidden; }
+.btn-magic.auto-go::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: currentColor; opacity: .45;
+  transform-origin: left center; transform: scaleX(0); animation: autoFill var(--auto-dur, 5s) linear forwards; }
+@keyframes autoFill { to { transform: scaleX(1); } }
+.auto-wait { margin-left: 10px; font-size: var(--fs-sm); }
+html.reduced-motion .btn-magic.auto-go::after { animation-duration: var(--auto-dur, 5s) !important; animation-iteration-count: 1 !important; }

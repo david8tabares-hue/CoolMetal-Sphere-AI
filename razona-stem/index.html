@@ -294,8 +294,13 @@
       <form id="settings-form" class="settings-grid">
         <fieldset>
           <legend>Forma de jugar</legend>
-          <div class="field field-inline"><input type="checkbox" id="set-adventure" class="magic-check"><label for="set-adventure">Modo aventura: caminar por las salas, villanos, gemas y poderes</label></div>
-          <p class="field-note">Desactivado (recomendado): los desafíos aparecen uno tras otro y viajas solo a la siguiente sala.</p>
+          <div class="field"><label for="set-playmode">Modo de juego</label>
+            <select id="set-playmode" class="magic-select">
+              <option value="auto">Automático: el personaje camina solo y el juego avanza solo (recomendado)</option>
+              <option value="simple">Sencillo: los desafíos aparecen uno tras otro</option>
+              <option value="adventure">Aventura: caminas tú, con villanos, gemas, poderes y mapa</option>
+            </select></div>
+          <p class="field-note">En los modos Automático y Sencillo solo tienes que elegir las respuestas.</p>
         </fieldset>
         <fieldset>
           <legend>Sonido</legend>
@@ -342,7 +347,7 @@
           <h3>Cada desafío</h3>
           <ul>
             <li class="adv-only">Camina hasta la <strong>runa brillante</strong> de la sala para abrir el desafío.</li>
-            <li class="simple-only">Los desafíos aparecen solos, uno tras otro. Al terminar una sala, pasas a la siguiente.</li>
+            <li class="simple-only">Los desafíos aparecen solos, uno tras otro. En el modo <strong>Automático</strong> tu personaje camina solo hasta cada runa y el juego avanza solo (pulsa «Esperar» si quieres leer con calma).</li>
             <li>Lee el contexto, elige una alternativa (<strong>A, B, C o D</strong>) y pulsa <strong>Confirmar</strong>.</li>
             <li>Tienes <strong>dos intentos</strong>. Tras el primer error recibes una pista conceptual; tras el segundo, la respuesta, el procedimiento y la explicación.</li>
             <li>Nunca te quedas bloqueado: siempre puedes continuar.</li>
@@ -374,7 +379,7 @@
             <li><kbd>1</kbd>–<kbd>4</kbd> o clic/toque: elegir alternativa · <kbd>Enter</kbd> confirmar</li>
             <li><kbd>H</kbd> pista · <kbd>K</kbd> habilidad especial · <kbd>Esc</kbd> cerrar ventanas</li>
           </ul>
-          <p class="simple-only field-note">¿Quieres explorar las salas, esquivar villanos y comprar poderes? Activa el <strong>Modo aventura</strong> en Ajustes.</p>
+          <p class="simple-only field-note">¿Quieres explorar las salas, esquivar villanos y comprar poderes? Elige el modo <strong>Aventura</strong> en Ajustes → Modo de juego.</p>
           <div class="adv-only">
           <h3>Controles</h3>
           <ul class="keys">

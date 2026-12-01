@@ -80,7 +80,7 @@
     var dt = W.last ? Math.min(0.25, Math.max(0, (t - W.last) / 1000)) : 0.016;
     W.last = t;
     var vx = 0, vy = 0;
-    if (W.enabled) {
+    if (W.enabled && !W.autopilot) {   // v1.6: con piloto automático se ignoran teclado y joystick
       vx = (W.keys.right ? 1 : 0) - (W.keys.left ? 1 : 0) + W.joy.x;
       vy = (W.keys.up ? 1 : 0) - (W.keys.down ? 1 : 0) + W.joy.y;
     }
@@ -418,7 +418,7 @@
   function releaseAll() { W.keys = {}; W.joy.x = 0; W.joy.y = 0; if (W.joyEl) W.joyEl.classList.remove('active'); }
 
   function onStagePointer(e) {
-    if (!W.enabled || e.button > 0) return;
+    if (!W.enabled || W.autopilot || e.button > 0) return;
     // solo el suelo/escenario: no paneles, botones, HUD ni joystick
     if (e.target.closest('.stage-center > *, .hotspot, .joystick, .world-action, .world-spell, .villain, button, a, input, .enemy-bar')) return;
     var r = W.stage.getBoundingClientRect();
@@ -559,6 +559,8 @@
       if (W.actionBtn && !on) W.actionBtn.hidden = true;
     },
     isEnabled: function () { return W.enabled; },
+    /* v1.6: el personaje se mueve solo (modo Automático) */
+    autopilot: function (on) { W.autopilot = !!on; if (on) releaseAll(); },
 
     objective: function (text) {
       if (!W.objectiveEl) return;

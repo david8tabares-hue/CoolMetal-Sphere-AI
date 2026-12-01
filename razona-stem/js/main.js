@@ -123,7 +123,10 @@
     var root = document.documentElement;
     root.classList.toggle('high-contrast', !!prefs.highContrast);
     root.dataset.textSize = prefs.textSize;
-    root.classList.toggle('mode-simple', !prefs.adventure);
+    if (['auto', 'simple', 'adventure'].indexOf(prefs.playMode) === -1) prefs.playMode = 'auto';
+    root.classList.toggle('mode-simple', prefs.playMode !== 'adventure');
+    root.classList.toggle('mode-auto', prefs.playMode === 'auto');
+    if (RS.World && RS.World.autopilot) RS.World.autopilot(prefs.playMode === 'auto');
     root.classList.toggle('low-quality', prefs.quality === 'low');
     RS.FX.configure(prefs);
     RS.Audio.setPrefs(prefs);
@@ -144,7 +147,7 @@
     applyPrefs();
     if (key === 'musicOn' || key === 'muted') updateMusic();
     // Cambio de modo durante la exploración: la sala se reanuda en el modo nuevo
-    if (key === 'adventure' && G.session && !G.session.finishedAt && RS.State.isPlaying() && RS.State.get() !== 'INTRO' && !$('stage').dataset.panel) {
+    if (key === 'playMode' && G.session && !G.session.finishedAt && RS.State.isPlaying() && RS.State.get() !== 'INTRO' && !$('stage').dataset.panel) {
       closeAllDialogs(); renderRoom();
     }
   }
@@ -162,14 +165,14 @@
     $('set-contrast').checked = prefs.highContrast;
     $('set-text').value = prefs.textSize;
     $('set-subtitles').checked = prefs.subtitles;
-    $('set-adventure').checked = !!prefs.adventure;
+    $('set-playmode').value = prefs.playMode;
   }
   function bindSettings() {
     $('settings-form').addEventListener('submit', function (e) { e.preventDefault(); });
     var map = [
       ['set-muted', 'muted', 'check'], ['set-master', 'masterVolume', 'num'], ['set-music-on', 'musicOn', 'check'], ['set-music', 'musicVolume', 'num'],
       ['set-sfx-on', 'sfxOn', 'check'], ['set-sfx', 'sfxVolume', 'num'], ['set-quality', 'quality', 'str'], ['set-particles', 'particles', 'num'],
-      ['set-motion', 'reducedMotion', 'check'], ['set-contrast', 'highContrast', 'check'], ['set-text', 'textSize', 'str'], ['set-subtitles', 'subtitles', 'check'], ['set-adventure', 'adventure', 'check']
+      ['set-motion', 'reducedMotion', 'check'], ['set-contrast', 'highContrast', 'check'], ['set-text', 'textSize', 'str'], ['set-subtitles', 'subtitles', 'check'], ['set-playmode', 'playMode', 'str']
     ];
     map.forEach(function (m) {
       var el = $(m[0]);
@@ -901,7 +904,7 @@
     closePanel();
     ui.comp = null;
     if (room.id === 'great-hall') {
-      if (s.tutorialDone) { if (simple()) goNextRoom(); else exploreHall(); }
+      if (s.tutorialDone) { if (simple()) goNextRoom(false); else exploreHall(); }
       else runGreatHall();
       return;
     }
@@ -1079,6 +1082,7 @@
       center.appendChild(box);
       if (onShow) onShow(i, box);
       setTimeout(function () { btn.focus(); }, 40);
+      autoAdvance(btn, readSecs(line.text));
     }
     render();
   }
@@ -1086,7 +1090,8 @@
   /* ---------- Gran Comedor: entrega de objetos y tutorial Alohomora ---------- */
   /* v1.5 · Modo sencillo: sin caminar, villanos, gemas ni mapa.
      Los desafíos aparecen uno tras otro y se viaja solo a la siguiente sala. */
-  function simple() { return !prefs.adventure; }
+  function simple() { return prefs.playMode !== 'adventure'; }
+  function auto() { return prefs.playMode === 'auto'; }
 
   function runGreatHall() {
     var lines = RS.Scenes.scripts['great-hall'].intro;
@@ -1107,29 +1112,88 @@
       ]),
       ok
     ]));
-    ok.addEventListener('click', function () {
-      ok.disabled = true;
+    function openDoor() {
       G.markTutorialDone();
       var door = $('scene-door');
       castPose();
       RS.Spells.cast('alohomora', { from: anchor($('stage-player').querySelector('.wand-tip')), to: anchor(door), onHit: function () {
         $('scene-bg').classList.add('door-open'); RS.Audio.play('door');
       } });
-      setTimeout(function () { goNextRoom(); }, 1300);
+      setTimeout(function () { goNextRoom(false); }, 1300);
+    }
+    ok.addEventListener('click', function () {
+      ok.disabled = true;
+      if (auto()) {
+        closePanel();
+        RS.World.enable(true);
+        RS.World.say($('stage-player'), '¡Voy a abrir la puerta!', 1800);
+        var L = LAYOUTS['great-hall'];
+        RS.World.walkTo(L.door.x, 0.86, function () { RS.World.face(1); openDoor(); });
+      } else openDoor();
     });
     setTimeout(function () { ok.focus(); }, 40);
+    autoAdvance(ok, 9);
   }
 
-  /* Sigue a la siguiente sala (modo sencillo) o abre el mapa (modo aventura). */
-  function goNextRoom() {
+  /* Sigue a la siguiente sala (modo sencillo/automático) o abre el mapa (modo aventura).
+     En modo automático el personaje camina primero hacia el fondo de la sala. */
+  function goNextRoom(walk) {
     if (!simple()) { openMap(true); return; }
-    travelTo(G.session.roomIndex + 1);
+    var go = function () { travelTo(G.session.roomIndex + 1); };
+    if (walk && auto() && !RS.FX.isReduced()) {
+      closePanel();
+      RS.World.enable(true);
+      RS.World.say($('stage-player'), '¡A la siguiente sala!', 1600);
+      RS.World.walkTo(0.5, 1, go);
+      return;
+    }
+    go();
   }
 
-  /* Siguiente paso dentro de la sala: en modo sencillo el desafío se abre solo. */
+  /* Siguiente paso dentro de la sala:
+     automático → el personaje camina solo hasta la runa y abre el desafío;
+     sencillo → el desafío se abre directamente; aventura → exploración libre. */
   function nextStep() {
+    if (auto()) { autoWalkToChallenge(); return; }
     if (simple()) presentChallenge(); else explore();
   }
+
+  function autoWalkToChallenge() {
+    var s = G.session;
+    explore();
+    RS.World.objective(null);
+    var k = G.roomQuestionIndexes(s.roomIndex).indexOf(s.currentIndex);
+    if (k < 0) { presentChallenge(); return; }
+    setTimeout(function () {
+      if (!RS.World.isEnabled() || G.isLocked()) return;
+      RS.World.approach('c' + k);
+    }, 450);
+  }
+
+  /* Avance automático: el botón se pulsa solo tras una cuenta atrás visible.
+     «Esperar» la detiene para leer con calma. No avanza con una ventana abierta. */
+  function autoAdvance(btn, secs) {
+    if (!auto() || !btn) return;
+    if (RS.FX.isReduced()) secs = Math.round(secs * 1.5);
+    btn.classList.add('auto-go');
+    btn.style.setProperty('--auto-dur', secs + 's');
+    var wait = h('button', { type: 'button', className: 'link-btn auto-wait', text: 'Esperar' });
+    var timer = null;
+    function fire() {
+      if (!btn.isConnected || btn.disabled) return;
+      if (document.querySelector('dialog[open]')) { timer = setTimeout(fire, 700); return; }
+      btn.click();
+    }
+    timer = setTimeout(fire, secs * 1000);
+    wait.addEventListener('click', function () {
+      clearTimeout(timer); btn.classList.remove('auto-go');
+      if (wait.parentNode) wait.parentNode.removeChild(wait);
+      btn.focus();
+    });
+    btn.addEventListener('click', function () { clearTimeout(timer); }, { once: true });
+    if (btn.parentNode) btn.parentNode.insertBefore(wait, btn.nextSibling);
+  }
+  function readSecs(text, base) { return Math.min(12, (base || 2.5) + String(text || '').length * 0.045); }
 
   function giveItems() {
     var seq = [
@@ -1199,7 +1263,7 @@
         h('span', { text: C.crystals[cat].name }), h('small', { text: st === 'active' ? 'Activo' : 'Inactivo' })]));
     });
     var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: 'Enfrentar a Voldemort' });
-    btn.addEventListener('click', next);
+    btn.addEventListener('click', function () { btn.disabled = true; next(); });
     center.appendChild(h('article', { className: 'panel-ornate battle-intro appear' }, [
       h('p', { className: 'eyebrow', text: 'Cámara de los Secretos' }),
       h('h2', { text: 'Los cristales recuperados' }), row,
@@ -1212,6 +1276,7 @@
       if (el) el.classList.add(s.crystals[cat] === 'active' ? 'lit' : 'dim');
     });
     setTimeout(function () { btn.focus(); }, 40);
+    autoAdvance(btn, 7);
   }
 
   /* ---------- Presentación de desafíos ---------- */
@@ -1412,6 +1477,7 @@
     var cont = h('button', { type: 'button', className: 'btn-magic btn-primary btn-continue', text: 'Continuar' });
     cont.addEventListener('click', onContinue);
     fb.appendChild(cont);
+    autoAdvance(cont, /is-failed/.test(fb.className) ? 14 : 6);
     ui.busy = false;
     setTimeout(function () { cont.focus({ preventScroll: true }); cont.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
   }
@@ -1498,7 +1564,7 @@
     var script = RS.Scenes.scripts[room.id];
     var guardian = RS.Characters.get(room.guardian);
     var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: simple() ? 'Siguiente sala' : 'Abrir el mapa y continuar' });
-    btn.addEventListener('click', function () { btn.disabled = true; goNextRoom(); });
+    btn.addEventListener('click', function () { btn.disabled = true; goNextRoom(true); });
     var expl = null;
     if (st === 'inactive') {
       expl = h('details', { className: 'room-expl', open: true }, [h('summary', { text: 'Explicaciones de los desafíos de esta sala' })]);
@@ -1521,6 +1587,7 @@
       announce(cr.name + ' recuperado, ' + (st === 'active' ? 'activo' : 'inactivo') + '.');
     }
     setTimeout(function () { btn.focus({ preventScroll: true }); }, 60);
+    autoAdvance(btn, st === 'inactive' ? 12 : 6);
   }
 
   function showRoomComplete() {
@@ -1528,10 +1595,11 @@
     if (room.category && room.category !== 'final') { showCrystalAward(null, false); return; }
     var center = openPanel('card');
     var btn = h('button', { type: 'button', className: 'btn-magic btn-primary', text: simple() ? 'Siguiente sala' : 'Abrir el mapa y continuar' });
-    btn.addEventListener('click', function () { btn.disabled = true; goNextRoom(); });
+    btn.addEventListener('click', function () { btn.disabled = true; goNextRoom(true); });
     center.appendChild(h('article', { className: 'tutorial panel-ornate appear' }, [h('h2', { text: room.name + ': completado' }),
       h('p', { text: 'La puerta está abierta. Usa el mapa para dirigirte a la siguiente habitación.' }), btn]));
     setTimeout(function () { btn.focus(); }, 60);
+    autoAdvance(btn, 5);
   }
 
   /* ======================================================================
