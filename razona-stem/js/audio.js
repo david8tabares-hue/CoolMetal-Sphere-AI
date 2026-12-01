@@ -159,7 +159,22 @@
     },
     shield: function () { tone({ freq: 300, to: 900, dur: 0.6, vol: 0.1, type: 'sine' }); tone({ freq: 450, to: 1350, dur: 0.6, vol: 0.05, delay: 0.05 }); },
     heal: function () { [64, 67, 71, 76].forEach(function (n, i) { tone({ freq: hz(n), dur: 0.6, vol: 0.06, delay: i * 0.12, type: 'sine' }); }); },
-    weak: function () { tone({ freq: 220, to: 110, dur: 1.2, vol: 0.08, type: 'triangle' }); }
+    weak: function () { tone({ freq: 220, to: 110, dur: 1.2, vol: 0.08, type: 'triangle' }); },
+    /* v1.12 · más sonidos */
+    zap: function () { tone({ freq: 300, to: 2400, dur: 0.32, vol: 0.09, type: 'sawtooth', filter: { freq: 3000 } }); noise({ freq: 1500, to: 5000, dur: 0.3, vol: 0.05, q: 2 }); },
+    impact: function () { tone({ freq: 180, to: 60, dur: 0.25, vol: 0.18, type: 'sine' }); noise({ freq: 2500, to: 600, dur: 0.25, vol: 0.1, q: 0.8 }); },
+    pop: function () { tone({ freq: 500 + Math.random() * 200, to: 1200, dur: 0.09, vol: 0.06, type: 'sine' }); },
+    boing: function () { tone({ freq: 330, to: 110, dur: 0.45, vol: 0.1, type: 'triangle' }); tone({ freq: 160, to: 230, dur: 0.25, vol: 0.06, type: 'sine', delay: 0.18 }); },
+    fanfare: function () {
+      [[72, 0], [76, 0.1], [79, 0.2], [84, 0.32]].forEach(function (n) { tone({ freq: hz(n[0]), dur: 0.45, vol: 0.08, delay: n[1], type: 'square', filter: { freq: 2600 } }); });
+      tone({ freq: hz(84), dur: 0.9, vol: 0.05, delay: 0.32, type: 'triangle' });
+    },
+    coin: function () { tone({ freq: hz(88), dur: 0.08, vol: 0.06, type: 'square', filter: { freq: 4000 } }); tone({ freq: hz(93), dur: 0.25, vol: 0.06, delay: 0.07, type: 'square', filter: { freq: 4000 } }); },
+    star: function () { [84, 88, 91, 96].forEach(function (n, i) { tone({ freq: hz(n), dur: 0.35, vol: 0.06, delay: i * 0.05, type: 'triangle' }); }); },
+    tick: function () { tone({ freq: 1800, dur: 0.03, vol: 0.03, type: 'square', filter: { freq: 3500 } }); },
+    heartbeat: function () { tone({ freq: 70, to: 50, dur: 0.16, vol: 0.2, type: 'sine' }); tone({ freq: 65, to: 45, dur: 0.18, vol: 0.16, type: 'sine', delay: 0.22 }); },
+    drum: function () { tone({ freq: 120, to: 50, dur: 0.3, vol: 0.2, type: 'sine' }); noise({ freq: 200, to: 80, dur: 0.25, vol: 0.12, q: 0.6, ftype: 'lowpass' }); tone({ freq: 120, to: 50, dur: 0.3, vol: 0.16, type: 'sine', delay: 0.16 }); },
+    laugh: function () { for (var i = 0; i < 5; i++) { tone({ freq: 210 - i * 12, to: 150 - i * 10, dur: 0.16, vol: 0.09, type: 'sawtooth', delay: i * 0.2, filter: { freq: 900, q: 4 } }); } }
   };
 
   /* ---------- Música ambiental generativa ---------- */

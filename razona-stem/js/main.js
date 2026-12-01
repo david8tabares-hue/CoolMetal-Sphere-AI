@@ -237,8 +237,17 @@
     if (el) { if (/^H\d$/.test(el.tagName)) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: false }); }
   }
 
+  /* v1.12 · corrección: la viñeta roja de poca energía solo existe durante una
+     partida en curso; se recalcula en cada cambio de pantalla y al empezar. */
+  function syncDanger() {
+    var s = G.session;
+    RS.FX.danger(!!s && !s.finishedAt && RS.State.isPlaying() && s.energy > 0 && s.energy <= 25);
+  }
+  RS.Events.on('game:start', function () { RS.FX.danger(false); $('app').classList.remove('fx-dying'); });
+
   RS.Events.on('state:change', function (e) {
     var st = e.to;
+    syncDanger();
     closeAllDialogs();
     if (!ROOM_SCENE[st] && RS.World) { RS.World.enable(false); RS.World.clear(); }
     $('btn-exit-to-menu').hidden = !RS.State.isPlaying();
@@ -702,7 +711,7 @@
     if (e.delta) RS.FX.floatText($('hud-energy'), (e.delta > 0 ? '+' : '') + e.delta + ' energía', e.delta > 0 ? 'gain' : 'loss');
     if (e.value > 0) { $('stage-player').classList.remove('weakened'); }
     if (e.delta) RS.FX.pulse($('hud-energy'), 'fx-hit');
-    RS.FX.danger(e.value > 0 && e.value <= 25 && !G.session.finishedAt);
+    syncDanger();
     if (e.delta < 0 && e.reason === 'villain' && e.value > 0) { RS.FX.flash('#FF2D2D', 0.45); RS.FX.quake(1); RS.FX.burstAt($('stage-player'), ['#F87171', '#FFFFFF'], 30); }
     if (e.delta >= 20) { RS.FX.flash('#34D399', 0.35); RS.FX.shockwave($('stage-player'), '#34D399'); }
   });
@@ -735,6 +744,7 @@
   function steps(text) {
     return String(text || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ0-9¿¡(])/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4);
   }
+  function shortSteps(q) { return (RS.ShortSteps && RS.ShortSteps[q.id]) || steps(q.explanation).slice(0, 2); }
   function learnCard(kind, q) {
     var card = h('div', { className: 'learn learn-' + kind, 'aria-live': 'polite' });
     if (kind === 'ok') {
@@ -743,9 +753,10 @@
       card.appendChild(h('p', { className: 'learn-idea' }, [h('span', { className: 'li-ico', text: '🔎' }), h('span', { text: q.hint })]));
     } else {
       var ol = h('ol', { className: 'learn-steps' });
-      steps(q.explanation).forEach(function (t, i) {
+      shortSteps(q).forEach(function (t, i) {
         var li = h('li', null, [h('b', { text: String(i + 1) }), h('span', { text: t })]);
         li.style.animationDelay = (0.5 + i * 1.1) + 's';
+        setTimeout(function () { if (li.isConnected) RS.Audio.play('pop'); }, 500 + i * 1100);
         ol.appendChild(li);
       });
       card.appendChild(ol);
@@ -762,7 +773,7 @@
     fb.classList.add('has-learn');
     if (kind === 'fail') { var opt = document.querySelector('#stage-center .rune-option.is-solution, #stage-center .rune-option.is-right'); if (opt) RS.FX.shockwave(opt, '#34D399'); }
     setTimeout(function () { if (card.isConnected) card.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
-    if (kind === 'fail') steps(q.explanation).forEach(function (_, i) { setTimeout(function () { if (card.isConnected) card.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 700 + i * 1100); });
+    if (kind === 'fail') shortSteps(q).forEach(function (_, i) { setTimeout(function () { if (card.isConnected) card.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 700 + i * 1100); });
     return card;
   }
 
@@ -776,11 +787,12 @@
     var bolt = h('div', { className: 'fx-bolt', 'aria-hidden': 'true' });
     bolt.style.left = x0 + 'px'; bolt.style.top = y0 + 'px';
     $('fx-layer').appendChild(bolt);
-    castPose(); RS.Audio.play('spell');
+    castPose(); RS.Audio.play('zap');
     requestAnimationFrame(function () { requestAnimationFrame(function () { bolt.style.transform = 'translate(' + (x1 - x0) + 'px,' + (y1 - y0) + 'px) scale(1.4)'; }); });
     setTimeout(function () {
       if (bolt.parentNode) bolt.parentNode.removeChild(bolt);
       RS.FX.shockwave(target, '#C4B5FD');
+      RS.Audio.play('impact');
       react(target, 'fx-zap', 500);
       done();
     }, 380);
@@ -813,7 +825,7 @@
     n.style.setProperty('--rb', col);
     $('fx-layer').appendChild(n);
     setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 2600);
-    RS.Audio.play('whoosh');
+    RS.Audio.play('whoosh'); setTimeout(function () { RS.Audio.play('drum'); }, 450);
   }
 
   /* ---------- v1.4 · Efectos de impacto en los momentos clave ---------- */
@@ -831,6 +843,7 @@
       var sc = $('hud-score'); if (sc) RS.FX.pulse(sc, 'fx-bump');
       react($('stage-player'), 'cheer', 1300); react($('stage-guardian'), 'clap', 1300);
       showStreak(st);
+      if (opt) RS.FX.flyTo(opt, $('hud-score'), first ? 8 : 4, '🪙');
       RS.FX.burstAt($('stage-player'), ['#FFC93C', '#FFFFFF', '#38BDF8'], 40);
     }, 40);
   });
@@ -934,6 +947,7 @@
       });
     }
     RS.Audio.play('thunder');
+    setTimeout(function () { RS.Audio.play('laugh'); }, 1800);
     setTimeout(function () { RS.FX.burstAt($('defeat-title'), ['#FF4D4D', '#FFC93C', '#1A1424'], 80); RS.FX.quake(2); }, 900);
     setTimeout(function () { var b = $('btn-defeat-retry'); if (b) b.focus(); }, 2300);
     announce('Has perdido: tu energía llegó a cero. Puedes pedir la revancha o ver tus resultados.');
@@ -1446,6 +1460,7 @@
       onPick: function (id) { if (auto() && !ui.busy) { ui.busy = true; spellTo(comp.el.querySelector('.rune-option[data-id="' + id + '"]'), function () { ui.busy = false; if (ui.comp === comp) onConfirm(); }); } }
     });
     ui.comp = comp; ui.compQuestion = q.id;
+    if (auto()) [0, 1, 2, 3].forEach(function (i) { setTimeout(function () { RS.Audio.play('pop'); }, 250 + i * 90); });
     var visual = RS.Visuals.render(q);
     var article = h('article', { className: 'challenge panel-ornate appear' + (isFinal ? ' combat' : '') + ' cat-' + q.category, 'aria-labelledby': 'ch-title' }, [
       h('header', { className: 'ch-head' }, [
@@ -1620,7 +1635,7 @@
     fb.appendChild(cont);
     var cq = G.currentQuestion();
     // fallo: tiempo para ver cada paso de la solución; acierto: lo justo para leer la idea clave
-    autoAdvance(cont, /is-failed/.test(fb.className) ? Math.min(13, 3 + steps(cq ? cq.explanation : '').length * 2.2) : 3.6);
+    autoAdvance(cont, /is-failed/.test(fb.className) ? Math.min(10, 3 + (cq ? shortSteps(cq).length : 2) * 1.8) : 3.6);
     ui.busy = false;
     setTimeout(function () { cont.focus({ preventScroll: true }); cont.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
   }

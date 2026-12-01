@@ -263,6 +263,7 @@
   };
   /* Texto gigante que entra con rebote: «¡CORRECTO!», «¡RACHA x3!», «¡KO!»… */
   RS.FX.stamp = function (text, kind, sub) {
+    if (RS.Audio) RS.Audio.play(kind === 'bad' ? 'boing' : 'fanfare');
     var n = tempNode('fx-stamp fx-stamp-' + (kind || 'good'), 1500);
     var t = document.createElement('span'); t.className = 'fx-stamp-text'; t.textContent = text; n.appendChild(t);
     if (sub) { var s2 = document.createElement('span'); s2.className = 'fx-stamp-sub'; s2.textContent = sub; n.appendChild(s2); }
@@ -312,9 +313,30 @@
     RS.FX.confetti(60);
   };
   /* Viñeta roja que late cuando queda poca energía */
+  var heartTimer = null;
   RS.FX.danger = function (on) {
     var el = document.getElementById('app');
     if (el) el.classList.toggle('fx-danger', !!on);
+    if (on && !heartTimer) {   // v1.12: latido audible mientras la energía está baja
+      heartTimer = setInterval(function () { if (RS.Audio) RS.Audio.play('heartbeat'); }, 1100);
+      if (RS.Audio) RS.Audio.play('heartbeat');
+    } else if (!on && heartTimer) { clearInterval(heartTimer); heartTimer = null; }
+  };
+  /* v1.12: monedas/estrellas que vuelan desde un elemento hasta otro (p. ej., al marcador) */
+  RS.FX.flyTo = function (fromEl, toEl, n, glyph) {
+    if (!fromEl || !toEl || reduced) return;
+    var a = center(fromEl), b = center(toEl);
+    for (var i = 0; i < (n || 6); i++) {
+      (function (k) {
+        var c = tempNode('fx-coin', 1400);
+        c.textContent = glyph || '🪙';
+        c.style.left = (a.x + rand(-30, 30)) + 'px'; c.style.top = (a.y + rand(-14, 14)) + 'px';
+        setTimeout(function () {
+          c.style.transform = 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(.5)'; c.style.opacity = '.2';
+          setTimeout(function () { if (RS.Audio) RS.Audio.play('coin'); }, 600);
+        }, 60 + k * 70);
+      })(i);
+    }
   };
 
   /* ---------- Relámpagos suaves (sin destellos rápidos) ---------- */

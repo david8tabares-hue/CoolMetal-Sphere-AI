@@ -15,6 +15,13 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.12
+
+- **Corregido**: el aura roja (y el latido) de poca energía se quedaba al terminar la partida y empezar otra. Ahora se recalcula en cada cambio de pantalla y se apaga al empezar una partida.
+- **Explicaciones ultracortas**: cada una de las 75 preguntas tiene su solución en 1–2 pasos con fórmulas (`js/short-steps.js`), p. ej. «Quedan 1 azul + 3 verdes» → «P = 3/4». La explicación completa sigue en «Revisar respuestas».
+- **Más sonidos** (sintetizados): rayo y golpe al responder, «pop» de las opciones y de cada paso, fanfarria y «boing» en los sellos, monedas, tambor del cartel de sala, latido con poca energía, estrellas y cuenta de puntos en resultados, risa de Voldemort en la derrota.
+- **Más animaciones**: monedas que vuelan de la respuesta al marcador y el personaje que baila (o se entristece) en los resultados.
+
 ## Novedades de la versión 1.11
 
 - **Solo texto esencial (modo Automático)**: sin diálogos de relleno (el cartel de la sala da el contexto), intro sin subtítulos, sin títulos de desafío, nombres de hechizos, rango ni etiquetas de runas; menú y registro sin frases accesorias; final y derrota sin párrafos.

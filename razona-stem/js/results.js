@@ -247,6 +247,12 @@
       var t0 = null;
       (function step(now) { if (!t0) t0 = now; var k = Math.min(1, (now - t0) / 1600); num.textContent = U.formatNumber(Math.round(t.score * (1 - Math.pow(1 - k, 3)))); if (k < 1 && num.isConnected) requestAnimationFrame(step); })(performance.now());
       if (stars >= 2 && RS.FX && RS.FX.confetti) setTimeout(function () { RS.FX.confetti(stars === 3 ? 160 : 80); }, 1500);
+      for (var ss = 0; ss < stars; ss++) (function (k) { setTimeout(function () { RS.Audio.play('star'); }, 700 + k * 350); })(ss);
+      for (var tk = 0; tk < 14; tk++) (function (k) { setTimeout(function () { if (num.isConnected) RS.Audio.play('tick'); }, k * 110); })(tk);
+      setTimeout(function () { RS.Audio.play('victory'); }, 1700);
+      // el personaje celebra en los resultados
+      var dancer = h('div', { className: 'rh-dancer' + (stars >= 2 ? ' happy' : '') }, RS.Characters.figure(t.characterId, {}));
+      container.lastChild.appendChild(dancer);
     }
     container.appendChild(h('header', { className: 'results-head outcome-' + t.outcome }, [
       h('p', { className: 'eyebrow', text: 'Informe de la misión' }),
