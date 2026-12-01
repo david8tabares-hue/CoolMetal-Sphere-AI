@@ -22,10 +22,10 @@
   var SCREEN = {
     BOOT: 'screen-boot', MAIN_MENU: 'screen-menu', PLAYER_SETUP: 'screen-setup', CHARACTER_SELECTION: 'screen-characters',
     INTRO: 'screen-intro', GREAT_HALL: 'screen-game', LIBRARY: 'screen-game', POTIONS: 'screen-game', FORBIDDEN_FOREST: 'screen-game',
-    ROOM_OF_REQUIREMENT: 'screen-game', FINAL_BATTLE: 'screen-game', ENDING: 'screen-ending', EXPIRED: 'screen-expired', DEFEATED: 'screen-defeat',
+    ROOM_OF_REQUIREMENT: 'screen-game', ART_GALLERY: 'screen-game', FINAL_BATTLE: 'screen-game', ENDING: 'screen-ending', EXPIRED: 'screen-expired', DEFEATED: 'screen-defeat',
     RESULTS: 'screen-results', TEACHER_MODE: 'screen-teacher'
   };
-  var ROOM_SCENE = { GREAT_HALL: 'great-hall', LIBRARY: 'library', POTIONS: 'potions', FORBIDDEN_FOREST: 'forest', ROOM_OF_REQUIREMENT: 'room', FINAL_BATTLE: 'chamber' };
+  var ROOM_SCENE = { GREAT_HALL: 'great-hall', LIBRARY: 'library', POTIONS: 'potions', FORBIDDEN_FOREST: 'forest', ROOM_OF_REQUIREMENT: 'room', ART_GALLERY: 'gallery', FINAL_BATTLE: 'chamber' };
   var AMBIENT = { menu: 'dust', 'great-hall': 'candles', library: 'dust', potions: 'bubbles', forest: 'fireflies', room: 'sparks', chamber: 'spores' };
   var GUARDIAN_LINES = {
     dumbledore: { ok: 'Espléndido. Así se piensa con claridad.', bad: 'Cada error puede mostrarte una nueva forma de comprender el problema.' },
@@ -33,6 +33,7 @@
     snape: { ok: 'Correcto. La precisión tiene su recompensa.', bad: 'La precisión importa. Observa de nuevo las cantidades.' },
     hagrid: { ok: '¡Eso es! ¡Sabía que podías!', bad: 'Casi, casi. Mira otra vez cómo encajan las piezas.' },
     flitwick: { ok: '¡Espléndido! ¡La máquina obedece!', bad: 'Ejecuta el algoritmo paso a paso, con calma.' },
+    luna: { ok: '¡Precioso! El arte también es razonamiento.', bad: 'Mira el cuadro otra vez: la proporción está ahí.' },
     voldemort: { ok: '¡Imposible…! ¿Cómo puede tu razonamiento atravesar mi magia?', bad: 'Tu razonamiento flaquea… y mi poder crece.' }
   };
   var SELF_TALK = {
@@ -51,6 +52,7 @@
     potions: { start: { x: 0.12, y: 0.22 }, guardian: { x: 0.86, y: 0.55 }, spots: [{ x: 0.3, y: 0.3 }, { x: 0.7, y: 0.18 }] },
     forest: { start: { x: 0.12, y: 0.4 }, guardian: { x: 0.85, y: 0.35 }, spots: [{ x: 0.35, y: 0.72 }, { x: 0.62, y: 0.64 }] },
     room: { start: { x: 0.12, y: 0.25 }, guardian: { x: 0.86, y: 0.5 }, spots: [{ x: 0.38, y: 0.2 }, { x: 0.62, y: 0.7 }] },
+    gallery: { start: { x: 0.12, y: 0.3 }, guardian: { x: 0.86, y: 0.45 }, spots: [{ x: 0.36, y: 0.62 }, { x: 0.62, y: 0.26 }] },
     chamber: { start: { x: 0.12, y: 0.35 }, guardian: { x: 0.84, y: 0.55 }, spots: [{ x: 0.38, y: 0.3 }, { x: 0.6, y: 0.68 }] }
   };
   /* Lo que dice cada guardián si el estudiante se acerca a hablar. */
@@ -60,6 +62,7 @@
     snape: 'Los calderos no se vigilan solos. Examine la runa que brilla.',
     hagrid: '¡Las runas del bosque te esperan! No te alejes del sendero.',
     flitwick: '¡Las máquinas responden en los círculos rúnicos! ¡Adelante!',
+    luna: 'Los cuadros guardan números escondidos. Míralos con otros ojos.',
     voldemort: 'Acércate, si te atreves. Tu lógica no podrá salvarte.'
   };
   var COMPONENT_HELP = {
@@ -453,7 +456,7 @@
       ['Aprendiz', ui.alias], ['Nivel académico', g.name + ' — dificultad ' + g.difficulty.toLowerCase()], ['Personaje', c.name + ' (' + c.house + ')'],
       ['Habilidad especial', c.ability.name + ': ' + c.ability.description], ['Duración máxima', '15:00 minutos (un único cronómetro global)'],
       ['Número de desafíos', '10: 2 de matemáticas, 2 de ciencia, 2 de ingeniería, 2 de tecnología y 2 integradores finales'],
-      ['Objetivo de la misión', 'Recuperar los cuatro cristales del Núcleo STEM y vencer a Voldemort en la Cámara de los Secretos con tu razonamiento.']
+      ['Objetivo de la misión', 'Recuperar los cinco cristales del Núcleo STEAM y vencer a Voldemort en la Cámara de los Secretos con tu razonamiento.']
     ];
     var dl = h('dl', { className: 'brief-list' });
     rows.forEach(function (r) { dl.appendChild(h('div', null, [h('dt', { text: r[0] }), h('dd', { text: r[1] })])); });
@@ -566,7 +569,7 @@
     U.clear(mission);
     mission.className = 'intro-mission';
     mission.appendChild(h('p', { className: 'eyebrow', text: 'Misión' }));
-    mission.appendChild(h('p', { text: 'Recupera los cuatro cristales del Núcleo STEM y enfrenta a Voldemort en la Cámara de los Secretos. Tienes 15 minutos.' }));
+    mission.appendChild(h('p', { text: 'Recupera los cinco cristales del Núcleo STEAM y enfrenta a Voldemort en la Cámara de los Secretos. Tienes 15 minutos.' }));
     var sub = $('intro-subtitle');
     sub.textContent = '';
     function cls(n) { stage.classList.add('i-' + n); }
@@ -576,12 +579,12 @@
       { at: 1000, fn: function () { cls(2); } },
       { at: 2500, fn: function () { cls(3); } },
       { at: 3600, fn: function () { cls(4); RS.Audio.play('thunder'); } },
-      { at: 4800, fn: function () { cls(5); say('El Núcleo STEM protege el conocimiento del castillo.'); RS.Audio.play('crystal'); } },
+      { at: 4800, fn: function () { cls(5); say('El Núcleo STEAM protege el conocimiento del castillo.'); RS.Audio.play('crystal'); } },
       { at: 6500, fn: function () { cls(6); say('Lord Voldemort lanza una poderosa maldición…'); RS.Audio.play('curse'); } },
       { at: 7900, fn: function () { cls(7); RS.Audio.play('shatter'); } },
-      { at: 8700, fn: function () { cls(8); say('…y los cuatro cristales se dispersan por Hogwarts.'); RS.Audio.play('whoosh'); } },
+      { at: 8700, fn: function () { cls(8); say('…y los cinco cristales se dispersan por Hogwarts.'); RS.Audio.play('whoosh'); } },
       { at: 9700, fn: function () { cls(9); } },
-      { at: 10600, fn: function () { cls(10); say('Dumbledore: «Una poderosa maldición amenaza con destruir el conocimiento de Hogwarts. Los cuatro cristales del Núcleo STEM han desaparecido.»'); } },
+      { at: 10600, fn: function () { cls(10); say('Dumbledore: «Una poderosa maldición amenaza con destruir el conocimiento de Hogwarts. Los cinco cristales del Núcleo STEM han desaparecido.»'); } },
       { at: 13600, fn: function () { cls(11); mission.classList.add('show'); say('Dumbledore: «Ningún hechizo podrá recuperarlos sin inteligencia. Tu capacidad de razonar será tu mayor arma.»'); } },
       { at: 16300, fn: function () { say('Dumbledore: «Hogwarts necesita de ti.»'); } },
       { at: 17500, fn: function () { cls(12); mission.classList.remove('show'); RS.Audio.play('crystal'); } }
@@ -630,7 +633,7 @@
     meter.dataset.level = e <= 0 ? 'empty' : (e < 30 ? 'low' : (e < 60 ? 'mid' : 'high'));
     var t = RS.Scoring.totals(s);
     countUp($('hud-score'), t.score);
-    $('hud-crystal-count').textContent = G.activeCrystals() + '/4';
+    $('hud-crystal-count').textContent = G.activeCrystals() + '/' + C.crystalOrder.length;
     // progreso
     var lis = $('hud-progress').children;
     for (var i = 0; i < lis.length; i++) {
@@ -940,7 +943,7 @@
     // estadísticas con aparición escalonada
     var st = $('defeat-stats'); U.clear(st);
     if (record) {
-      [[record.score, 'puntos'], [record.correct + '/10', 'aciertos'], [record.activeCrystals + '/4', 'cristales']].forEach(function (d, i) {
+      [[record.score, 'puntos'], [record.correct + '/' + C.totalChallenges, 'aciertos'], [record.activeCrystals + '/' + C.crystalOrder.length, 'cristales']].forEach(function (d, i) {
         var box = h('div', { className: 'ds' }, [h('b', { text: String(d[0]) }), h('span', { text: d[1] })]);
         box.style.animationDelay = (1.6 + i * 0.15) + 's';
         st.appendChild(box);
@@ -1253,7 +1256,7 @@
         h('li', null, [h('span', { className: 'ss-ico', text: '👆' }), h('span', { text: 'Toca la respuesta' })]),
         h('li', null, [h('span', { className: 'ss-ico', text: '✌️' }), h('span', { text: '2 intentos' })]),
         h('li', null, [h('span', { className: 'ss-ico', text: '❤️' }), h('span', { text: 'Cuida tu energía' })]),
-        h('li', null, [h('span', { className: 'ss-ico', text: '💎' }), h('span', { text: 'Gana 4 cristales' })])
+        h('li', null, [h('span', { className: 'ss-ico', text: '💎' }), h('span', { text: 'Gana 5 cristales' })])
       ]),
       ok
     ]));
@@ -1349,7 +1352,7 @@
   function giveItems() {
     var seq = [
       [$('stage-player'), 'Una varita'], [$('btn-spellbook'), 'Un libro de hechizos'], [$('btn-map'), 'Un mapa de Hogwarts'],
-      [$('hud-energy'), 'Una barra de energía mágica'], [$('hud-inventory'), 'Un inventario para cuatro cristales']
+      [$('hud-energy'), 'Una barra de energía mágica'], [$('hud-inventory'), 'Un inventario para cinco cristales']
     ];
     seq.forEach(function (it, k) {
       setTimeout(function () {
@@ -1464,7 +1467,7 @@
     var visual = RS.Visuals.render(q);
     var article = h('article', { className: 'challenge panel-ornate appear' + (isFinal ? ' combat' : '') + ' cat-' + q.category, 'aria-labelledby': 'ch-title' }, [
       h('header', { className: 'ch-head' }, [
-        h('p', { className: 'ch-meta', text: 'Desafío ' + (s.currentIndex + 1) + ' de 10 · ' + C.categories[q.category].label + (isFinal ? ' · Combate intelectual' : '') }),
+        h('p', { className: 'ch-meta', text: 'Desafío ' + (s.currentIndex + 1) + ' de ' + C.totalChallenges + ' · ' + C.categories[q.category].label + (isFinal ? ' · Combate intelectual' : '') }),
         h('h2', { id: 'ch-title', className: 'ch-title', text: q.title })
       ]),
       h('div', { className: 'guardian-line' }, [h('div', { className: 'gl-portrait' }, RS.Characters.portrait(speakerId, { noBg: false })),
@@ -1664,6 +1667,7 @@
     if (silent) return;
     if (roomId === 'library') RS.Audio.play('unlock');
     if (roomId === 'forest' || roomId === 'room') RS.Audio.play('mechanism');
+    if (roomId === 'gallery') RS.Audio.play(k ? 'fanfare' : 'crystal');
   }
   function applyWrongScene(roomId) {
     var bg = $('scene-bg');
@@ -1820,7 +1824,7 @@
     root.appendChild(list);
     // susurros de Voldemort y botón de viaje
     var wh = $('map-whisper');
-    wh.textContent = ui.mapTravel && s && s.roomIndex >= 1 && s.roomIndex <= 4 ? RS.Scenes.whispers[s.roomIndex - 1] : '';
+    wh.textContent = ui.mapTravel && s && s.roomIndex >= 1 && RS.Scenes.whispers[s.roomIndex - 1] ? RS.Scenes.whispers[s.roomIndex - 1] : '';
     if (ui.mapTravel && nextIdx > 0) {
       var go = h('button', { type: 'button', className: 'btn-magic btn-primary', text: 'Viajar a: ' + rooms[nextIdx].name });
       go.addEventListener('click', function () { travelTo(nextIdx); });
@@ -1848,7 +1852,7 @@
     var s = G.session, root = $('spellbook-root');
     U.clear(root);
     var rank = s ? RS.Scoring.progressionRank(G.activeCrystals(), s.outcome === 'victory') : 'Aprendiz STEM';
-    $('spellbook-rank').textContent = 'Rango: ' + rank + ' · Páginas iluminadas: ' + (s ? G.activeCrystals() : 0) + ' de 4';
+    $('spellbook-rank').textContent = 'Rango: ' + rank + ' · Páginas iluminadas: ' + (s ? G.activeCrystals() : 0) + ' de ' + C.crystalOrder.length;
     $('dlg-spellbook').dataset.rank = String(s ? G.activeCrystals() : 0);
     RS.Spells.list.forEach(function (sp) {
       var st = RS.Spells.status(sp.id, s);

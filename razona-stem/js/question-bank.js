@@ -1,6 +1,6 @@
 /* =========================================================================
    RAZONA STEM — question-bank.js
-   Banco de 75 preguntas (25 por curso, 5 por categoría; v1.4 añadió 30).
+   Banco de 90 preguntas (30 por curso, 5 por categoría STEAM; v1.4 añadió 30 y v1.13 las 15 de Artes).
    Se incorpora como datos JavaScript locales (sin fetch) para funcionar
    abriendo index.html directamente desde el disco.
 
@@ -879,7 +879,7 @@
      el 40 % del banco de su curso en lugar del 67 %, y las partidas se
      repiten mucho menos.
      ======================================================================= */
-  var SCENE = { mathematics: 'library', science: 'potions', engineering: 'forest', technology: 'room', final: 'chamber' };
+  var SCENE = { mathematics: 'library', science: 'potions', engineering: 'forest', technology: 'room', arts: 'gallery', final: 'chamber' };
   function more(q) {
     q.scene = SCENE[q.category];
     if (q.choices) { q.type = 'numeric'; q.component = 'numeric'; q.acceptedTolerance = 0; q.unit = q.unit || ''; }
@@ -1113,6 +1113,120 @@
     hint: 'Encadena las dos reglas: ¿qué implica P directamente sobre R?', extraHint: 'Si P implicara R y R es falso, P no puede ser verdadero.',
     concept: 'Silogismo hipotético y modus tollens.', explanation: 'De P → Q y Q → R se obtiene P → R. Como R es falso, por modus tollens P es falso (y también Q).',
     competency: 'Deducción formal', reasoning: 'Deductivo', spell: 'Expelliarmus', visualEffect: 'spell-beam' });
+
+  /* =======================================================================
+     v1.13 · ARTES (STEAM) — 5 preguntas por curso.
+     El arte como razonamiento: simetría, proporción, color, ritmo,
+     frecuencias, perspectiva y teselados.
+     ======================================================================= */
+  // Primero BGU
+  more({ id: 'P1-A01', grade: 1, category: 'arts', difficulty: 1, title: 'El cuadrado simétrico',
+    context: 'Dobla el cuadro por la mitad: si las dos partes coinciden, encontraste un eje.',
+    question: '¿Cuántos ejes de simetría tiene un cuadrado?',
+    correctAnswer: 4, choices: [1, 2, 4, 8],
+    hint: 'Cuenta los dobleces por la mitad: horizontales, verticales… y diagonales.', extraHint: 'Además de los dos ejes por el centro de los lados, hay dos por las esquinas.',
+    concept: 'Simetría axial.', explanation: 'Un cuadrado tiene 2 ejes que pasan por el centro de los lados y 2 por las diagonales: 4 en total.',
+    competency: 'Razonamiento espacial', reasoning: 'Visual', spell: 'Lumos', visualEffect: 'rune-activate' });
+  more({ id: 'P1-A02', grade: 1, category: 'arts', difficulty: 1, title: 'La paleta de Luna',
+    context: 'Con pocos colores se pintan muchos: solo hay que saber mezclarlos.',
+    question: 'En pintura, ¿qué color se obtiene al mezclar azul y amarillo?',
+    options: opts('Verde', 'Morado', 'Naranja', 'Marrón'), correctAnswer: 'a',
+    hint: 'Piensa en la hierba: ¿qué colores primarios la forman?', extraHint: 'Azul + rojo da morado; rojo + amarillo da naranja.',
+    concept: 'Mezcla sustractiva de colores (pigmentos).', explanation: 'Los pigmentos azul y amarillo absorben la luz roja; lo que reflejan juntos es verde.',
+    competency: 'Pensamiento creativo', reasoning: 'Científico', spell: 'Lumos', visualEffect: 'potion-color' });
+  more({ id: 'P1-A03', grade: 1, category: 'arts', difficulty: 1, title: 'El retrato ampliado',
+    context: 'Un retrato ampliado no debe deformarse: todo crece en la misma proporción.',
+    question: 'Un retrato mide 20 cm de ancho y 30 cm de alto. Si se amplía al doble sin deformarlo, ¿cuánto medirá de alto?',
+    correctAnswer: 60, unit: 'cm', choices: [32, 40, 50, 60],
+    hint: 'Ampliar al doble significa multiplicar cada medida por 2.', extraHint: 'No se suman 2 cm ni 20 cm: se multiplica.',
+    concept: 'Proporcionalidad y escala.', explanation: 'Al doble: alto 30 × 2 = 60 cm (y ancho 20 × 2 = 40 cm).',
+    competency: 'Razonamiento proporcional', reasoning: 'Matemático', spell: 'Wingardium Leviosa', visualEffect: 'book-glow' });
+  more({ id: 'P1-A04', grade: 1, category: 'arts', difficulty: 1, title: 'El ritmo de la canción',
+    context: 'La música también se cuenta: cada compás tiene su medida exacta.',
+    question: 'Un compás de 4/4 dura lo mismo que 4 negras. Si una negra equivale a 2 corcheas, ¿cuántas corcheas caben en un compás?',
+    correctAnswer: 8, unit: 'corcheas', choices: [4, 6, 8, 16],
+    hint: 'Cambia cada negra por las corcheas que vale.', extraHint: '4 negras, y cada una vale 2 corcheas.',
+    concept: 'Fracciones en el ritmo musical.', explanation: '4 negras × 2 corcheas = 8 corcheas por compás.',
+    competency: 'Razonamiento numérico', reasoning: 'Matemático', spell: 'Lumos', visualEffect: 'crystal-blink' });
+  more({ id: 'P1-A05', grade: 1, category: 'arts', difficulty: 2, title: 'El mosaico sin huecos',
+    context: 'Los mosaicos del castillo cubren el suelo sin dejar huecos. No cualquier forma lo logra.',
+    question: '¿Cuál de estos polígonos regulares NO puede cubrir un suelo por sí solo sin dejar huecos?',
+    options: opts('Triángulo', 'Cuadrado', 'Hexágono', 'Pentágono'), correctAnswer: 'd',
+    hint: 'Alrededor de cada vértice, los ángulos deben sumar exactamente 360°.', extraHint: 'El ángulo de un pentágono regular es 108°. ¿360 ÷ 108 es exacto?',
+    concept: 'Teselados y ángulos.', explanation: '360 ÷ 60 = 6, 360 ÷ 90 = 4 y 360 ÷ 120 = 3 son exactos; 360 ÷ 108 no lo es: el pentágono deja huecos.',
+    competency: 'Razonamiento geométrico', reasoning: 'Deductivo', spell: 'Reparo', visualEffect: 'rune-activate' });
+  // Segundo BGU
+  more({ id: 'P2-A01', grade: 2, category: 'arts', difficulty: 2, title: 'El lienzo áureo',
+    context: 'Muchos artistas usan la proporción áurea: el lado largo es unas 1,6 veces el corto.',
+    question: 'Un lienzo con proporción áurea (≈ 1,6) mide 50 cm de alto, que es su lado corto. ¿Cuánto mide aproximadamente de ancho?',
+    correctAnswer: 80, unit: 'cm', choices: [31, 50, 80, 100],
+    hint: 'El lado largo es 1,6 veces el corto.', extraHint: 'Multiplica 50 por 1,6.',
+    concept: 'Proporción áurea (φ ≈ 1,618).', explanation: '50 × 1,6 = 80 cm. 31 aparece si se divide en lugar de multiplicar.',
+    competency: 'Razonamiento proporcional', reasoning: 'Matemático', spell: 'Wingardium Leviosa', visualEffect: 'book-glow' });
+  more({ id: 'P2-A02', grade: 2, category: 'arts', difficulty: 2, title: 'Colores de luz',
+    context: 'En las pantallas no se mezcla pintura: se mezcla luz, y las reglas cambian.',
+    question: 'En una pantalla (mezcla de luz), ¿qué color se ve al encender juntos el rojo y el verde?',
+    options: opts('Amarillo', 'Marrón', 'Azul', 'Negro'), correctAnswer: 'a',
+    hint: 'Con luz, los colores se suman y el resultado es más claro, no más oscuro.', extraHint: 'Rojo + verde + azul da blanco.',
+    concept: 'Mezcla aditiva de la luz (RGB).', explanation: 'En la mezcla aditiva, rojo + verde = amarillo; con pintura saldría un color oscuro.',
+    competency: 'Pensamiento científico', reasoning: 'Científico', spell: 'Lumos', visualEffect: 'lamp-on' });
+  more({ id: 'P2-A03', grade: 2, category: 'arts', difficulty: 2, title: 'La octava mágica',
+    context: 'Dos notas iguales en distinta altura suenan "igual pero más agudo". La física lo explica.',
+    question: 'La nota La vibra a 440 Hz. ¿A qué frecuencia vibra la misma nota una octava más aguda?',
+    correctAnswer: 880, unit: 'Hz', choices: [220, 440, 660, 880],
+    hint: 'Subir una octava multiplica la frecuencia por un número entero pequeño.', extraHint: 'Una octava más grave sería 220 Hz.',
+    concept: 'Octava: frecuencia × 2.', explanation: '440 × 2 = 880 Hz. Bajar una octava la divide para 2 (220 Hz).',
+    competency: 'Relación física-música', reasoning: 'Cuantitativo', spell: 'Lumos', visualEffect: 'energy-wave' });
+  more({ id: 'P2-A04', grade: 2, category: 'arts', difficulty: 2, title: 'El punto de fuga',
+    context: 'Un pasillo pintado en perspectiva parece profundo. ¿Qué truco geométrico lo consigue?',
+    question: 'En un dibujo en perspectiva con un punto de fuga, ¿qué pasa con las líneas paralelas que se alejan del observador?',
+    options: opts('Convergen en el punto de fuga.', 'Siguen siempre separadas.', 'Se curvan hacia arriba.', 'Desaparecen sin unirse.'), correctAnswer: 'a',
+    hint: 'Piensa en los rieles de un tren vistos a lo lejos.', extraHint: 'Lo que está lejos se dibuja más pequeño.',
+    concept: 'Perspectiva lineal.', explanation: 'Las paralelas que se alejan se dibujan convergiendo en el punto de fuga, sobre la línea del horizonte.',
+    competency: 'Razonamiento espacial', reasoning: 'Visual', spell: 'Revelio', visualEffect: 'route-light' });
+  more({ id: 'P2-A05', grade: 2, category: 'arts', difficulty: 2, title: 'La maqueta de la estatua',
+    context: 'Antes de esculpir, se hace una maqueta a escala.',
+    question: 'Una escultura medirá 2 m de alto. Su maqueta se hace a escala 1:20. ¿Cuánto mide la maqueta?',
+    correctAnswer: 10, unit: 'cm', choices: [1, 10, 20, 40],
+    hint: 'Pasa los 2 m a centímetros y divide para 20.', extraHint: '2 m = 200 cm.',
+    concept: 'Escalas.', explanation: '200 cm ÷ 20 = 10 cm.',
+    competency: 'Razonamiento proporcional', reasoning: 'Matemático', spell: 'Reparo', visualEffect: 'gear-spin' });
+  // Tercero BGU
+  more({ id: 'P3-A01', grade: 3, category: 'arts', difficulty: 3, title: 'Fibonacci en el lienzo',
+    context: 'La espiral de muchos cuadros sigue la sucesión de Fibonacci: 1, 1, 2, 3, 5, 8, 13…',
+    question: 'En la sucesión de Fibonacci, el cociente entre un término y el anterior (13/8, 21/13…) se acerca a un número. ¿Cuál?',
+    options: opts('1,618', '1,5', '2', '3,14'), correctAnswer: 'a',
+    hint: 'Calcula 13 ÷ 8 y 21 ÷ 13.', extraHint: '13 ÷ 8 = 1,625 y 21 ÷ 13 ≈ 1,615.',
+    concept: 'Sucesión de Fibonacci y número áureo.', explanation: 'Los cocientes 1,625; 1,615; 1,619… se acercan a φ ≈ 1,618, la proporción áurea.',
+    competency: 'Análisis de patrones', reasoning: 'Inductivo', spell: 'Revelio', visualEffect: 'clock-align' });
+  more({ id: 'P3-A02', grade: 3, category: 'arts', difficulty: 2, title: 'El rosetón',
+    context: 'El rosetón de la galería se ve igual al girarlo. ¿Cuánto hay que girarlo como mínimo?',
+    question: 'Un rosetón tiene simetría rotacional de orden 8 (se ve igual en 8 posiciones al girar). ¿Cuál es el menor ángulo de giro que lo deja igual?',
+    correctAnswer: 45, unit: '°', choices: [8, 22.5, 45, 90],
+    hint: 'Una vuelta completa son 360°, repartidos en partes iguales.', extraHint: 'Divide 360 para 8.',
+    concept: 'Simetría rotacional.', explanation: '360° ÷ 8 = 45°.',
+    competency: 'Razonamiento geométrico', reasoning: 'Matemático', spell: 'Lumos', visualEffect: 'rune-activate' });
+  more({ id: 'P3-A03', grade: 3, category: 'arts', difficulty: 3, title: 'La quinta perfecta',
+    context: 'Pitágoras descubrió que los sonidos agradables siguen razones simples.',
+    question: 'Una quinta justa corresponde a frecuencias en razón 3:2. Si una nota vibra a 200 Hz, ¿a qué frecuencia vibra su quinta superior?',
+    correctAnswer: 300, unit: 'Hz', choices: [133, 250, 300, 400],
+    hint: 'La nota más aguda es 3/2 de la más grave.', extraHint: '200 × 3 ÷ 2.',
+    concept: 'Razones de frecuencia en los intervalos musicales.', explanation: '200 × 3/2 = 300 Hz. 133 aparece si se usa 2/3.',
+    competency: 'Relación física-música', reasoning: 'Proporcional', spell: 'Lumos', visualEffect: 'energy-wave' });
+  more({ id: 'P3-A04', grade: 3, category: 'arts', difficulty: 3, title: 'Arte digital',
+    context: 'Cada píxel de una pintura digital guarda su color con números.',
+    question: 'Una imagen usa 8 bits para cada canal de color (rojo, verde y azul). ¿Cuántos tonos distintos tiene cada canal?',
+    correctAnswer: 256, unit: 'tonos', choices: [8, 24, 255, 256],
+    hint: 'Con n bits hay 2ⁿ combinaciones.', extraHint: '2⁸ = ?',
+    concept: 'Codificación binaria del color.', explanation: '2⁸ = 256 tonos (de 0 a 255). 255 es el valor máximo, no la cantidad.',
+    competency: 'Pensamiento computacional', reasoning: 'Matemático', spell: 'Lumos', visualEffect: 'crystal-blink' });
+  more({ id: 'P3-A05', grade: 3, category: 'arts', difficulty: 2, title: 'El panal de hexágonos',
+    context: 'Las abejas y los artistas de mosaicos eligen hexágonos. ¿Cuántos caben en cada vértice?',
+    question: 'En un mosaico de hexágonos regulares (ángulo interior de 120°), ¿cuántos hexágonos se encuentran en cada vértice?',
+    correctAnswer: 3, choices: [2, 3, 4, 6],
+    hint: 'Alrededor de un punto hay 360°.', extraHint: '360 ÷ 120.',
+    concept: 'Teselados y ángulos.', explanation: '360° ÷ 120° = 3 hexágonos por vértice.',
+    competency: 'Razonamiento geométrico', reasoning: 'Deductivo', spell: 'Reparo', visualEffect: 'rune-activate' });
 
   /* ---------- Conversión a opción múltiple ----------
      Todas las preguntas se presentan como opción múltiple (A, B, C, D).

@@ -26,7 +26,7 @@
       test: function (s) { return solvedIn(s, 'engineering'); } },
     { id: 'arcane-programmer', name: 'Programador arcano', desc: 'Resolver ambos desafíos tecnológicos.', glyph: '⌘', color: '#38BDF8',
       test: function (s) { return solvedIn(s, 'technology'); } },
-    { id: 'crystal-guardian', name: 'Guardián de los cristales', desc: 'Activar los cuatro cristales.', glyph: '◆', color: '#A78BFA',
+    { id: 'crystal-guardian', name: 'Guardián de los cristales', desc: 'Activar todos los cristales.', glyph: '◆', color: '#A78BFA',
       test: function (s) { return RS.CONFIG.crystalOrder.every(function (c) { return s.crystals[c] === 'active'; }); } },
     { id: 'no-help', name: 'Sin ayuda', desc: 'Resolver los diez desafíos sin pistas.', glyph: '☉', color: '#F5E6C8',
       test: function (s) { return all(s, function (p) { return p.status === 'correct' && !p.helped; }); } },

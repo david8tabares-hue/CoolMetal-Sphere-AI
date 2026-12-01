@@ -3,7 +3,7 @@
    Evaluación de respuestas y cálculo determinista de la puntuación.
    - Sin eval(): los números se interpretan con una expresión regular.
    - Acepta decimales con coma o punto (7,5 y 7.5) y unidades opcionales.
-   - Puntuación máxima: 1.000 (10 desafíos × 100).
+   - Puntuación máxima: 1.200 (12 desafíos × 100; STEAM).
    - La puntuación se DERIVA del progreso guardado: recargar la página no
      puede duplicarla.
    ========================================================================= */
@@ -117,7 +117,8 @@
 
   function scoreRank(score) {
     var ranks = RS.CONFIG.scoreRanks;
-    for (var i = 0; i < ranks.length; i++) if (score >= ranks[i].min) return ranks[i].name;
+    var norm = score * 1000 / RS.CONFIG.scoring.maxScore;   // v1.13: umbrales sobre 1000, proporcionales al máximo real
+    for (var i = 0; i < ranks.length; i++) if (norm >= ranks[i].min) return ranks[i].name;
     return ranks[ranks.length - 1].name;
   }
 

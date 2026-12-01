@@ -1,4 +1,4 @@
-# RAZONA STEM
+# RAZONA STEAM
 
 **El misterio de los cuatro cristales de Hogwarts**
 *La magia más poderosa nace de tu razonamiento.*
@@ -14,6 +14,13 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 ## Versión publicada
 
 https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
+
+## Novedades de la versión 1.13 — STEAM
+
+- **De STEM a STEAM**: se suman las **Artes**. Nueva sala, la **Galería de los Retratos** (guardiana: Luna Lovegood), con un **quinto cristal** (rosa) y un escenario propio: cuadro con el rectángulo áureo, bloques de color, mandala simétrico, notas musicales, caballete y rueda de colores.
+- **15 preguntas de Artes** (5 por curso), todas de razonamiento: ejes de simetría, mezcla de pigmentos y de luz (RGB), escalas y ampliaciones, ritmo y fracciones musicales, teselados, proporción áurea, octavas y quintas (razones de frecuencia), perspectiva, Fibonacci, simetría rotacional y color digital (2⁸ tonos). Cada una con sus pasos cortos.
+- La partida tiene ahora **12 desafíos** (2 por área: Matemáticas, Ciencia, Ingeniería, Tecnología, Artes e integrados) y **1.200 puntos** máximos; rangos y estrellas se calculan en proporción.
+- El juego pasa a llamarse **RAZONA STEAM** (logotipo, título, manifiesto y textos).
 
 ## Novedades de la versión 1.12
 

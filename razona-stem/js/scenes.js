@@ -360,6 +360,44 @@
     return wrap(c, defs, 'scene-room');
   };
 
+  /* v1.13 · Galería de los Retratos (Artes · STEAM) */
+  BUILDERS.gallery = function () {
+    var g = gid('ga');
+    var defs = '<linearGradient id="' + g + 'wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1640"/><stop offset=".6" stop-color="#3B1D4F"/><stop offset="1" stop-color="#1C0F2A"/></linearGradient>' +
+      '<linearGradient id="' + g + 'floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2318"/><stop offset="1" stop-color="#160C08"/></linearGradient>';
+    var c = '<rect width="1600" height="900" fill="url(#' + g + 'wall)"/>';
+    // molduras de pared
+    c += layer(0.03, '<g opacity=".35" stroke="#C084FC" stroke-width="3" fill="none"><path d="M0 120 H1600"/><path d="M0 610 H1600"/></g>');
+    // cuadros (proporción, simetría, color)
+    function frame(x, y, w, hgt, inner, cls) {
+      return '<g class="' + (cls || 'painting') + '" transform="translate(' + x + ',' + y + ')"><rect x="-12" y="-12" width="' + (w + 24) + '" height="' + (hgt + 24) + '" rx="6" fill="#C9A23A"/>' +
+        '<rect width="' + w + '" height="' + hgt + '" fill="#F5E9D6"/>' + inner + '</g>';
+    }
+    var golden = '<rect x="0" y="0" width="160" height="160" fill="#FDE68A"/><rect x="160" y="0" width="100" height="100" fill="#F9A8D4"/><rect x="160" y="100" width="100" height="60" fill="#93C5FD"/>' +
+      '<path d="M160 160 A160 160 0 0 1 0 0" fill="none" stroke="#1A1424" stroke-width="4"/><path d="M160 0 A100 100 0 0 1 260 100" fill="none" stroke="#1A1424" stroke-width="4"/>';
+    var mandala = '<g transform="translate(90,90)">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<ellipse rx="16" ry="60" fill="#F472B6" opacity=".75" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="20" fill="#FFC93C"/></g>';
+    var mondrian = '<rect width="200" height="230" fill="#F5E9D6"/><rect x="0" y="0" width="120" height="120" fill="#DC2626"/><rect x="130" y="130" width="70" height="100" fill="#2563EB"/><rect x="0" y="180" width="60" height="50" fill="#FACC15"/>' +
+      '<path d="M120 0 V230 M0 120 H200 M130 120 V230 M60 120 V230 M0 180 H120" stroke="#1A1424" stroke-width="8"/>';
+    c += layer(0.08, frame(120, 200, 260, 160, golden) + frame(1180, 180, 180, 180, mandala) + frame(700, 150, 200, 230, mondrian));
+    // notas musicales flotantes
+    var notes = '';
+    ['♪', '♫', '♩', '♬', '♪', '♫'].forEach(function (n, i) {
+      notes += '<text class="float-sym note" style="animation-delay:' + (i * 0.7) + 's" x="' + (420 + i * 140) + '" y="' + (470 + (i % 2) * 60) + '" font-size="46" fill="#F9A8D4" opacity=".75">' + n + '</text>';
+    });
+    c += layer(0.12, '<g class="react react-music">' + notes + '</g>');
+    // suelo
+    c += '<rect y="610" width="1600" height="290" fill="url(#' + g + 'floor)"/>';
+    // caballete con lienzo y rueda de colores
+    var wheel = '<g transform="translate(1390,700)">' + ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#3B82F6', '#8B5CF6'].map(function (col, i) {
+      var a0 = i * 60 * Math.PI / 180, a1 = (i + 1) * 60 * Math.PI / 180;
+      return '<path d="M0 0 L' + (70 * Math.cos(a0)).toFixed(1) + ' ' + (70 * Math.sin(a0)).toFixed(1) + ' A70 70 0 0 1 ' + (70 * Math.cos(a1)).toFixed(1) + ' ' + (70 * Math.sin(a1)).toFixed(1) + ' Z" fill="' + col + '"/>';
+    }).join('') + '<circle r="16" fill="#F5E9D6"/></g>';
+    var easel = '<g transform="translate(250,560)"><path d="M40 0 L-10 300 M140 0 L190 300 M90 0 L90 300" stroke="#6B3E1E" stroke-width="12"/>' +
+      '<rect class="canvas-art" x="0" y="20" width="180" height="140" fill="#F5E9D6"/><path class="react react-paint" d="M20 130 Q60 40 100 100 T170 50" fill="none" stroke="#8B5CF6" stroke-width="10"/></g>';
+    c += layer(0.2, easel + '<g class="color-wheel">' + wheel + '</g>');
+    return wrap(c, defs, 'scene-gallery');
+  };
+
   BUILDERS.chamber = function () {
     var g = gid('ch');
     var defs = '<linearGradient id="' + g + 'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020604"/><stop offset=".6" stop-color="#071710"/><stop offset="1" stop-color="#03110B"/></linearGradient>' +
@@ -440,7 +478,7 @@
       crystalShape('#10B981', 'class="logo-crystal lc4" transform="translate(720,90) scale(.9)"') +
       '<text class="logo-razona" x="450" y="205" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="140" letter-spacing="8" fill="url(#' + g + 'gold)" stroke="#5A3E0E" stroke-width="2" filter="url(#' + g + 'glow)">RAZONA</text>' +
       '<g class="logo-stem"><path d="M300 236 L380 236 M520 236 L600 236" stroke="url(#' + g + 'stem)" stroke-width="2"/>' +
-      '<text x="450" y="262" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="58" letter-spacing="22" fill="url(#' + g + 'stem)" filter="url(#' + g + 'glow)">STEM</text></g>' +
+      '<text x="450" y="262" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="58" letter-spacing="22" fill="url(#' + g + 'stem)" filter="url(#' + g + 'glow)">STEAM</text></g>' +
       '<g class="logo-sub"><path d="M330 306 L432 306 M468 306 L570 306" stroke="#D4AF37" stroke-opacity=".7" stroke-width="1.5"/><path d="M450 296 L460 306 L450 316 L440 306 Z" fill="#FFD76A"/><circle cx="326" cy="306" r="2.5" fill="#D4AF37"/><circle cx="574" cy="306" r="2.5" fill="#D4AF37"/></g>' +
       '<g class="logo-sparks" fill="#FFF6D8"><path d="M250 120 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/><path d="M660 300 l2 7 7 2 -7 2 -2 7 -2 -7 -7 -2 7 -2z"/><path d="M640 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><circle cx="300" cy="320" r="2"/><circle cx="600" cy="140" r="2"/></g>' +
       (opts.subtitle ? '<text x="450" y="370" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" fill="#D4AF37">El misterio de los cuatro cristales de Hogwarts</text>' : '') +
@@ -540,6 +578,11 @@
       outroActive: '¡Maravilloso! ¡Las máquinas ejecutan su algoritmo a la perfección! El Cristal de la Tecnología es suyo.',
       outroInactive: 'Un algoritmo se depura paso a paso. Toma el cristal y revisa las explicaciones con calma.'
     },
+    gallery: {
+      intro: [{ who: 'luna', text: 'En la Galería de los Retratos el arte esconde matemáticas: proporción, simetría, color y ritmo. ¿Las ves?' }],
+      outroActive: '¡Precioso! Ciencia y arte son la misma curiosidad. El Cristal de las Artes es tuyo.',
+      outroInactive: 'El arte también se aprende mirando con calma. Toma el cristal y repasa las explicaciones.'
+    },
     chamber: {
       intro: [
         { who: 'voldemort', text: 'Crees que el conocimiento puede vencerme. Demuéstrame que tu razonamiento es más poderoso que mi magia.' }
@@ -552,7 +595,8 @@
     'Una voz fría recorre los pasillos: «Los libros no te protegerán por mucho tiempo…»',
     'La niebla verde se espesa: «¿Crees que unas pociones bastarán para detenerme?»',
     'Las sombras del bosque susurran: «Cada cristal que recuperas me acerca a ti…»',
-    'Los engranajes chirrían al unísono: «Te espero en la Cámara. Ven, si te atreves a pensar.»'
+    'Los engranajes chirrían al unísono: «Ningún algoritmo te salvará…»',
+    'Los retratos se apagan uno a uno: «Te espero en la Cámara. Ven, si te atreves a pensar.»'
   ];
 
   /* Reacciones visuales por sala al acertar (índice del desafío dentro de la sala). */
@@ -561,6 +605,7 @@
     potions: [['react-potion'], ['react-potion']],
     forest: [['react-bridge-half'], ['react-bridge']],
     room: [['react-circuits', 'react-machine'], ['react-machine', 'react-circuits']],
+    gallery: [['react-paint'], ['react-music']],
     chamber: [['restored-1'], ['restored-2']]
   };
 

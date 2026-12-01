@@ -1,7 +1,7 @@
 {
-  "name": "RAZONA STEM — El misterio de los cuatro cristales",
-  "short_name": "RAZONA STEM",
-  "description": "Videojuego educativo de razonamiento STEM para Bachillerato General Unificado.",
+  "name": "RAZONA STEAM — El misterio de los cinco cristales",
+  "short_name": "RAZONA STEAM",
+  "description": "Videojuego educativo de razonamiento STEAM para Bachillerato General Unificado.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

@@ -20,7 +20,7 @@
 
   /* ---------- Gráfico de barras de competencias (SVG accesible) ---------- */
   function chart(cats) {
-    var labels = { mathematics: 'Matemáticas', science: 'Ciencia', engineering: 'Ingeniería', technology: 'Tecnología', final: 'Razonamiento integrado' };
+    var labels = { mathematics: 'Matemáticas', science: 'Ciencia', engineering: 'Ingeniería', technology: 'Tecnología', arts: 'Artes', final: 'Razonamiento integrado' };
     var rows = '';
     var desc = [];
     C.categoryOrder.forEach(function (c, i) {
@@ -130,15 +130,15 @@
       h('h1', { className: 'dip-title', text: 'RECONOCIMIENTO RAZONA STEM' }),
       h('p', { className: 'dip-pre', text: 'Se otorga a' }),
       h('p', { className: 'dip-name', text: r.alias }),
-      h('p', { className: 'dip-text', text: '«Por su participación y desempeño en la aventura El misterio de los cuatro cristales de Hogwarts».' }),
+      h('p', { className: 'dip-text', text: '«Por su participación y desempeño en la aventura El misterio de los cristales de Hogwarts (STEAM)».' }),
       h('div', { className: 'dip-data' }, [
         h('div', null, [h('span', { text: 'Nivel académico' }), h('strong', { text: gradeName(r.grade) })]),
         h('div', null, [h('span', { text: 'Personaje' }), h('strong', { text: charName(r.characterId) })]),
-        h('div', null, [h('span', { text: 'Puntuación' }), h('strong', { text: U.formatNumber(r.score) + ' / 1.000' })]),
+        h('div', null, [h('span', { text: 'Puntuación' }), h('strong', { text: U.formatNumber(r.score) + ' / ' + U.formatNumber(C.scoring.maxScore) })]),
         h('div', null, [h('span', { text: 'Rango' }), h('strong', { text: r.rank })]),
         h('div', null, [h('span', { text: 'Fecha' }), h('strong', { text: new Date(r.date).toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric' }) })])
       ]),
-      h('p', { className: 'dip-crystals-title', text: 'Cristales recuperados: ' + r.activeCrystals + ' de 4 activos' }),
+      h('p', { className: 'dip-crystals-title', text: 'Cristales recuperados: ' + r.activeCrystals + ' de ' + C.crystalOrder.length + ' activos' }),
       crystals,
       h('p', { className: 'dip-note', text: 'Reconocimiento lúdico de un proyecto educativo no oficial. No constituye una certificación académica acreditada ni una calificación oficial.' })
     ]);
@@ -194,13 +194,13 @@
     var t = record;
     var data = [
       ['Alias', t.alias], ['Curso', gradeName(t.grade)], ['Personaje', charName(t.characterId)], ['Casa de Hogwarts', charHouse(t.characterId)],
-      ['Puntuación total', U.formatNumber(t.score) + ' / 1.000'], ['Tiempo utilizado', U.formatTime(t.timeUsedMs)],
-      ['Respuestas correctas', t.correct + ' de 10'], ['Aciertos en primer intento (sin ayuda)', String(t.firstTryIndependent)],
+      ['Puntuación total', U.formatNumber(t.score) + ' / ' + U.formatNumber(C.scoring.maxScore)], ['Tiempo utilizado', U.formatTime(t.timeUsedMs)],
+      ['Respuestas correctas', t.correct + ' de ' + C.totalChallenges], ['Aciertos en primer intento (sin ayuda)', String(t.firstTryIndependent)],
       ['Aciertos con pistas o habilidades', String(t.withHelp)], ['Aciertos en segundo intento', String(t.secondAttempt)],
       ['Errores (desafíos no resueltos)', String(t.errors)], ['Preguntas pendientes', String(t.pending)],
       ['Desafíos saltados con el Giratiempo', String(t.skipped || 0)],
       ['Gemas de poder ganadas', String(t.gemsEarned || 0)], ['Villanos derrotados', String(t.villainsDefeated || 0)],
-      ['Cristales activos', t.activeCrystals + ' de 4'], ['Rango alcanzado', t.rank], ['Resultado de la misión', outcomeText(t.outcome)],
+      ['Cristales activos', t.activeCrystals + ' de ' + C.crystalOrder.length], ['Rango alcanzado', t.rank], ['Resultado de la misión', outcomeText(t.outcome)],
       ['Modo', t.mode === 'practice' ? 'Práctica (no ingresa al salón de la fama)' : 'Normal']
     ];
     var dl = h('dl', { className: 'results-data' });
@@ -228,7 +228,7 @@
 
     // v1.11 · Resumen visual (modo automático): estrellas, puntos, cristales y barras por materia
     if (document.documentElement.classList.contains('mode-auto')) {
-      var stars = t.score >= 850 ? 3 : (t.score >= 550 ? 2 : (t.score >= 250 ? 1 : 0));
+      var pct = t.score / C.scoring.maxScore, stars = pct >= 0.85 ? 3 : (pct >= 0.55 ? 2 : (pct >= 0.25 ? 1 : 0));
       var starRow = h('div', { className: 'rh-stars', 'aria-label': stars + ' de 3 estrellas' });
       for (var si = 0; si < 3; si++) { var st = h('span', { className: 'rh-star' + (si < stars ? ' on' : ''), text: '★' }); st.style.animationDelay = (0.5 + si * 0.35) + 's'; starRow.appendChild(st); }
       var crow = h('div', { className: 'rh-crystals' });
@@ -240,8 +240,8 @@
       var num = h('span', { className: 'rh-score', text: '0' });
       container.appendChild(h('section', { className: 'results-hero' }, [
         starRow,
-        h('p', { className: 'rh-score-line' }, [num, h('span', { className: 'rh-of', text: ' / 1000' })]),
-        h('p', { className: 'rh-correct', text: '✔ ' + t.correct + ' de 10' }),
+        h('p', { className: 'rh-score-line' }, [num, h('span', { className: 'rh-of', text: ' / ' + C.scoring.maxScore })]),
+        h('p', { className: 'rh-correct', text: '✔ ' + t.correct + ' de ' + C.totalChallenges }),
         crow
       ]));
       var t0 = null;
@@ -258,7 +258,7 @@
       h('p', { className: 'eyebrow', text: 'Informe de la misión' }),
       h('h2', { id: 'results-title', className: 'results-title', text: heading }),
       h('p', { className: 'results-lead', text: lead }),
-      h('p', { className: 'score-big' }, [h('span', { className: 'score-num', text: U.formatNumber(t.score) }), h('span', { className: 'score-of', text: ' / 1.000 · ' + t.rank })])
+      h('p', { className: 'score-big' }, [h('span', { className: 'score-num', text: U.formatNumber(t.score) }), h('span', { className: 'score-of', text: ' / ' + U.formatNumber(C.scoring.maxScore) + ' · ' + t.rank })])
     ]));
     container.appendChild(actions);
     container.appendChild(h('div', { className: 'results-grid' }, [

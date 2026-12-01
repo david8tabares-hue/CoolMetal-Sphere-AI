@@ -8,7 +8,7 @@
   'use strict';
 
   var CONFIG = {
-    version: '1.12.0',
+    version: '1.13.0',
     schemaVersion: 1,
 
     /* ---------- Tiempo ---------- */
@@ -22,7 +22,7 @@
     /* ---------- Desafíos ---------- */
     maxAttempts: 2,
     challengesPerCategory: 2,
-    totalChallenges: 10,
+    totalChallenges: 12,   // v1.13 STEAM: 6 categorías × 2
 
     /* ---------- Energía mágica (sección 24) ---------- */
     energy: {
@@ -41,7 +41,7 @@
       firstAttempt: 100,
       secondAttempt: 30,     // v1.4: 60→30 para que adivinar no dé rango (azar ≈ 325 pts)
       helpPenalty: 15,      // un único descuento por pregunta
-      maxScore: 1000
+      maxScore: 1200       // 12 desafíos × 100
     },
 
     /* ---------- Batalla final ---------- */
@@ -99,18 +99,20 @@
       science:     { label: 'Ciencia',     short: 'Cien.', color: '#10B981' },
       engineering: { label: 'Ingeniería',  short: 'Ing.', color: '#8B5CF6' },
       technology:  { label: 'Tecnología',  short: 'Tec.', color: '#38BDF8' },
+      arts:        { label: 'Artes',       short: 'Art.', color: '#F472B6' },
       final:       { label: 'Razonamiento integrado', short: 'Integ.', color: '#F5E6C8' }
     },
-    categoryOrder: ['mathematics', 'science', 'engineering', 'technology', 'final'],
+    categoryOrder: ['mathematics', 'science', 'engineering', 'technology', 'arts', 'final'],
 
     /* ---------- Cristales del Núcleo STEM ---------- */
     crystals: {
       mathematics: { name: 'Cristal de las Matemáticas', color: '#FFD76A', glow: '#D4AF37', colorName: 'dorado' },
       science:     { name: 'Cristal de la Ciencia',      color: '#10B981', glow: '#34D399', colorName: 'verde esmeralda' },
       engineering: { name: 'Cristal de la Ingeniería',   color: '#8B5CF6', glow: '#A78BFA', colorName: 'púrpura' },
-      technology:  { name: 'Cristal de la Tecnología',   color: '#38BDF8', glow: '#7DD3FC', colorName: 'azul eléctrico' }
+      technology:  { name: 'Cristal de la Tecnología',   color: '#38BDF8', glow: '#7DD3FC', colorName: 'azul eléctrico' },
+      arts:        { name: 'Cristal de las Artes',       color: '#F472B6', glow: '#F9A8D4', colorName: 'rosa' }
     },
-    crystalOrder: ['mathematics', 'science', 'engineering', 'technology'],
+    crystalOrder: ['mathematics', 'science', 'engineering', 'technology', 'arts'],
 
     /* ---------- Habitaciones (secciones 14 a 21) ---------- */
     rooms: [
@@ -123,9 +125,11 @@
       { id: 'forest', state: 'FORBIDDEN_FOREST', name: 'Bosque Prohibido', category: 'engineering',
         guardian: 'hagrid', guideTime: '2 min 30 s', mapPos: { x: 930, y: 190 } },
       { id: 'room', state: 'ROOM_OF_REQUIREMENT', name: 'Sala de los Menesteres', category: 'technology',
-        guardian: 'flitwick', guideTime: '2 min 30 s', mapPos: { x: 1120, y: 420 } },
+        guardian: 'flitwick', guideTime: '2 min', mapPos: { x: 1060, y: 440 } },
+      { id: 'gallery', state: 'ART_GALLERY', name: 'Galería de los Retratos', category: 'arts',
+        guardian: 'luna', guideTime: '2 min', mapPos: { x: 1170, y: 200 } },
       { id: 'chamber', state: 'FINAL_BATTLE', name: 'Cámara de los Secretos', category: 'final',
-        guardian: 'voldemort', guideTime: '3 min', mapPos: { x: 1290, y: 210 } }
+        guardian: 'voldemort', guideTime: '3 min', mapPos: { x: 1330, y: 420 } }
     ],
 
     /* ---------- Rangos por puntuación (sección 27) ---------- */

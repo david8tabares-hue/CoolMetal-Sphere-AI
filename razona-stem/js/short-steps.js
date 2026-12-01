@@ -83,6 +83,23 @@
     'P3-T04': ['n² → (2n)² = 4n²', '×4'],
     'P3-T05': ['1 → 3 → 9 → 27 → 81'],
     'P3-F04': ['De 1000: suena 9 + 99 = 108', '9 ÷ 108 ≈ 8 %'],
-    'P3-F05': ['P → Q → R, R falso', '→ P falso']
+    'P3-F05': ['P → Q → R, R falso', '→ P falso'],
+
+    // Artes (STEAM)
+    'P1-A01': ['2 por los lados + 2 diagonales', '= 4 ejes'],
+    'P1-A02': ['Azul + amarillo = verde'],
+    'P1-A03': ['30 × 2 = 60 cm'],
+    'P1-A04': ['4 negras × 2 = 8 corcheas'],
+    'P1-A05': ['360 ÷ 108 no es exacto', '→ el pentágono deja huecos'],
+    'P2-A01': ['50 × 1,6 = 80 cm'],
+    'P2-A02': ['Luz: rojo + verde = amarillo'],
+    'P2-A03': ['Octava = × 2', '440 × 2 = 880 Hz'],
+    'P2-A04': ['Paralelas que se alejan', '→ se juntan en el punto de fuga'],
+    'P2-A05': ['2 m = 200 cm', '200 ÷ 20 = 10 cm'],
+    'P3-A01': ['13 ÷ 8 = 1,625 · 21 ÷ 13 ≈ 1,615', '→ φ ≈ 1,618'],
+    'P3-A02': ['360° ÷ 8 = 45°'],
+    'P3-A03': ['200 × 3/2 = 300 Hz'],
+    'P3-A04': ['2⁸ = 256 tonos'],
+    'P3-A05': ['360° ÷ 120° = 3']
   };
 })(window.RS = window.RS || {});
