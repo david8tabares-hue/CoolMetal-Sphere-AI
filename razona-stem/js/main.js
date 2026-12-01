@@ -354,6 +354,11 @@
       if (!ok) return;
       ui.alias = v.value;
       ui.charMode = 'game';
+      if (auto()) {   // v1.8: sin pasos extra; personaje favorito (o Harry) y a jugar
+        ui.selectedChar = ui.selectedChar || RS.Storage.loadFavorite() || 'harry';
+        startNormalGame();
+        return;
+      }
       RS.State.go('CHARACTER_SELECTION');
     });
   }
@@ -1172,26 +1177,32 @@
 
   /* Avance automático: el botón se pulsa solo tras una cuenta atrás visible.
      «Esperar» la detiene para leer con calma. No avanza con una ventana abierta. */
+  /* v1.8 · Modo automático SIN botones: el botón se oculta y en su lugar
+     aparece una barra de tiempo; al llenarse, el juego sigue solo.
+     Tocar el panel adelanta el paso (no hace falta buscar ningún botón). */
   function autoAdvance(btn, secs) {
     if (!auto() || !btn) return;
     if (RS.FX.isReduced()) secs = Math.round(secs * 1.5);
-    btn.classList.add('auto-go');
-    btn.style.setProperty('--auto-dur', secs + 's');
-    var wait = h('button', { type: 'button', className: 'link-btn auto-wait', text: 'Esperar' });
-    var timer = null;
-    function fire() {
-      if (!btn.isConnected || btn.disabled) return;
-      if (document.querySelector('dialog[open]')) { timer = setTimeout(fire, 700); return; }
+    btn.classList.add('auto-hidden');
+    btn.setAttribute('tabindex', '-1');
+    var bar = h('div', { className: 'auto-bar', 'aria-hidden': 'true' });
+    bar.style.setProperty('--auto-dur', secs + 's');
+    if (btn.parentNode) btn.parentNode.insertBefore(bar, btn.nextSibling);
+    var timer = null, done = false;
+    function go() {
+      if (done || !btn.isConnected || btn.disabled) return;
+      done = true; clearTimeout(timer);
+      if (panel) panel.removeEventListener('click', onTap);
       btn.click();
     }
+    function fire() {
+      if (document.querySelector('dialog[open]')) { timer = setTimeout(fire, 700); return; }
+      go();
+    }
+    var panel = btn.closest('.ch-feedback, article');
+    function onTap(e) { if (e.target.closest('a, input, select, .rune-option, details, summary')) return; go(); }
+    if (panel) panel.addEventListener('click', onTap);
     timer = setTimeout(fire, secs * 1000);
-    wait.addEventListener('click', function () {
-      clearTimeout(timer); btn.classList.remove('auto-go');
-      if (wait.parentNode) wait.parentNode.removeChild(wait);
-      btn.focus();
-    });
-    btn.addEventListener('click', function () { clearTimeout(timer); }, { once: true });
-    if (btn.parentNode) btn.parentNode.insertBefore(wait, btn.nextSibling);
   }
   function readSecs(text, base) { return Math.min(12, (base || 2.5) + String(text || '').length * 0.045); }
 
@@ -1305,7 +1316,8 @@
         var cb = $('btn-confirm');
         if (cb && !cb.hidden && window.innerHeight < 760) cb.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' });
       },
-      onSubmit: function () { onConfirm(); }
+      onSubmit: function () { onConfirm(); },
+      onPick: function () { if (auto() && !ui.busy) setTimeout(function () { if (ui.comp === comp) onConfirm(); }, 280); }
     });
     ui.comp = comp; ui.compQuestion = q.id;
     var visual = RS.Visuals.render(q);
@@ -1885,6 +1897,9 @@
     if (o !== 'pending') RS.FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#FFD76A', '#10B981', '#8B5CF6', '#38BDF8'], 50, 4);
     updateMusic();
     setTimeout(function () { $('btn-ending-results').focus(); }, 80);
+    var eb = $('btn-ending-results'); eb.classList.remove('auto-hidden'); eb.removeAttribute('tabindex');
+    Array.prototype.forEach.call(eb.parentNode.querySelectorAll('.auto-bar'), function (n) { n.parentNode.removeChild(n); });
+    autoAdvance(eb, 12);
   }
 
   /* ======================================================================

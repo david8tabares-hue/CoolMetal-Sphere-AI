@@ -119,7 +119,7 @@
       var txt = h(o.code ? 'code' : 'span', { className: 'rune-text', text: o.text });
       var b = h('button', { type: 'button', className: 'rune-option', role: 'radio', 'aria-checked': 'false', 'aria-label': 'Alternativa ' + (LETTERS[i] || i + 1) + ': ' + o.text,
         tabindex: i === 0 ? '0' : '-1', dataset: { id: id }, style: '--i:' + i }, [glyph, txt, num]);
-      b.addEventListener('click', function () { choose(id); });
+      b.addEventListener('click', function () { choose(id); if (selected === id && ctx.onPick) ctx.onPick(id); });
       b.addEventListener('keydown', function (e) {
         var idx = items.indexOf(b), next = null;
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = idx + 1;
