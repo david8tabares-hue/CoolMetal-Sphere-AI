@@ -4,7 +4,7 @@
    funcione sin conexión (laboratorios con mala red). Al publicar una
    versión nueva, cambia VERSION y el navegador descarga la nueva copia.
    ========================================================================= */
-var VERSION = 'razona-stem-1.8.0';
+var VERSION = 'razona-stem-1.9.0';
 var FILES = [
   './',
   'index.html',
@@ -52,13 +52,17 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
-/* Primero la caché (arranque instantáneo); si falta, la red. Las páginas
-   sin conexión vuelven a index.html. */
+/* v1.9: primero la red (siempre la versión más reciente) y se guarda una
+   copia; la caché solo se usa sin conexión. */
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    return hit || fetch(req).catch(function () {
+  e.respondWith(fetch(req).then(function (res) {
+    if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
+    return res;
+  }).catch(function () {
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
       if (req.mode === 'navigate') return caches.match('index.html');
       return Response.error();
     });

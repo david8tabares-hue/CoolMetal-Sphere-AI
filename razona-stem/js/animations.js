@@ -228,7 +228,7 @@
     }
   }
   window.addEventListener('pointermove', function (e) {
-    if (!plxTarget || reduced || plxCamera) return;
+    if (!plxTarget || reduced || plxCamera || document.documentElement.classList.contains('mode-auto')) return;
     plxX = (e.clientX / window.innerWidth - 0.5) * 2;
     plxY = (e.clientY / window.innerHeight - 0.5) * 2;
     if (!plxPending) { plxPending = true; requestAnimationFrame(applyParallax); }

@@ -15,6 +15,12 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem.netlify.app (Netlify; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.9
+
+- **El ratón ya no mueve nada en modo Automático**: sin efecto de profundidad con el cursor y sin caminar por clics.
+- **Siempre la última versión**: el service worker ahora pide primero a la red (la copia sin conexión solo se usa sin internet) y la página se recarga sola cuando llega una versión nueva, si no hay una partida en curso.
+- **Más animaciones**: cartel animado con el nombre de cada sala, texto de los diálogos que se escribe letra a letra, el personaje que habla se balancea, el jugador salta y gira al acertar y se entristece al fallar, el guardián aplaude o niega con la cabeza, polvo y chispas al caminar, marcador que cuenta hacia arriba, panel y opciones que entran con rebote, cristal del premio que gira y brilla, y runas que laten para mostrar a dónde va el personaje.
+
 ## Novedades de la versión 1.8
 
 - **Modo Automático sin botones**: tras escribir el nombre y elegir el curso, la partida empieza sola (personaje favorito o Harry, sin pantallas de elección ni resumen). Durante el juego no hay ningún botón: **tocar una respuesta ya es responder** (sin «Confirmar»), y diálogos, explicaciones, cristales, cambio de sala y final avanzan solos con una barra de tiempo. Tocar el panel adelanta el paso. Se ocultan Pista, habilidad y Ayuda; quedan solo los iconos de sonido y ajustes arriba.

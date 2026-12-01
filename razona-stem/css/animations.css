@@ -427,3 +427,50 @@
   .defeat-title { font-size: clamp(2.4rem, 10.5vw, 4rem); }
   .defeat-box { margin-bottom: 26vh; }
 }
+
+/* =========================================================================
+   v1.9 · MÁS ANIMACIONES
+   ========================================================================= */
+/* Reacciones del personaje y del guardián */
+.stage-player.cheer .figure svg { animation: fxCheer 1.2s cubic-bezier(.3, .9, .4, 1.2); }
+@keyframes fxCheer { 0% { transform: none; } 15% { transform: translateY(4%) scale(1.08, .9); } 40% { transform: translateY(-22%) rotate(-8deg) scale(.95, 1.08); }
+  60% { transform: translateY(-22%) rotate(8deg); } 80% { transform: translateY(2%) scale(1.06, .94); } 100% { transform: none; } }
+.stage-player.sad .figure svg { animation: fxSad 1.2s ease-in-out; }
+@keyframes fxSad { 0% { transform: none; } 20% { transform: translateY(3%) rotate(-5deg) scale(1, .95); } 40% { transform: translateY(3%) rotate(5deg) scale(1, .95); }
+  60% { transform: translateY(3%) rotate(-4deg) scale(1, .95); } 100% { transform: none; } }
+.stage-guardian.clap .figure svg { animation: fxClap .4s ease-in-out 3; }
+@keyframes fxClap { 0%, 100% { transform: none; } 50% { transform: translateY(-7%) scale(1.04, .97); } }
+.stage-guardian.nope .figure svg { animation: fxNope 1s ease-in-out; }
+@keyframes fxNope { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-5deg); } 40%, 80% { transform: rotate(5deg); } }
+.stage-actor.talking .figure svg { animation: fxTalk .34s ease-in-out infinite; }
+@keyframes fxTalk { 0%, 100% { transform: none; } 50% { transform: translateY(-1.8%) scale(1.015, .99); } }
+
+/* Cartel de la sala al entrar */
+.room-banner { position: absolute; left: 50%; top: 36%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none;
+  padding: 18px 46px 16px; border-radius: 26px; background: var(--toon-panel, #1F2552); border: 4px solid #1A1424; box-shadow: 0 10px 0 #1A1424, 0 0 60px var(--rb);
+  animation: fxBanner 2.5s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+.rb-gem { width: 42px; height: 64px; animation: fxGemSpin 1.2s ease-in-out .3s; }
+.rb-gem svg { width: 100%; height: 100%; filter: drop-shadow(0 0 12px var(--rb)); }
+.rb-gem:empty { display: none; }
+.rb-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 6vw, 3.4rem); color: #fff; -webkit-text-stroke: 3px #1A1424; paint-order: stroke fill; text-shadow: 0 5px 0 #1A1424; white-space: nowrap; }
+.rb-sub { font-family: var(--font-display); font-size: clamp(.9rem, 2.4vw, 1.2rem); color: var(--rb); text-shadow: 0 2px 0 #1A1424; }
+@keyframes fxBanner { 0% { transform: translateY(-80vh) rotate(-8deg); } 22% { transform: translateY(4%) rotate(2deg); } 30% { transform: none; }
+  78% { transform: none; opacity: 1; } 100% { transform: scale(.6) translateY(-30px); opacity: 0; } }
+@keyframes fxGemSpin { 0%, 100% { transform: none; } 50% { transform: rotateY(180deg) scale(1.2); } }
+
+/* Paneles y opciones entran con rebote */
+.stage-center > .challenge.appear { animation: fxPanelIn .55s cubic-bezier(.2, .9, .3, 1.25) both; }
+@keyframes fxPanelIn { 0% { transform: translateY(40px) scale(.85); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.challenge.appear .rune-option:not(.is-right):not(.is-wrong) { animation: fxOptIn .45s cubic-bezier(.2, .9, .3, 1.4) backwards; animation-delay: calc(var(--i, 0) * 90ms + 250ms); }
+@keyframes fxOptIn { 0% { transform: translateY(26px) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.stage-center > .dialogue.appear, .stage-center > .crystal-award.appear, .stage-center > .tutorial.appear { animation: fxPanelIn .5s cubic-bezier(.2, .9, .3, 1.25) both; }
+.dlg-portrait { animation: fxPortraitBob 2.4s ease-in-out infinite; }
+@keyframes fxPortraitBob { 0%, 100% { transform: none; } 50% { transform: translateY(-4px) rotate(-1.5deg); } }
+
+/* Cristal grande del premio gira y brilla */
+.crystal-big.is-active { animation: fxCrystalWin 2.4s ease-in-out infinite; }
+@keyframes fxCrystalWin { 0%, 100% { transform: rotate(-6deg) scale(1); filter: drop-shadow(0 0 10px var(--crystal)); } 50% { transform: rotate(6deg) scale(1.1); filter: drop-shadow(0 0 30px var(--crystal)); } }
+
+/* Las runas del modo automático laten para mostrar a dónde va el personaje */
+html.mode-auto .hotspot.is-active { animation: fxRunePulse 1.1s ease-in-out infinite; }
+@keyframes fxRunePulse { 0%, 100% { filter: drop-shadow(0 0 4px #FFD76A); } 50% { filter: drop-shadow(0 0 18px #FFD76A) brightness(1.3); } }

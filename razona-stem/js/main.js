@@ -620,7 +620,7 @@
     meter.setAttribute('aria-valuetext', e + ' de 100 puntos de energía');
     meter.dataset.level = e <= 0 ? 'empty' : (e < 30 ? 'low' : (e < 60 ? 'mid' : 'high'));
     var t = RS.Scoring.totals(s);
-    $('hud-score').textContent = U.formatNumber(t.score);
+    countUp($('hud-score'), t.score);
     $('hud-crystal-count').textContent = G.activeCrystals() + '/4';
     // progreso
     var lis = $('hud-progress').children;
@@ -716,6 +716,41 @@
     }
   });
   RS.Events.on('power:amulet-used', function () { toast('El amuleto protector absorbió el golpe.', 'ok'); });
+  /* v1.9: el número del marcador sube contando, no salta */
+  function countUp(el, to) {
+    var from = Number(el.dataset.v || 0);
+    el.dataset.v = String(to);
+    if (from === to || RS.FX.isReduced()) { el.textContent = U.formatNumber(to); return; }
+    var t0 = performance.now(), dur = 700;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = U.formatNumber(Math.round(from + (to - from) * e));
+      if (k < 1 && el.dataset.v === String(to)) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* v1.9: reacciones de los personajes */
+  function react(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms || 1200);
+  }
+
+  /* v1.9: cartel animado con el nombre de la sala al entrar */
+  function roomBanner(room) {
+    var col = room.category && C.crystals[room.category] ? C.crystals[room.category].color : '#FFC93C';
+    var sub = room.category ? (C.categories[room.category] || {}).label : 'Comienza la aventura';
+    var n = h('div', { className: 'room-banner', 'aria-hidden': 'true' }, [
+      h('span', { className: 'rb-gem', html: room.category && room.category !== 'final' ? RS.Art.crystalIcon(col, 'active') : '' }),
+      h('span', { className: 'rb-title', text: room.name }),
+      h('span', { className: 'rb-sub', text: sub })
+    ]);
+    n.style.setProperty('--rb', col);
+    $('fx-layer').appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 2600);
+    RS.Audio.play('whoosh');
+  }
+
   /* ---------- v1.4 · Efectos de impacto en los momentos clave ---------- */
   var PRAISE = ['¡CORRECTO!', '¡GENIAL!', '¡BRILLANTE!', '¡EXACTO!', '¡MAGISTRAL!'];
   RS.Events.on('answer:correct', function (e) {
@@ -729,6 +764,8 @@
       else RS.FX.stamp(first ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '¡BIEN!', 'good', '+' + e.points + ' puntos');
       if (first) RS.FX.confetti(40);
       var sc = $('hud-score'); if (sc) RS.FX.pulse(sc, 'fx-bump');
+      react($('stage-player'), 'cheer', 1300); react($('stage-guardian'), 'clap', 1300);
+      RS.FX.burstAt($('stage-player'), ['#FFC93C', '#FFFFFF', '#38BDF8'], 40);
     }, 40);
   });
   RS.Events.on('answer:wrong', function (e) {
@@ -740,6 +777,7 @@
       var bad = document.querySelector('#stage-center .rune-option.is-wrong');
       if (bad) RS.FX.burstAt(bad, ['#F87171', '#1A1424'], 26);
       if (!G.session || G.session.finishedAt) return; // la derrota tiene su propio sello
+      react($('stage-player'), 'sad', 1300); react($('stage-guardian'), 'nope', 1100);
       RS.FX.stamp(e.final ? '¡OH, NO!' : '¡CASI!', 'bad', e.final ? 'Mira la explicación' : 'Te queda otro intento');
     }, 40);
   });
@@ -890,6 +928,7 @@
     // reacciones visuales ya ganadas en esta sala (tras recargar)
     replayRoomReactions();
     updateHUD();
+    if (ui.lastBannerRoom !== s.roomIndex + ':' + s.id) { ui.lastBannerRoom = s.roomIndex + ':' + s.id; roomBanner(room); }
     renderRoom();
   }
 
@@ -1066,6 +1105,19 @@
   }
 
   /* ---------- Diálogos ---------- */
+  /* v1.9: el texto aparece letra a letra (lectores de pantalla reciben el texto completo) */
+  function typewriter(el) {
+    if (!el || RS.FX.isReduced()) return;
+    var full = el.textContent;
+    el.setAttribute('aria-label', full);
+    var span = h('span', { 'aria-hidden': 'true' }); el.textContent = ''; el.appendChild(span);
+    var i = 0;
+    var iv = setInterval(function () {
+      i += 2; span.textContent = full.slice(0, i);
+      if (i >= full.length || !el.isConnected) { clearInterval(iv); span.textContent = full; }
+    }, 22);
+  }
+
   function showDialogue(lines, onDone, onShow) {
     var center = $('stage-center');
     var i = 0;
@@ -1079,6 +1131,9 @@
         h('div', { className: 'dlg-portrait' }, RS.Characters.portrait(line.who)),
         h('div', { className: 'dlg-body' }, [h('p', { className: 'dlg-name', text: who ? who.name : '' }), h('p', { className: 'dlg-text', text: '«' + line.text + '»' }), btn])
       ]);
+      typewriter(box.querySelector('.dlg-text'));
+      var speaker = line.who === G.session.characterId ? $('stage-player') : $('stage-guardian');
+      react(speaker, 'talking', Math.min(4000, 900 + line.text.length * 30));
       btn.addEventListener('click', function () {
         RS.Audio.play('click');
         i++;
@@ -2135,7 +2190,14 @@
     document.body.classList.remove('is-booting');
     // v1.4: juego instalable y jugable sin conexión (solo por http/https, no con file://)
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      var hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js').catch(function () { /* sin caché sin conexión: el juego sigue funcionando */ });
+      // Versión nueva instalada: se recarga una vez si no hay una partida en curso
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || ui.reloadedForUpdate) return;
+        ui.reloadedForUpdate = true;
+        if (!RS.State.isPlaying()) location.reload();
+      });
     }
     RS.State.go('MAIN_MENU');
   }

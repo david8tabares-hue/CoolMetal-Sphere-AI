@@ -118,6 +118,15 @@
     }
     setWalking(moving);
     render();
+    // v1.9: nubecitas de polvo y chispas bajo los pies al caminar
+    if (moving && W.player && RS.FX && RS.FX.burst) {
+      W.dustT = (W.dustT || 0) + dt;
+      if (W.dustT > 0.14) {
+        W.dustT = 0;
+        var pr = W.player.getBoundingClientRect();
+        RS.FX.burst(pr.left + pr.width * (W.facing < 0 ? 0.62 : 0.38), pr.bottom - pr.height * 0.03, ['#C9B79C', '#8B7A66', '#FFD76A'], 5, 1.2);
+      }
+    }
     updateNear();
     var alive = updateEntities(dt);
     // continúa el mismo bucle (sin reiniciar el reloj) mientras haya movimiento o entidades activas
