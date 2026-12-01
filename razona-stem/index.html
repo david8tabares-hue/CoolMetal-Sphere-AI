@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050814">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>RAZONA STEM — El misterio de los cuatro cristales de Hogwarts</title>
+  <meta name="description" content="Videojuego educativo de razonamiento STEM para Bachillerato General Unificado. Proyecto educativo no oficial inspirado en el universo de Harry Potter.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/accessibility.css">
+  <!-- Scripts clásicos con defer, en orden de dependencias (funciona con file://) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/question-bank.js"></script>
+  <script defer src="js/characters.js"></script>
+  <script defer src="js/scenes.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/scoring.js"></script>
+  <script defer src="js/game-state.js"></script>
+  <script defer src="js/timer.js"></script>
+  <script defer src="js/spells.js"></script>
+  <script defer src="js/achievements.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/animations.js"></script>
+  <script defer src="js/interactions.js"></script>
+  <script defer src="js/results.js"></script>
+  <script defer src="js/villains.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body class="is-booting">
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <div id="app" class="app">
+    <!-- Capas de ambiente (decorativas) -->
+    <div id="scene-bg" class="scene-bg" aria-hidden="true"></div>
+    <div class="atmo atmo-fog" aria-hidden="true"><span></span><span></span></div>
+    <div class="atmo atmo-rays" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="atmo atmo-grade" aria-hidden="true"></div>
+    <div class="atmo atmo-vignette" aria-hidden="true"></div>
+    <div id="lightning" class="atmo atmo-lightning" aria-hidden="true"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <main id="main" class="screens" tabindex="-1">
+
+      <!-- ============ BOOT ============ -->
+      <section id="screen-boot" class="screen is-active" aria-label="Cargando">
+        <div class="boot-box">
+          <div class="boot-crystal" aria-hidden="true"></div>
+          <p>Preparando la magia…</p>
+          <noscript><p class="boot-error">Este videojuego necesita JavaScript activado en el navegador.</p></noscript>
+        </div>
+      </section>
+
+      <!-- ============ MAIN_MENU ============ -->
+      <section id="screen-menu" class="screen" aria-labelledby="menu-title">
+        <div class="menu-layout">
+          <h1 id="menu-title" class="sr-only">RAZONA STEM — El misterio de los cuatro cristales de Hogwarts</h1>
+          <div id="menu-logo" class="logo-wrap"></div>
+          <p class="menu-subtitle">El misterio de los cuatro cristales de Hogwarts</p>
+          <p class="tagline">La magia más poderosa nace de tu razonamiento.</p>
+          <nav class="menu-nav" aria-label="Menú principal">
+            <button type="button" class="btn-magic btn-primary" data-action="new-game">Nueva aventura</button>
+            <button type="button" class="btn-magic" id="btn-continue" data-action="continue">Continuar partida</button>
+            <button type="button" class="btn-magic" data-action="choose-character">Seleccionar personaje</button>
+            <button type="button" class="btn-magic" data-action="help">Cómo jugar</button>
+            <button type="button" class="btn-magic" data-action="leaderboard">Salón de la fama</button>
+            <button type="button" class="btn-magic" data-action="teacher">Modo docente</button>
+            <button type="button" class="btn-magic" data-action="settings">Configuración</button>
+            <button type="button" class="btn-magic" data-action="credits">Créditos</button>
+          </nav>
+          <p id="continue-info" class="menu-note" aria-live="polite"></p>
+          <p id="storage-warning" class="storage-warning" hidden>El almacenamiento local no está disponible en este navegador: la partida se mantiene solo en memoria y la persistencia no está garantizada. Exporta tus resultados al terminar.</p>
+          <p class="menu-disclaimer">Proyecto educativo no oficial inspirado en el universo de Harry Potter. Sin fines comerciales.</p>
+        </div>
+      </section>
+
+      <!-- ============ PLAYER_SETUP ============ -->
+      <section id="screen-setup" class="screen" aria-labelledby="setup-title">
+        <form id="setup-form" class="parchment panel-setup" novalidate>
+          <p class="eyebrow">Registro del aprendiz</p>
+          <h2 id="setup-title">¿Quién acepta la misión?</h2>
+          <div class="field">
+            <label for="alias">Nombre o alias</label>
+            <input id="alias" name="alias" class="magic-input" type="text" maxlength="24" autocomplete="off" spellcheck="false" required aria-describedby="alias-help alias-error">
+            <p id="alias-help" class="field-note">Puedes usar un alias. No escribas datos personales como tu número de identificación, correo o teléfono. Máximo 24 caracteres.</p>
+            <p id="alias-error" class="field-error" role="alert"></p>
+          </div>
+          <fieldset class="grade-pick">
+            <legend>Curso académico</legend>
+            <div id="grade-options" class="grade-options"></div>
+            <p id="grade-error" class="field-error" role="alert"></p>
+          </fieldset>
+          <p class="field-note">La clasificación por cursos es una propuesta pedagógica inicial, sin validación curricular oficial.</p>
+          <div class="form-actions">
+            <button type="button" class="btn-magic" data-action="menu">Volver</button>
+            <button type="submit" class="btn-magic btn-primary">Elegir personaje</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ CHARACTER_SELECTION ============ -->
+      <section id="screen-characters" class="screen" aria-labelledby="chars-title">
+        <div class="chars-layout">
+          <header class="chars-head">
+            <p class="eyebrow" id="chars-eyebrow">Paso 2 de 3</p>
+            <h2 id="chars-title">Elige a tu personaje</h2>
+            <p class="field-note">Todos los personajes tienen la misma energía, las mismas preguntas de su curso y la misma duración. Solo cambia su habilidad especial.</p>
+          </header>
+          <div id="character-grid" class="character-grid" role="radiogroup" aria-labelledby="chars-title"></div>
+          <div id="character-detail" class="character-detail panel-ornate" aria-live="polite"></div>
+          <div class="form-actions">
+            <button type="button" class="btn-magic" id="btn-chars-back">Volver</button>
+            <button type="button" class="btn-magic btn-primary" id="btn-chars-next">Continuar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resumen previo (parte del estado CHARACTER_SELECTION) -->
+      <section id="screen-briefing" class="screen" aria-labelledby="brief-title">
+        <div class="parchment briefing">
+          <p class="eyebrow">Paso 3 de 3 · Antes de comenzar</p>
+          <h2 id="brief-title">Tu misión</h2>
+          <div id="briefing-content"></div>
+          <p class="field-note">El cronómetro de 15 minutos comenzará solo cuando pulses «Comenzar aventura».</p>
+          <div class="form-actions">
+            <button type="button" class="btn-magic" id="btn-brief-back">Cambiar personaje</button>
+            <button type="button" class="btn-magic btn-primary" id="btn-brief-start">Comenzar aventura</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INTRO ============ -->
+      <section id="screen-intro" class="screen screen-cinematic" aria-label="Introducción de la historia">
+        <div id="intro-stage" class="cine-stage" aria-hidden="true"></div>
+        <div id="intro-mission" class="intro-mission" aria-hidden="true"></div>
+        <p id="intro-subtitle" class="subtitle" aria-live="polite"></p>
+        <div class="cine-controls">
+          <span class="cine-timer">Tiempo: <span id="intro-timer">15:00</span></span>
+          <button type="button" class="btn-ghost" id="intro-sound" aria-pressed="false">Sonido</button>
+          <button type="button" class="btn-ghost" id="intro-skip">Omitir introducción</button>
+        </div>
+      </section>
+
+      <!-- ============ Partida (GREAT_HALL … FINAL_BATTLE) ============ -->
+      <section id="screen-game" class="screen screen-game" aria-labelledby="hud-room">
+        <header class="hud hud-top">
+          <div class="hud-player">
+            <div id="hud-portrait" class="hud-portrait" aria-hidden="true"></div>
+            <div class="hud-player-info">
+              <p class="hud-alias" id="hud-alias"></p>
+              <p class="hud-grade"><span id="hud-grade"></span> · <span id="hud-rank" class="hud-rank"></span></p>
+              <div id="hud-energy" class="energy" role="meter" aria-label="Energía mágica" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div id="hud-energy-fill" class="energy-fill"></div>
+                <span id="hud-energy-text" class="energy-text">100</span>
+              </div>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div id="hud-timer" class="timer" role="timer" aria-label="Tiempo restante">15:00</div>
+            <p id="hud-room" class="hud-room">Gran Comedor</p>
+            <ol id="hud-progress" class="mission-progress" aria-label="Progreso de la misión"></ol>
+          </div>
+          <div class="hud-stats">
+            <div class="stat stat-gems" title="Gemas de poder: gástalas en Poderes (tecla P)"><span class="stat-label">Gemas</span><span class="stat-value"><span class="gem-ico" data-icon="gem"></span><span id="hud-gems">2</span><span id="hud-amulet" class="amulet-ico" data-icon="shield" hidden title="Amuleto protector activo"></span></span></div>
+            <div class="stat"><span class="stat-label">Puntuación</span><span id="hud-score" class="stat-value">0</span></div>
+            <div class="stat"><span class="stat-label">Cristales</span><span id="hud-crystal-count" class="stat-value">0/4</span></div>
+            <button type="button" class="icon-btn" id="hud-sound" aria-pressed="true" aria-label="Sonido activado"></button>
+            <button type="button" class="icon-btn" data-action="settings" aria-label="Configuración" id="hud-settings"></button>
+          </div>
+        </header>
+
+        <div id="stage" class="stage">
+          <!-- Capa de exploración: el personaje camina y los puntos interactivos (js/world.js) -->
+          <div id="world-layer" class="world-layer">
+            <div id="stage-player" class="stage-actor stage-player" aria-hidden="true"></div>
+            <div id="stage-guardian" class="stage-actor stage-guardian" aria-hidden="true"></div>
+          </div>
+          <div id="enemy-bar" class="enemy-bar" hidden>
+            <span class="enemy-name">Lord Voldemort</span>
+            <div class="enemy-track" role="meter" aria-label="Energía de Voldemort" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="enemy-meter">
+              <div id="enemy-fill" class="enemy-fill"></div>
+            </div>
+            <span id="enemy-text" class="enemy-text">100</span>
+          </div>
+          <div id="stage-center" class="stage-center"></div>
+        </div>
+
+        <footer class="hud hud-bottom">
+          <div class="hud-tools">
+            <button type="button" class="tool-btn" id="btn-spellbook" data-action="spellbook"><span class="tool-icon" data-icon="book"></span><span class="tool-label">Libro de hechizos</span><kbd>L</kbd></button>
+            <div id="hud-inventory" class="inventory" role="list" aria-label="Inventario de cristales"></div>
+            <button type="button" class="tool-btn ability-btn" id="btn-ability"></button>
+          </div>
+          <div class="hud-help">
+            <button type="button" class="tool-btn powers-btn" id="btn-powers" data-action="powers"><span class="tool-icon" data-icon="powers"></span><span class="tool-label">Poderes</span><kbd>P</kbd></button>
+            <button type="button" class="tool-btn" id="btn-hint"><span class="tool-icon" data-icon="hint"></span><span class="tool-label">Pista</span><kbd>H</kbd></button>
+            <button type="button" class="tool-btn" data-action="map" id="btn-map"><span class="tool-icon" data-icon="map"></span><span class="tool-label">Mapa</span><kbd>M</kbd></button>
+            <button type="button" class="tool-btn" data-action="help" id="btn-help"><span class="tool-icon" data-icon="help"></span><span class="tool-label">Ayuda</span></button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ============ ENDING ============ -->
+      <section id="screen-ending" class="screen screen-cinematic" aria-labelledby="ending-title">
+        <div id="ending-stage" class="ending-stage" aria-hidden="true"></div>
+        <div class="ending-text">
+          <h2 id="ending-title" class="ending-title"></h2>
+          <p id="ending-lead" class="ending-lead"></p>
+          <button type="button" class="btn-magic btn-primary" id="btn-ending-results">Ver resultados</button>
+        </div>
+      </section>
+
+      <!-- ============ EXPIRED ============ -->
+      <section id="screen-expired" class="screen" aria-labelledby="expired-title">
+        <div class="parchment expired-box">
+          <p class="eyebrow">El reloj de arena se ha vaciado</p>
+          <h2 id="expired-title">El tiempo se ha agotado</h2>
+          <p>Las respuestas quedaron bloqueadas y tus resultados se han guardado. No es un fracaso: es un punto de partida. Revisa los desafíos pendientes y sus explicaciones.</p>
+          <h3>Desafíos pendientes</h3>
+          <ul id="expired-pending" class="pending-list"></ul>
+          <button type="button" class="btn-magic btn-primary" id="btn-expired-results">Ver resultados y explicaciones</button>
+        </div>
+      </section>
+
+      <!-- ============ RESULTS ============ -->
+      <section id="screen-results" class="screen screen-scroll" aria-labelledby="results-title">
+        <div id="results-content" class="results-content"></div>
+      </section>
+
+      <!-- ============ TEACHER_MODE ============ -->
+      <section id="screen-teacher" class="screen screen-scroll" aria-labelledby="teacher-title">
+        <div class="teacher-layout">
+          <header class="teacher-head">
+            <div>
+              <p class="eyebrow">Panel para profesores</p>
+              <h2 id="teacher-title">Modo docente</h2>
+              <p class="field-note">Función local de apoyo. No es un sistema de autenticación ni protege los datos con contraseña: cualquier persona con acceso a este navegador puede abrirlo. Los datos solo existen en este dispositivo.</p>
+            </div>
+            <button type="button" class="btn-magic" data-action="menu">Volver al menú</button>
+          </header>
+          <div id="teacher-root"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Capa de efectos DOM (textos flotantes, nombres de hechizos) -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+    <div id="transition" class="transition-veil" aria-hidden="true"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+    <div id="sr-live" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+  </div>
+
+  <!-- ================= Diálogos (estados complementarios) ================= -->
+  <dialog id="dlg-settings" class="magic-dialog" aria-labelledby="settings-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="settings-title">Configuración</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar configuración"></button></header>
+      <form id="settings-form" class="settings-grid">
+        <fieldset>
+          <legend>Sonido</legend>
+          <div class="field field-inline"><input type="checkbox" id="set-muted" class="magic-check"><label for="set-muted">Silencio total</label></div>
+          <div class="field"><label for="set-master">Volumen general</label><input type="range" id="set-master" class="magic-range" min="0" max="1" step="0.05"></div>
+          <div class="field field-inline"><input type="checkbox" id="set-music-on" class="magic-check"><label for="set-music-on">Música ambiental</label></div>
+          <div class="field"><label for="set-music">Volumen de la música</label><input type="range" id="set-music" class="magic-range" min="0" max="1" step="0.05"></div>
+          <div class="field field-inline"><input type="checkbox" id="set-sfx-on" class="magic-check"><label for="set-sfx-on">Efectos sonoros</label></div>
+          <div class="field"><label for="set-sfx">Volumen de los efectos</label><input type="range" id="set-sfx" class="magic-range" min="0" max="1" step="0.05"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Gráficos</legend>
+          <div class="field"><label for="set-quality">Calidad gráfica</label>
+            <select id="set-quality" class="magic-select"><option value="high">Alta</option><option value="medium">Media</option><option value="low">Baja (equipos modestos)</option></select></div>
+          <div class="field"><label for="set-particles">Cantidad de partículas</label>
+            <select id="set-particles" class="magic-select"><option value="1">Normal</option><option value="0.5">Reducida</option><option value="0">Sin partículas</option></select></div>
+          <div class="field field-inline"><button type="button" class="btn-magic" id="set-fullscreen">Pantalla completa</button><span id="fullscreen-note" class="field-note"></span></div>
+        </fieldset>
+        <fieldset>
+          <legend>Accesibilidad</legend>
+          <div class="field field-inline"><input type="checkbox" id="set-motion" class="magic-check"><label for="set-motion">Movimiento reducido</label></div>
+          <div class="field field-inline"><input type="checkbox" id="set-contrast" class="magic-check"><label for="set-contrast">Contraste elevado</label></div>
+          <div class="field"><label for="set-text">Tamaño del texto</label>
+            <select id="set-text" class="magic-select"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muy grande</option></select></div>
+          <div class="field field-inline"><input type="checkbox" id="set-subtitles" class="magic-check"><label for="set-subtitles">Subtítulos en la introducción</label></div>
+        </fieldset>
+      </form>
+      <p class="field-note">El cronómetro no se detiene mientras la configuración está abierta.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn-magic" id="btn-exit-to-menu" hidden>Salir al menú (la partida queda guardada)</button>
+        <button type="button" class="btn-magic btn-primary" data-close>Listo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-help" class="magic-dialog dialog-wide" aria-labelledby="help-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="help-title">Cómo jugar</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar ayuda"></button></header>
+      <div id="help-context" class="help-context" hidden></div>
+      <div class="help-cols">
+        <section>
+          <h3>La misión</h3>
+          <p>Voldemort fragmentó el Núcleo STEM. Recorre seis lugares de Hogwarts, resuelve <strong>10 desafíos</strong> de razonamiento (2 de matemáticas, 2 de ciencia, 2 de ingeniería, 2 de tecnología y 2 integradores finales) y enfréntate a Voldemort en la Cámara de los Secretos. Tienes <strong>15 minutos</strong> en total; el cronómetro no se detiene al abrir menús.</p>
+          <h3>Cada desafío</h3>
+          <ul>
+            <li>Camina hasta la <strong>runa brillante</strong> de la sala para abrir el desafío.</li>
+            <li>Lee el contexto, elige una alternativa (<strong>A, B, C o D</strong>) y pulsa <strong>Confirmar</strong>.</li>
+            <li>Tienes <strong>dos intentos</strong>. Tras el primer error recibes una pista conceptual; tras el segundo, la respuesta, el procedimiento y la explicación.</li>
+            <li>Nunca te quedas bloqueado: siempre puedes continuar.</li>
+          </ul>
+          <h3>Cristales</h3>
+          <p>Cada sala entrega su cristal. Si resuelves al menos uno de sus dos desafíos, el cristal llega <strong>activo</strong> (+10 de energía); si no, llega inactivo y podrás revisar las explicaciones.</p>
+        </section>
+        <section>
+          <h3>Energía mágica (máx. 100)</h3>
+          <table class="magic-table compact"><tbody>
+            <tr><td>Respuesta correcta</td><td>+5</td></tr>
+            <tr><td>Respuesta incorrecta</td><td>−10</td></tr>
+            <tr><td>Pista general</td><td>−5</td></tr>
+            <tr><td>Cristal activo recuperado</td><td>+10</td></tr>
+          </tbody></table>
+          <p class="field-note">Si la energía llega a 0 te debilitas, pero puedes seguir jugando: la energía es narrativa y no reemplaza la evaluación.</p>
+          <h3>Puntuación (máx. 1.000)</h3>
+          <table class="magic-table compact"><tbody>
+            <tr><td>Correcta al primer intento</td><td>100</td></tr>
+            <tr><td>Correcta al segundo intento</td><td>60</td></tr>
+            <tr><td>Uso de pista o habilidad que ayude</td><td>−15 (una sola vez por pregunta)</td></tr>
+            <tr><td>No resuelta o revelada</td><td>0</td></tr>
+          </tbody></table>
+          <p class="field-note">No hay bonificación por rapidez: razona con calma.</p>
+        </section>
+        <section>
+          <h3>Controles</h3>
+          <ul class="keys">
+            <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> o <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> caminar · <kbd>E</kbd> usar la runa, la puerta o hablar</li>
+            <li><kbd>Tab</kbd> / <kbd>Mayús</kbd>+<kbd>Tab</kbd> moverse entre controles (con <kbd>Enter</kbd> sobre una runa, el personaje camina solo hasta ella)</li>
+            <li><kbd>Enter</kbd> o <kbd>Espacio</kbd> activar</li>
+            <li><kbd>1</kbd>–<kbd>4</kbd> o flechas: elegir alternativas dentro de un desafío</li>
+            <li><kbd>H</kbd> pista · <kbd>K</kbd> habilidad especial</li>
+            <li><kbd>M</kbd> mapa · <kbd>L</kbd> libro de hechizos</li>
+            <li><kbd>Esc</kbd> cerrar ventanas</li>
+          </ul>
+          <p>Con ratón: clic en el suelo para caminar y clic en las runas. En tabletas y teléfonos: toca el suelo o usa el joystick (abajo a la izquierda) y el botón dorado de acción.</p>
+          <h3>Gemas de poder y poderes</h3>
+          <p>Ganas gemas acertando (+2 al primer intento, +1 al segundo, +1 por cada racha de 3), recogiendo las gemas que flotan en las salas (+1), derrotando villanos (+2) y activando cristales (+2). Gástalas en <strong>Poderes</strong> (tecla <kbd>P</kbd>): <em>Poción revitalizante</em> (2), <em>Amuleto protector</em> (2), <em>Ojo del oráculo</em> (3, descarta una alternativa: cuenta como ayuda) y <em>Giratiempo</em> (5, salta un desafío sin puntos; máximo 2, no en el duelo final). Las gemas nunca suman puntos.</p>
+          <h3>Villanos</h3>
+          <p>Dementores, mortífagos, una acromántula y la serpiente de Voldemort patrullan las salas. Si te tocan pierdes 5 de energía. Lánzales <strong>Desmaius</strong> con <kbd>F</kbd>, con el botón rojo o tocándolos: dos impactos los derrotan. Son opcionales, pero dan gemas.</p>
+          <h3>Habilidades especiales</h3>
+          <p>Cada personaje tiene una habilidad que puede usar <strong>una vez por partida</strong>. Las que revelan pistas aplican el descuento de 15 puntos; las que solo protegen energía no alteran la puntuación. Ningún hechizo resuelve una pregunta por ti.</p>
+        </section>
+      </div>
+      <div class="dialog-actions"><button type="button" class="btn-magic btn-primary" data-close>Entendido</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-map" class="magic-dialog dialog-map" aria-labelledby="map-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="map-title">Mapa de Hogwarts</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar mapa"></button></header>
+      <div id="map-root" class="map-root"></div>
+      <p id="map-whisper" class="map-whisper" aria-live="polite"></p>
+      <div class="dialog-actions" id="map-actions"></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-powers" class="magic-dialog" aria-labelledby="powers-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="powers-title">Poderes</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar poderes"></button></header>
+      <p class="powers-wallet"><span class="gem-ico" data-icon="gem"></span> Tienes <strong id="powers-gems">0</strong> gemas de poder. Gánalas acertando (+2 al primer intento, +1 al segundo, +1 por cada racha de 3), recogiéndolas en las salas (+1), derrotando villanos (+2) y activando cristales (+2).</p>
+      <div id="powers-root" class="powers-grid"></div>
+      <div class="dialog-actions"><button type="button" class="btn-magic" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-spellbook" class="magic-dialog dialog-wide" aria-labelledby="spellbook-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="spellbook-title">Libro de hechizos</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar libro de hechizos"></button></header>
+      <p id="spellbook-rank" class="spellbook-rank"></p>
+      <div id="spellbook-root" class="spellbook-grid"></div>
+      <div class="dialog-actions"><button type="button" class="btn-magic btn-primary" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-leaderboard" class="magic-dialog dialog-wide" aria-labelledby="lb-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="lb-title">Salón de la fama</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar salón de la fama"></button></header>
+      <p class="field-note">Clasificación local de este navegador, separada por curso (las preguntas de cada curso tienen distinta dificultad). Orden: mayor puntuación, más aciertos al primer intento sin ayuda y menos pistas. No existe una clasificación mundial ni compartida entre dispositivos. Las partidas de práctica no ingresan.</p>
+      <div id="lb-tabs" class="tabs" role="tablist" aria-label="Curso"></div>
+      <div id="lb-root" role="tabpanel"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-magic btn-danger" id="lb-clear">Eliminar resultados de este curso</button>
+        <button type="button" class="btn-magic btn-primary" data-close>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-credits" class="magic-dialog" aria-labelledby="credits-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="credits-title">Créditos</h2><button type="button" class="icon-btn dialog-close" data-close aria-label="Cerrar créditos"></button></header>
+      <div class="credits">
+        <p><strong>RAZONA STEM</strong><br>El misterio de los cuatro cristales de Hogwarts</p>
+        <p>Videojuego educativo de razonamiento STEM para Primero, Segundo y Tercero de Bachillerato General Unificado (Ecuador).</p>
+        <h3>Desarrollo</h3>
+        <p>Diseño, programación, ilustraciones vectoriales, efectos y sonido sintetizado creados específicamente para este proyecto con HTML5, CSS3, JavaScript, SVG, Canvas 2D y Web Audio API. Sin bibliotecas externas.</p>
+        <h3>Contenido</h3>
+        <p>La trama del Núcleo STEM, los cristales, las habilidades, los diálogos y las mecánicas son adaptaciones originales; no son acontecimientos de las novelas ni de las películas. La clasificación por cursos es una propuesta pedagógica inicial sin validación curricular oficial.</p>
+        <h3>Aviso</h3>
+        <p class="notice">Proyecto educativo <strong>no oficial</strong> inspirado en el universo de Harry Potter, creado por J. K. Rowling. Los nombres de personajes y lugares pertenecen a sus respectivos titulares de derechos. No está afiliado, patrocinado ni aprobado por ellos. Las ilustraciones propias no eliminan los derechos asociados a los personajes representados. Cualquier publicación o comercialización deberá considerar los derechos correspondientes.</p>
+        <p class="field-note">Versión <span id="credits-version"></span>. Detalle de recursos y licencias en docs/asset-licenses.md.</p>
+      </div>
+      <div class="dialog-actions"><button type="button" class="btn-magic btn-primary" data-close>Cerrar</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-confirm" class="magic-dialog dialog-small" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+    <div class="dialog-inner">
+      <h2 id="confirm-title">Confirmación</h2>
+      <p id="confirm-msg"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn-magic" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn-magic btn-danger" id="confirm-ok">Aceptar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diploma (solo visible al imprimir) -->
+  <div id="diploma-print" class="diploma-print" aria-hidden="true"></div>
+</body>
+</html>

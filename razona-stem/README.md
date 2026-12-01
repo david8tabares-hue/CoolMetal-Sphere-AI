@@ -1,0 +1,163 @@
+# RAZONA STEM
+
+**El misterio de los cuatro cristales de Hogwarts**
+*La magia más poderosa nace de tu razonamiento.*
+
+![Logotipo](assets/icons/logo.svg)
+
+Videojuego educativo de razonamiento STEM (ciencia, tecnología, ingeniería y matemáticas) para estudiantes de Primero, Segundo y Tercero de Bachillerato General Unificado (Ecuador, 15–18 años). Es un proyecto educativo **no oficial** inspirado en el universo de Harry Potter.
+
+Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwarts. El estudiante recorre seis lugares del castillo, resuelve diez desafíos interactivos de razonamiento en un máximo de 15 minutos y se enfrenta a Voldemort en la Cámara de los Secretos.
+
+---
+
+## Versión publicada
+
+https://razona-stem.netlify.app (Netlify; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
+
+## Novedades de la versión 1.3
+
+- **Villanos** que patrullan las salas y persiguen al personaje (dementores, mortífagos, acromántula y la serpiente de Voldemort). Tocan = −5 de energía. Se derrotan con **Desmaius** (tecla `F`, botón rojo o tocándolos): dos impactos.
+- **Gemas de poder**: se ganan acertando, recogiéndolas en las salas, derrotando villanos y activando cristales. Nunca suman puntos.
+- **Poderes** (tecla `P`): Poción revitalizante, Amuleto protector, Ojo del oráculo y **Giratiempo** para saltar un desafío (sin puntos; máx. 2; no en el duelo final).
+- Nuevos logros: *Cazador de villanos* y *Coleccionista de gemas*. Los resultados muestran gemas, villanos y desafíos saltados.
+
+## 1. Cómo abrir y ejecutar
+
+No necesita instalación, conexión a internet, cuentas ni claves. Funciona con cualquier navegador moderno (Chrome, Edge o Firefox recientes).
+
+| Forma | Pasos |
+|---|---|
+| **Archivo local** (recomendada) | Abre la carpeta del proyecto y haz doble clic en `index.html`. |
+| **Live Server** (VS Code) | Clic derecho sobre `index.html` → *Open with Live Server*. Es opcional, no obligatorio. |
+| **Servidor HTTP local** | Desde la carpeta del proyecto, por ejemplo: `python -m http.server 8000` y abre `http://localhost:8000`. |
+| **Memoria USB / disco externo** | Copia la carpeta completa y abre `index.html` desde el dispositivo. |
+
+> Todos los recursos (código, ilustraciones SVG, sonidos sintetizados y el banco de preguntas) son locales. El juego no realiza ninguna solicitud a servidores externos.
+
+## 2. Cómo se juega (resumen)
+
+1. **Nueva aventura** → escribe un alias (sin datos personales) y elige tu curso.
+2. Elige uno de los seis personajes; cada uno tiene una habilidad especial de un solo uso.
+3. Revisa el resumen de la misión y pulsa **Comenzar aventura**: en ese momento empieza el cronómetro de 15 minutos.
+4. Introducción (≤ 20 s, se puede omitir) → Gran Comedor (tutorial con *Alohomora*) → Biblioteca Prohibida (matemáticas) → Aula de Pociones (ciencia) → Bosque Prohibido (ingeniería) → Sala de los Menesteres (tecnología) → Cámara de los Secretos (dos desafíos integradores contra Voldemort).
+5. En cada sala **caminas con tu personaje** hasta las runas brillantes (una por desafío) y hablas con el guardián. Al llegar a una runa se abre el desafío.
+6. Todos los desafíos son de **opción múltiple** (alternativas A, B, C, D). Cada desafío admite dos intentos. Tras el primer error hay una pista conceptual; tras el segundo se muestran la respuesta, el procedimiento y la explicación. Nunca se bloquea el avance.
+7. Al final: desenlace (victoria completa, restauración parcial o misión pendiente), informe de resultados, revisión de cada pregunta, CSV y diploma imprimible.
+
+Controles:
+
+| Acción | Teclado | Ratón | Tableta / teléfono |
+|---|---|---|---|
+| Caminar | Flechas o `W A S D` | Clic en el suelo | Tocar el suelo o joystick (abajo a la izquierda) |
+| Usar una runa, la puerta o hablar | `E` cerca del punto, o `Tab` hasta el punto y `Enter` (el personaje camina solo) | Clic en el punto | Tocar el punto o el botón dorado de acción |
+| Elegir alternativa | `1`–`4` o flechas, `Enter` para confirmar | Clic | Toque |
+| Pista / habilidad / mapa / libro | `H` / `K` / `M` / `L` | Botones inferiores | Botones inferiores |
+
+El juego se adapta a escritorio, tableta y teléfono (vertical y horizontal); en pantallas táctiles aparecen el joystick y el botón de acción.
+
+## 3. Estructura del proyecto
+
+```
+RAZONA-STEM/  (esta carpeta)
+├── index.html              Página única del juego (pantallas, HUD y diálogos)
+├── README.md
+├── css/
+│   ├── variables.css       Paleta (sección 07) y tokens de diseño
+│   ├── main.css            Interfaz, HUD, desafíos, resultados, docente, diploma (impresión)
+│   ├── animations.css      Animaciones de escenarios, hechizos, personajes y cinemáticas
+│   ├── responsive.css      Tableta y móvil
+│   └── accessibility.css   Foco visible, contraste elevado, movimiento reducido
+├── js/                     (scripts clásicos con defer, en este orden)
+│   ├── config.js           Configuración central y utilidades (RS.CONFIG, RS.util)
+│   ├── question-bank.js    Banco de 45 preguntas como datos JS (RS.QuestionBank)
+│   ├── characters.js       Personajes y su arte SVG parametrizado (RS.Characters)
+│   ├── scenes.js           Escenarios SVG por capas, logotipo, iconos y guiones (RS.Art, RS.Scenes)
+│   ├── storage.js          LocalStorage con validación y respaldo en memoria (RS.Storage)
+│   ├── scoring.js          Evaluación sin eval() y puntuación determinista (RS.Scoring)
+│   ├── game-state.js       Bus de eventos, máquina de estados y motor (RS.Events, RS.State, RS.Game)
+│   ├── timer.js            Temporizador por fecha absoluta (RS.Timer)
+│   ├── spells.js           Hechizos narrativos y habilidades (RS.Spells)
+│   ├── achievements.js     Insignias (RS.Achievements)
+│   ├── audio.js            Sonido sintetizado con Web Audio API (RS.Audio)
+│   ├── animations.js       Partículas Canvas, haces, parallax y cinemáticas (RS.FX, RS.Cinematic)
+│   ├── interactions.js     10 componentes interactivos + ilustraciones (RS.Interactions, RS.Visuals)
+│   ├── results.js          Resultados, CSV, diploma, salón de la fama y modo docente (RS.Results, RS.Teacher)
+│   ├── villains.js         Villanos: datos e ilustraciones (RS.Villains)
+│   ├── world.js            Exploración: movimiento del personaje, puntos interactivos, joystick (RS.World)
+│   └── main.js             Controlador de interfaz y arranque (RS.UI)
+├── assets/
+│   └── icons/              logo.svg (diploma y documentación) y favicon.svg
+├── tests/
+│   ├── test-runner.html    Ejecutor de pruebas en el navegador (abrir con doble clic)
+│   ├── questions.test.js   Pruebas del banco académico
+│   ├── game.test.js        Pruebas del motor, persistencia, componentes y exportaciones
+│   ├── world.test.js       Pruebas de la exploración (movimiento, límites, puntos interactivos)
+│   └── rewards.test.js     Gemas, poderes, Giratiempo, villanos y migración de partidas
+└── docs/
+    ├── game-design.md      Documento de diseño y arquitectura
+    ├── question-guide.md   Guía para revisar y ampliar el banco de preguntas
+    ├── asset-licenses.md   Origen y licencias de los recursos
+    └── testing-report.md   Informe de pruebas, limitaciones y pendientes
+```
+
+Las carpetas `assets/characters`, `assets/backgrounds`, `assets/effects`, `assets/audio` y `assets/fonts` **no se crearon** porque no hacen falta: personajes, escenarios y efectos se generan como SVG/Canvas por código, el sonido se sintetiza y se usan fuentes del sistema. Ver `docs/asset-licenses.md` para sustituirlos por recursos autorizados.
+
+## 4. Arquitectura en breve
+
+- **Sin frameworks ni dependencias**: HTML5, CSS3, JavaScript, SVG, Canvas 2D, Web Audio API y LocalStorage.
+- **Sin ES Modules ni `fetch()`**: todo se carga con `<script defer>` en orden; cada archivo añade su módulo al espacio de nombres global `window.RS`. Así funciona con `file://`.
+- **Máquina de estados** (`RS.State`): `BOOT → MAIN_MENU → PLAYER_SETUP → CHARACTER_SELECTION → INTRO → GREAT_HALL → LIBRARY → POTIONS → FORBIDDEN_FOREST → ROOM_OF_REQUIREMENT → FINAL_BATTLE → ENDING → RESULTS`, más `TEACHER_MODE` y `EXPIRED`; `SETTINGS`, `HELP`, `MAP`, `LEADERBOARD` y `CREDITS` son estados complementarios (diálogos). Las transiciones inválidas se bloquean.
+- **Motor único** (`RS.Game`): toda modificación de la partida (respuestas, energía, cristales, habilidades) pasa por él y se guarda al instante. La puntuación se **deriva** del progreso guardado, por lo que una recarga no puede duplicarla.
+- **Eventos internos** (`RS.Events`): `game:start`, `scene:change`, `question:present`, `answer:confirm`, `answer:correct`, `answer:wrong`, `hint:use`, `ability:use`, `crystal:obtain`, `achievement:unlock`, `game:finish`, entre otros.
+
+Más detalle en `docs/game-design.md`.
+
+## 5. Cómo modificar y ampliar
+
+| Quiero… | Dónde |
+|---|---|
+| Cambiar la duración, la energía, la puntuación o los rangos | `js/config.js` (todos los valores están centralizados) |
+| Añadir o corregir preguntas | `js/question-bank.js` — sigue `docs/question-guide.md` y ejecuta `tests/test-runner.html` |
+| Cambiar diálogos de guardianes, susurros de Voldemort o reacciones de las salas | `js/scenes.js` (`SCRIPTS`, `WHISPERS`, `REACTIONS`) y `js/main.js` (`GUARDIAN_LINES`, `SELF_TALK`) |
+| Sustituir ilustraciones por imágenes autorizadas | En `js/characters.js` asigna `portraitSrc` / `figureSrc` (p. ej. `assets/characters/harry.png`) |
+| Añadir un componente interactivo nuevo | `js/interactions.js` → `COMPONENTS.nombre = function (q, ctx) { … }` devolviendo `{ el, getAnswer, setDisabled, focus, markResult }` |
+| Ajustar colores | `css/variables.css` |
+
+Tras cualquier cambio, abre `tests/test-runner.html`: debe indicar **TODAS SUPERADAS**.
+
+## 6. Datos, privacidad y almacenamiento
+
+- Solo se pide un **alias**. El juego rechaza alias con aspecto de correo o de número de teléfono/identificación. No se solicitan contraseñas ni datos personales.
+- Los datos se guardan en el **LocalStorage de este navegador** (claves `razonaStem.v1.*`, `schemaVersion: 1`): preferencias, partida en curso, resultados e insignias.
+- **Política de conservación**: se guardan como máximo **100 resultados**; al superar ese número se eliminan automáticamente los más antiguos. El salón de la fama muestra solo partidas en modo normal.
+- El navegador o el usuario pueden borrar el almacenamiento local en cualquier momento: **no se garantiza la conservación permanente**. Exporta los resultados (CSV) o un respaldo (JSON, en el modo docente) si necesitas conservarlos.
+- Si LocalStorage no está disponible (p. ej. navegación privada estricta), la partida funciona en memoria y el menú muestra un aviso.
+- La puntuación se calcula de forma determinista en el navegador. Una aplicación sin servidor **no puede impedir** que alguien manipule los datos con las herramientas del navegador.
+
+## 7. Modo docente
+
+Panel local (sin contraseña) para consultar el banco con respuestas, explicaciones y competencias; ver, filtrar, exportar (CSV/JSON) e importar (JSON validado, máx. 1 MB) resultados; crear partidas de práctica con o sin temporizador (no entran al salón de la fama); activar adaptaciones de accesibilidad y probar el componente de laberinto. **No es un sistema de autenticación seguro**: cualquier persona con acceso al navegador puede abrirlo.
+
+## 8. Accesibilidad
+
+Navegación completa con teclado y foco visible · alternativas a arrastrar y soltar (botones ▲ ▼) · etiquetas y regiones `aria-live` para lectores de pantalla · contraste elevado · tamaño de texto (normal, grande, muy grande) · movimiento reducido (respeta `prefers-reduced-motion`) · subtítulos en la introducción · relámpagos lentos y suaves (sin destellos rápidos) · el sonido nunca es necesario para resolver un desafío · el zoom del navegador no está bloqueado · botones de al menos 44 px.
+
+## 9. Pruebas
+
+Abre `tests/test-runner.html` (doble clic). Ejecuta 122 pruebas automáticas del banco académico, la puntuación, la energía, las habilidades, los cristales, la batalla final, la persistencia, la máquina de estados, los componentes, la exploración y las exportaciones. Resultados y pruebas pendientes en `docs/testing-report.md`.
+
+## 10. Limitaciones reales y mejoras pendientes
+
+- Las ilustraciones son vectoriales y estilizadas, generadas por código; no son ilustraciones profesionales pintadas a mano. Pueden sustituirse por arte autorizado (ver sección 5).
+- No hay voces grabadas: los diálogos son texto y subtítulos.
+- La clasificación por cursos y el banco de 45 preguntas son una **propuesta pedagógica inicial sin validación curricular oficial**.
+- Los resultados de una partida de diez preguntas no son un diagnóstico de inteligencia ni una calificación oficial.
+- El salón de la fama es local a cada navegador; no existe clasificación compartida entre dispositivos.
+- Todas las preguntas se presentan como opción múltiple. Los componentes interactivos anteriores (cerradura, ordenamiento, laboratorio, balanza, circuito, laberinto, gráfica) siguen en `js/interactions.js` y probados, disponibles para ampliar el banco; el laberinto se puede probar en el *Laboratorio de componentes* del modo docente.
+- Los efectos de los puntos interactivos usan `color-mix()` de CSS (navegadores de 2023 en adelante); en navegadores más antiguos el juego funciona, pero esos brillos se ven sin color.
+- Pruebas pendientes en dispositivos reales (tabletas, móviles táctiles), con lectores de pantalla y de impresión física: ver `docs/testing-report.md`.
+
+## 11. Aviso legal
+
+Proyecto educativo **no oficial** inspirado en el universo de Harry Potter, creado por J. K. Rowling. Los nombres de personajes y lugares pertenecen a sus titulares de derechos; este proyecto no está afiliado, patrocinado ni aprobado por ellos. La trama del Núcleo STEM, los cristales, las habilidades, los diálogos y las mecánicas son adaptaciones originales. Las ilustraciones propias no eliminan los derechos asociados a los personajes representados. **Cualquier publicación o comercialización deberá considerar los derechos correspondientes.**

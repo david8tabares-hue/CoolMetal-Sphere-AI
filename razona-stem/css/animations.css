@@ -1,0 +1,288 @@
+/* =========================================================================
+   RAZONA STEM — animations.css
+   Animaciones reutilizables: ambiente de escenarios, reacciones a aciertos
+   y errores, hechizos, personajes, cinemáticas y desenlaces.
+   En SVG se usan las propiedades individuales `translate` / `rotate` para
+   no sobrescribir el atributo transform de cada elemento.
+   ========================================================================= */
+
+/* ---------- Fotogramas base ---------- */
+@keyframes screenIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateX(30px); } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes floatyT { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes pulseGlow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes pulseRing { 0%, 100% { scale: 1; opacity: .9; } 50% { scale: 1.12; opacity: .5; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinR { to { rotate: 360deg; } }
+@keyframes spinRrev { to { rotate: -360deg; } }
+@keyframes runeSpin { from { transform: rotate(-180deg) scale(.4); } to { transform: none; } }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+@keyframes slip { 0% { transform: none; } 40% { transform: translateY(-14px); } 100% { transform: translateY(6px); } }
+@keyframes crystalRise { 0% { opacity: 0; transform: translateY(40px) scale(.6); } 60% { opacity: 1; transform: translateY(-8px) scale(1.08); } 100% { transform: none; } }
+@keyframes barGrow { from { width: 0; } }
+@keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, -20%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -160%); } }
+@keyframes spellLabel { 0% { opacity: 0; transform: translateX(-50%) scale(.7); letter-spacing: .5em; } 25% { opacity: 1; transform: translateX(-50%) scale(1); letter-spacing: .12em; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
+@keyframes footstep { 0%, 100% { opacity: .2; } 50% { opacity: .9; } }
+@keyframes flash { 0% { opacity: 0; } 12% { opacity: .8; } 100% { opacity: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 40% { opacity: .78; } 60% { opacity: .92; } }
+@keyframes candleBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+@keyframes fogDrift { from { transform: translateX(0); } to { transform: translateX(25%); } }
+@keyframes bubble { 0% { translate: 0 0; opacity: 0; } 30% { opacity: 1; } 100% { translate: 0 -40px; opacity: 0; } }
+@keyframes vapor { 0% { translate: 0 20px; opacity: 0; scale: .8; } 40% { opacity: .5; } 100% { translate: 0 -60px; opacity: 0; scale: 1.3; } }
+@keyframes blink { 0%, 92%, 100% { opacity: 1; } 95% { opacity: 0; } }
+@keyframes eyes { 0%, 60%, 100% { opacity: 0; } 65%, 90% { opacity: 1; } }
+@keyframes drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(260px); } }
+@keyframes circuitPulse { 0%, 100% { stroke-opacity: .25; } 50% { stroke-opacity: .9; } }
+@keyframes ripple { 0%, 100% { translate: 0 0; } 50% { translate: 30px 2px; } }
+@keyframes shake { 0%, 100% { transform: translate(0); } 20% { transform: translate(-6px, 2px); } 40% { transform: translate(6px, -2px); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(4px, -1px); } }
+@keyframes highlight { 0%, 100% { box-shadow: 0 0 0 rgba(255, 215, 106, 0); } 40% { box-shadow: 0 0 0 4px var(--dorado-luminoso), 0 0 30px rgba(255, 215, 106, .8); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12); } }
+@keyframes appear { 0% { opacity: 0; transform: translateY(20px) scale(.96); filter: brightness(2.2) blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes castArm { 0% { transform: rotate(0); } 35% { transform: rotate(-32deg); } 100% { transform: rotate(0); } }
+@keyframes recoil { 0% { transform: none; } 25% { transform: translateX(26px) rotate(4deg); filter: brightness(2.5); } 100% { transform: none; } }
+@keyframes hurt { 0% { transform: none; } 30% { transform: translateX(-18px); filter: brightness(1.6) hue-rotate(70deg); } 100% { transform: none; } }
+@keyframes shieldPulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .85; transform: scale(1.04); } }
+@keyframes weak { 0%, 100% { transform: translateY(8px) rotate(-1deg); } 50% { transform: translateY(12px) rotate(1deg); } }
+@keyframes orbitBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+@keyframes dash { to { stroke-dashoffset: 0; } }
+@keyframes glowPulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@keyframes ringSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes logoIn { 0% { opacity: 0; transform: scale(.85); filter: blur(6px) brightness(2); } 100% { opacity: 1; transform: none; filter: none; } }
+
+/* ---------- Atmósfera ---------- */
+.atmo-fog span { animation: fogDrift 38s linear infinite alternate; }
+.atmo-fog span:nth-child(2) { animation-duration: 52s; animation-direction: alternate-reverse; }
+.atmo-lightning.flash { animation: flash 900ms ease-out; }
+.twinkle { animation: twinkle 4s ease-in-out infinite; }
+.win { animation: flicker 5s ease-in-out infinite; }
+.candle { animation: candleBob 6s ease-in-out infinite; }
+.candle .flame { animation: flicker 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+.fire { animation: flicker 1.2s ease-in-out infinite; }
+.float-book { animation: floatyT 6s ease-in-out infinite; }
+.float-sym { animation: floatyT 9s ease-in-out infinite; }
+.clock-hand { animation: spin 30s linear infinite; }
+.spin-slow { animation: spinR 40s linear infinite; }
+.spin-rev { animation: spinRrev 26s linear infinite; }
+.gear.spin-slow { animation: spin 40s linear infinite; }
+.gear.spin-rev { animation: spin 26s linear infinite reverse; }
+.bubbles circle { fill: var(--potion-light, #6EE7B7); animation: bubble 2.2s ease-in infinite; }
+.bubbles circle:nth-child(2) { animation-delay: .6s; } .bubbles circle:nth-child(3) { animation-delay: 1.2s; } .bubbles circle:nth-child(4) { animation-delay: 1.7s; }
+.vapor ellipse { fill: rgba(200, 255, 230, .25); animation: vapor 5s ease-out infinite; }
+.vapor ellipse:nth-child(2) { animation-delay: 1.6s; } .vapor ellipse:nth-child(3) { animation-delay: 3.2s; }
+.smoke-dark { opacity: 0; transition: opacity .5s; }
+.smoke-dark ellipse { fill: #1C1917; }
+.reaction-glow { opacity: 0; transition: opacity .6s; }
+.liquid { transition: fill .8s; }
+.creature-eyes { animation: eyes 7s ease-in-out infinite; }
+.moving-shadow { animation: drift 18s ease-in-out infinite; }
+.circuit { animation: circuitPulse 4s ease-in-out infinite; }
+.ripples path { animation: ripple 7s ease-in-out infinite; }
+.ripples path:nth-child(2) { animation-duration: 9s; }
+.dark-energy { animation: glowPulse 5s ease-in-out infinite; transition: opacity 1.5s; }
+.restore-light { opacity: 0; transition: opacity 1.5s; }
+.cc { opacity: .3; animation: orbitBob 5s ease-in-out infinite; }
+.cc.lit { opacity: 1; filter: drop-shadow(0 0 10px #fff); }
+.cc.dim { opacity: .35; filter: grayscale(1); }
+
+/* ---------- Gran Comedor: puerta (Alohomora) ---------- */
+.door-left, .door-right { transition: transform 1.4s cubic-bezier(.3, .8, .2, 1); transform-box: fill-box; }
+.door-left { transform-origin: left center; }
+.door-right { transform-origin: right center; }
+.door-seal { transition: opacity .6s; }
+.door-light { transition: opacity 1.2s .4s; }
+.door-open .door-left { transform: scaleX(.12); }
+.door-open .door-right { transform: scaleX(.12); }
+.door-open .door-seal { opacity: 0; }
+.door-open .door-light { opacity: .35; }
+
+/* ---------- Biblioteca: reacciones ---------- */
+.react-book .react-glow { opacity: 0; transition: opacity .8s; }
+.react-book.on, .scene-bg.react-book .react-book .react-glow { opacity: 1; }
+.scene-bg.react-book .react-book path:first-of-type { fill: #FFF6D8; }
+.react-rune .rc-inner { transition: filter .8s; }
+.scene-bg.react-rune .react-rune .rc-inner { filter: drop-shadow(0 0 12px #FFD76A) brightness(1.8); animation: spinR 14s linear infinite; }
+.stair-inner { transition: transform 1.2s cubic-bezier(.3, 1.3, .5, 1); transform-box: fill-box; transform-origin: center; }
+.scene-bg.react-stair .stair-inner { transform: scaleX(-1); }
+.lock-shackle { transition: transform .7s var(--ease); }
+.scene-bg.react-lock .lock-shackle { transform: translateY(-18px); }
+.scene-bg.react-lock .react-lock rect { fill: #D4AF37; }
+.scene-bg.book-flicker .float-book { animation: blink .3s steps(2) 4; }
+
+/* ---------- Pociones ---------- */
+.scene-bg.potion-react .reaction-glow { opacity: 1; transition: opacity .3s; }
+.scene-bg.potion-react .liquid { filter: brightness(1.6); }
+.scene-bg.potion-smoke .smoke-dark { opacity: .85; }
+.scene-bg.potion-smoke .liquid { animation: wobble .4s 3; transform-box: fill-box; transform-origin: center; }
+
+/* ---------- Bosque: puente ---------- */
+.plank { opacity: 0; transform: translateY(40px); transition: opacity .5s, transform .6s cubic-bezier(.3, 1.4, .5, 1); transform-box: fill-box; }
+.rope { opacity: .35; transition: opacity .8s; }
+.scene-bg.react-bridge-half .plank:nth-child(-n+6) { opacity: 1; transform: none; }
+.scene-bg.react-bridge .plank { opacity: 1; transform: none; }
+.scene-bg.react-bridge .rope { opacity: 1; }
+.scene-bg.bridge-wobble .react-bridge { animation: shake .5s 2; }
+
+/* ---------- Sala de los Menesteres ---------- */
+.react-circuits { transition: opacity 1s; }
+.scene-bg.react-circuits .react-circuits { opacity: 1 !important; filter: drop-shadow(0 0 6px #38BDF8); }
+.machine-gear .gear, .react-machine .gear { animation: none; }
+.scene-bg.react-machine .react-machine .gear { animation: spin 1.6s linear infinite; }
+.scene-bg.react-machine .machine-led { fill: #22C55E; }
+.scene-bg.react-machine .machine-led2 { fill: #4ADE80; }
+.scene-bg.machine-error .machine-led { animation: blink .25s steps(2) 6; }
+.scene-bg.machine-error .react-machine { animation: shake .4s 2; }
+
+/* ---------- Cámara de los Secretos ---------- */
+.scene-bg.restored-1 .dark-energy { opacity: .45; animation: none; }
+.scene-bg.restored-1 .restore-light { opacity: .35; }
+.scene-bg.restored-2 .dark-energy { opacity: 0; }
+.scene-bg.restored-2 .restore-light { opacity: .75; }
+.scene-bg.restored-2 .chamber-runes { filter: hue-rotate(140deg) brightness(1.5); }
+.scene-bg.castle-restored .win { fill: #FFE7A0; filter: drop-shadow(0 0 6px #FFD76A); }
+
+/* ---------- Ilustraciones de problemas ---------- */
+.vis-float { animation: floatyT 4s ease-in-out infinite; }
+.heat-dot { animation: twinkle 1s ease-in-out infinite; }
+.vis-fly { animation: drift 4s ease-in-out infinite; }
+.vis-roll { animation: drift 5s ease-in-out infinite; }
+.vis-unknown path { animation: glowPulse 2s ease-in-out infinite; }
+.vis-current circle { animation: twinkle 1s infinite; }
+.vis-wave { stroke-dasharray: 900; stroke-dashoffset: 900; animation: dash 3s linear infinite; }
+.cmp-lock.unlocked .lock-shackle { transform: translateY(-18px); transition: transform .6s var(--ease); }
+.cmp-lock.unlocked .lock-svg { filter: drop-shadow(0 0 14px #FFD76A); }
+
+/* ---------- Personajes ---------- */
+.figure.appear, .portrait.appear, .detail-figure.appear { animation: appear 900ms var(--ease) both; }
+.stage-actor .figure svg { animation: idle 5s ease-in-out infinite; }
+.stage-guardian .figure svg { animation-delay: -2.5s; }
+.wand-arm { transition: transform .3s; }
+.stage-player.casting .wand-arm, .e-player .wand-arm { animation: castArm .8s var(--ease); }
+.wand-tip { filter: drop-shadow(0 0 4px currentColor); }
+.stage-player .wand-tip { filter: drop-shadow(0 0 calc(3px + var(--wand-level, 0) * 3px) #FFD76A) drop-shadow(0 0 calc(var(--wand-level, 0) * 4px) #FFF); }
+.stage-player.rank-1 { --wand-level: 1; } .stage-player.rank-2 { --wand-level: 2; } .stage-player.rank-3 { --wand-level: 3; } .stage-player.rank-4 { --wand-level: 4; }
+.fig-aura { opacity: 0; transition: opacity 1s; }
+.stage-player.rank-1 .fig-aura { opacity: .3; } .stage-player.rank-2 .fig-aura { opacity: .5; } .stage-player.rank-3 .fig-aura { opacity: .7; } .stage-player.rank-4 .fig-aura { opacity: .95; }
+.stage-player.rank-4 .fig-aura, .stage-player.rank-3 .fig-aura { animation: glowPulse 3s ease-in-out infinite; }
+.orbit { animation: orbitBob 3.5s ease-in-out infinite; }
+.orbit-1 { animation-delay: -.9s; } .orbit-2 { animation-delay: -1.8s; } .orbit-3 { animation-delay: -2.7s; }
+.stage-player.weakened .figure { filter: grayscale(.85) brightness(.65) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+.stage-player.weakened .figure svg { animation: weak 4s ease-in-out infinite; }
+.stage-player.hurt .figure { animation: hurt .6s var(--ease); }
+.stage-guardian.hit .figure { animation: recoil .7s var(--ease); }
+.stage-guardian.defeated .figure { opacity: .15; filter: blur(2px) grayscale(1); transition: opacity 1.6s, filter 1.6s; }
+.stage-player::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 120%; height: 95%; transform: translateX(-50%); border-radius: 50% 50% 40% 40%; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.stage-player.shield-active::after { opacity: .7; animation: shieldPulse 2.4s ease-in-out infinite;
+  background: radial-gradient(ellipse at 50% 55%, rgba(224, 242, 254, .05) 40%, rgba(186, 230, 253, .45) 70%, transparent 72%); box-shadow: 0 0 40px rgba(186, 230, 253, .35); }
+.stage-player.shield-active.ability-draco::after { background: radial-gradient(ellipse at 50% 55%, rgba(74, 222, 128, .05) 40%, rgba(192, 199, 214, .5) 70%, transparent 72%); }
+.stage-player.ability-ron::after { opacity: .8; background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(251, 146, 60, .55) 70%, transparent 72%); }
+.stage-player.ability-neville::after { opacity: .8; background: radial-gradient(ellipse at 50% 90%, rgba(52, 211, 153, .55), transparent 60%); }
+.revelio-fx .ch-help { box-shadow: 0 0 30px rgba(255, 215, 106, .45); border-radius: var(--r-md); }
+
+/* ---------- Utilidades de efectos ---------- */
+.fx-shake { animation: shake .45s var(--ease); }
+.fx-pulse { animation: pulse .9s var(--ease); }
+.fx-highlight { animation: highlight 1.2s var(--ease); border-radius: 999px; }
+.appear { animation: fadeUp 500ms var(--ease) both; }
+
+/* ---------- Logotipo del menú ---------- */
+#menu-logo .logo-svg { animation: logoIn 1.6s var(--ease) both; }
+.logo-ring { animation: spinR 120s linear infinite; transform-box: fill-box; transform-origin: center; }
+.logo-crystal { animation: floatyT 5s ease-in-out infinite; }
+.lc2 { animation-delay: -2.5s; } .lc3 { animation-delay: -1.2s; } .lc4 { animation-delay: -3.7s; }
+.logo-sparks path, .logo-sparks circle { animation: twinkle 3s ease-in-out infinite; }
+.logo-sparks path:nth-child(2) { animation-delay: -1s; } .logo-sparks path:nth-child(3) { animation-delay: -2s; }
+
+/* ---------- Introducción (línea de tiempo por clases) ---------- */
+.cine-stage .i-stars, .cine-stage .i-castle, .cine-stage .i-core, .cine-stage .i-curse, .cine-stage .i-darkness { opacity: 0; transition: opacity 1.4s var(--ease); }
+.cine-stage .scene-svg { transition: transform 9s cubic-bezier(.25, .1, .25, 1); }
+.cine-stage .i-core { scale: .6; transition: opacity 1s, scale 1.4s var(--ease); }
+.cine-stage .i-cracks { opacity: 0; transition: opacity .3s; }
+.cine-stage .i-curse-beam { stroke-dasharray: 800; stroke-dashoffset: 800; transition: stroke-dashoffset 1.1s ease-in; }
+.cine-stage .i-cr { transition: translate 1.2s cubic-bezier(.2, .7, .3, 1), opacity 1.2s; }
+.cine-stage .i-voldemort, .cine-stage .i-dumbledore { position: absolute; bottom: 4%; height: 62%; aspect-ratio: 200 / 420; opacity: 0; transition: opacity 1.2s, transform 1.2s var(--ease); }
+.cine-stage .i-voldemort { right: 6%; transform: translateX(40px); }
+.cine-stage .i-dumbledore { left: 8%; transform: translateY(30px); }
+.cine-stage .i-voldemort svg, .cine-stage .i-dumbledore svg { width: 100%; height: 100%; }
+.cine-stage .i-logo { position: absolute; left: 50%; top: 46%; width: min(760px, 86vw); transform: translate(-50%, -50%) scale(.9); opacity: 0; transition: opacity 1.4s, transform 1.6s var(--ease); }
+.cine-stage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 10%, rgba(210, 225, 255, .7), transparent 60%); opacity: 0; pointer-events: none; }
+
+.i-2 .i-stars, .i-2 .i-castle { opacity: 1; }
+.i-3 .scene-svg { transform: scale(1.22); }
+.i-4::after { animation: flash 1s ease-out; }
+.i-4 .win { fill: #FFE7A0; }
+.i-5 .i-core { opacity: 1; scale: 1; }
+.i-6 .i-voldemort { opacity: 1; transform: none; }
+.i-6 .i-curse { opacity: 1; }
+.i-6 .i-curse-beam { stroke-dashoffset: 0; }
+.i-7 .i-cracks { opacity: 1; }
+.i-7 .i-core-ring { stroke: #86EFAC; }
+.i-8 .i-cr1 { translate: -760px -260px; opacity: .2; }
+.i-8 .i-cr2 { translate: 760px -300px; opacity: .2; }
+.i-8 .i-cr3 { translate: -700px 380px; opacity: .2; }
+.i-8 .i-cr4 { translate: 700px 360px; opacity: .2; }
+.i-8 .i-core > circle:first-child { opacity: .25; transition: opacity 1s; }
+.i-8 .i-curse { opacity: 0; }
+.i-9 .i-darkness { opacity: .55; }
+.i-9 .i-voldemort { opacity: 0; }
+.i-10 .i-dumbledore { opacity: 1; transform: none; }
+.i-12 .i-logo { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.i-12 .i-dumbledore { opacity: .35; }
+.i-12 .i-core { opacity: 0; }
+
+/* ---------- Desenlace ---------- */
+.ending-stage .e-voldemort, .ending-stage .e-player { position: absolute; bottom: 18%; height: 52%; aspect-ratio: 200 / 420; transition: opacity 1.6s, transform 1.6s var(--ease), filter 1.6s; }
+.ending-stage .e-voldemort { right: 10%; }
+.ending-stage .e-player { left: 10%; }
+.ending-stage .e-voldemort svg, .ending-stage .e-player svg { width: 100%; height: 100%; }
+.e-ring { position: absolute; left: 50%; top: 40%; width: 260px; height: 260px; transform: translate(-50%, -50%); opacity: 0; transition: opacity 1s; }
+.e-crystal { position: absolute; width: 46px; height: 74px; }
+.e-crystal .crystal-icon { width: 46px; height: 74px; }
+.ec-0 { left: 107px; top: 0; } .ec-1 { right: 0; top: 93px; } .ec-2 { left: 107px; bottom: 0; } .ec-3 { left: 0; top: 93px; }
+.e-crystal.is-inactive { filter: grayscale(1) brightness(.6); }
+.e-core { position: absolute; left: 50%; top: 40%; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%) scale(0); background: radial-gradient(circle, #FFF, #FFD76A 40%, rgba(139, 92, 246, 0) 70%); transition: transform 1.4s var(--ease); }
+.e-dumbledore { position: absolute; left: 50%; top: 4%; width: 110px; transform: translateX(-50%) translateY(-20px); opacity: 0; transition: opacity 1s, transform 1s var(--ease); }
+.e-badge { position: absolute; left: 50%; top: 40%; width: 90px; transform: translate(-50%, -50%) scale(.4); opacity: 0; transition: opacity .8s, transform 1s cubic-bezier(.3, 1.5, .5, 1); }
+.e-badge svg { width: 90px; height: 100px; }
+.e-1 .e-voldemort { opacity: 0; transform: scale(.85); filter: blur(4px) brightness(2); }
+.e-retreat .e-voldemort { opacity: .35; transform: translateX(80px); filter: blur(1px); }
+.e-2 .e-ring { opacity: 1; animation: ringSpin 6s linear infinite; }
+.e-3 .e-core { transform: translate(-50%, -50%) scale(4); }
+.e-5 .e-dumbledore { opacity: 1; transform: translateX(-50%); }
+.e-6 .e-badge { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.e-6 .e-ring { opacity: .5; }
+.outcome-pending .e-ring { opacity: .4; }
+.outcome-victory.e-4 .e-player, .outcome-partial.e-4 .e-player { filter: drop-shadow(0 0 20px #FFD76A); }
+
+/* ---------- Exploración: caminar, puntos interactivos y paneles ---------- */
+@keyframes walkBob { 0%, 50%, 100% { translate: 0 0; } 25%, 75% { translate: 0 -2.4%; } }
+@keyframes stepL { 0%, 100% { translate: -10px 0; } 50% { translate: 10px -6px; } }
+@keyframes stepR { 0%, 100% { translate: 10px -6px; } 50% { translate: -10px 0; } }
+@keyframes armSwing { 0%, 100% { rotate: 16deg; } 50% { rotate: -16deg; } }
+@keyframes wandSwing { 0%, 100% { rotate: -10deg; } 50% { rotate: 8deg; } }
+@keyframes interactHop { 0% { translate: 0 0; } 40% { translate: 0 -4%; } 100% { translate: 0 0; } }
+@keyframes hsPulse { 0%, 100% { opacity: .85; scale: 1; } 50% { opacity: 1; scale: 1.06; } }
+@keyframes beamFlicker { 0%, 100% { opacity: .75; } 45% { opacity: .45; } 60% { opacity: .9; } }
+@keyframes tapRing { 0% { opacity: 1; width: 20px; } 100% { opacity: 0; width: 90px; } }
+@keyframes bubbleIn { from { opacity: 0; translate: -50% 10px; scale: .9; } to { opacity: 1; translate: -50% 0; scale: 1; } }
+@keyframes objPop { 0% { opacity: 0; translate: -12px 0; } 100% { opacity: 1; translate: 0 0; } }
+@keyframes veilIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes panelIn { 0% { opacity: 0; translate: 0 22px; scale: .97; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes optIn { 0% { opacity: 0; translate: 0 14px; } 100% { opacity: 1; translate: 0 0; } }
+@keyframes sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes rightPop { 0% { scale: 1; } 40% { scale: 1.04; } 100% { scale: 1; } }
+
+.stage-player.walking .figure svg { animation: walkBob .52s linear infinite; }
+.stage-player.walking .foot-l { animation: stepL .52s ease-in-out infinite; }
+.stage-player.walking .foot-r { animation: stepR .52s ease-in-out infinite; }
+.stage-player.walking .free-arm { animation: armSwing .52s ease-in-out infinite; }
+.stage-player.walking .wand-arm { animation: wandSwing .52s ease-in-out infinite; }
+.stage-player.walking .figure { rotate: 2deg; }
+.stage-player.walking.face-left .figure { rotate: -2deg; }
+.stage-player.interact .figure svg { animation: interactHop .42s var(--ease); }
+.rune-option.is-right .rune-key, .rune-option.is-wrong .rune-key { visibility: hidden; }

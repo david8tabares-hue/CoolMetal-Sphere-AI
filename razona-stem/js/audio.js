@@ -1,0 +1,220 @@
+/* =========================================================================
+   RAZONA STEM — audio.js
+   Identidad sonora 100 % original sintetizada con Web Audio API (no se usa
+   la banda sonora oficial ni archivos externos). El audio solo se inicia
+   después de una interacción del usuario. Controles independientes:
+   volumen general, música, efectos y silencio total.
+   El sonido nunca es indispensable para comprender un desafío.
+   ========================================================================= */
+(function (RS) {
+  'use strict';
+
+  var ctx = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
+  var prefs = null;
+  var musicMode = null, musicTimer = null, musicStep = 0;
+
+  function hz(semi) { return 440 * Math.pow(2, (semi - 69) / 12); } // número MIDI → Hz
+
+  function ensure() {
+    if (ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      ctx = new AC();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.connect(master);
+      sfxBus = ctx.createGain(); sfxBus.connect(master);
+      // búfer de ruido para viento, puertas y truenos
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      applyPrefs();
+      return true;
+    } catch (e) { ctx = null; return false; }
+  }
+
+  function applyPrefs() {
+    if (!ctx || !prefs) return;
+    var t = ctx.currentTime;
+    master.gain.setTargetAtTime(prefs.muted ? 0 : prefs.masterVolume, t, 0.05);
+    musicBus.gain.setTargetAtTime(prefs.musicOn ? prefs.musicVolume * 0.55 : 0, t, 0.1);
+    sfxBus.gain.setTargetAtTime(prefs.sfxOn ? prefs.sfxVolume : 0, t, 0.05);
+  }
+
+  /* ---------- Primitivas de síntesis ---------- */
+  /* Solo se sintetiza con el contexto en marcha: así no se acumulan sonidos
+     mientras el navegador lo mantiene suspendido por falta de gesto. */
+  function running() { return !!ctx && ctx.state === 'running'; }
+
+  function tone(o) {
+    if (!running()) return;
+    var t = ctx.currentTime + (o.delay || 0);
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.freq, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.dur || 0.3));
+    if (o.detune) osc.detune.value = o.detune;
+    var a = o.attack || 0.01, dur = o.dur || 0.3, vol = o.vol === undefined ? 0.2 : o.vol;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var node = g;
+    if (o.filter) {
+      var f = ctx.createBiquadFilter();
+      f.type = o.filter.type || 'lowpass';
+      f.frequency.value = o.filter.freq || 1200;
+      f.Q.value = o.filter.q || 0.7;
+      osc.connect(f); f.connect(g);
+    } else osc.connect(g);
+    node.connect(o.bus || sfxBus);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+    return osc;
+  }
+
+  function noise(o) {
+    if (!running()) return;
+    var t = ctx.currentTime + (o.delay || 0);
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    var f = ctx.createBiquadFilter();
+    f.type = o.ftype || 'bandpass';
+    f.frequency.setValueAtTime(o.freq || 800, t);
+    if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + (o.dur || 0.5));
+    f.Q.value = o.q || 1;
+    var g = ctx.createGain();
+    var dur = o.dur || 0.5, vol = o.vol || 0.2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (o.attack || 0.02));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(o.bus || sfxBus);
+    src.start(t, Math.random());
+    src.stop(t + dur + 0.05);
+  }
+
+  /* ---------- Efectos sonoros ---------- */
+  var SFX = {
+    click: function () { tone({ freq: 880, to: 660, dur: 0.08, vol: 0.06, type: 'triangle' }); },
+    hover: function () { tone({ freq: 1320, dur: 0.06, vol: 0.025, type: 'sine' }); },
+    // paso suave sobre piedra (ruido filtrado muy corto)
+    step: function () { noise({ freq: 420 + Math.random() * 120, to: 160, dur: 0.07, vol: 0.05, q: 1.4, ftype: 'lowpass' }); },
+    // destello al acercarse a un punto interactivo
+    sparkle: function () { tone({ freq: hz(88), dur: 0.25, vol: 0.03 }); tone({ freq: hz(95), dur: 0.3, vol: 0.02, delay: 0.06 }); },
+    door: function () {
+      noise({ freq: 300, to: 120, dur: 1.1, vol: 0.18, q: 3 });
+      tone({ freq: 90, to: 60, dur: 0.9, vol: 0.12, type: 'sawtooth', filter: { freq: 400 } });
+    },
+    unlock: function () {
+      tone({ freq: 1200, dur: 0.06, vol: 0.12, type: 'square', filter: { freq: 3000 } });
+      tone({ freq: 800, dur: 0.08, vol: 0.12, type: 'square', delay: 0.08, filter: { freq: 2500 } });
+      SFX.door();
+    },
+    spell: function () {
+      tone({ freq: 400, to: 1600, dur: 0.45, vol: 0.12, type: 'sine' });
+      [0, 0.06, 0.12, 0.18].forEach(function (d, i) { tone({ freq: 1800 + i * 300, dur: 0.25, vol: 0.05, delay: d + 0.15 }); });
+    },
+    attack: function () {
+      noise({ freq: 2000, to: 400, dur: 0.5, vol: 0.2, q: 0.8 });
+      tone({ freq: 220, to: 880, dur: 0.35, vol: 0.14, type: 'sawtooth', filter: { freq: 2400 } });
+      tone({ freq: 70, dur: 0.6, vol: 0.2, delay: 0.3, type: 'sine' });
+    },
+    crystal: function () {
+      [72, 79, 84, 91].forEach(function (n, i) { tone({ freq: hz(n), dur: 1.2, vol: 0.08, delay: i * 0.09, type: 'sine' }); tone({ freq: hz(n) * 2.01, dur: 0.8, vol: 0.03, delay: i * 0.09 }); });
+    },
+    bubble: function () {
+      for (var i = 0; i < 6; i++) tone({ freq: 300 + Math.random() * 500, to: 900 + Math.random() * 600, dur: 0.09, vol: 0.05, delay: i * 0.08 + Math.random() * 0.05 });
+    },
+    mechanism: function () {
+      for (var i = 0; i < 5; i++) noise({ freq: 2500, dur: 0.05, vol: 0.12, q: 6, delay: i * 0.11 });
+      tone({ freq: 110, to: 160, dur: 0.6, vol: 0.08, type: 'square', filter: { freq: 500 } });
+    },
+    correct: function () {
+      [67, 71, 74, 79].forEach(function (n, i) { tone({ freq: hz(n), dur: 0.5, vol: 0.09, delay: i * 0.07, type: 'triangle' }); });
+    },
+    error: function () {
+      tone({ freq: 196, to: 165, dur: 0.45, vol: 0.08, type: 'triangle' });
+      noise({ freq: 400, to: 200, dur: 0.6, vol: 0.05, q: 0.5 });
+    },
+    hint: function () { tone({ freq: hz(81), dur: 0.6, vol: 0.06 }); tone({ freq: hz(88), dur: 0.6, vol: 0.04, delay: 0.1 }); },
+    achievement: function () {
+      [76, 79, 83, 88].forEach(function (n, i) { tone({ freq: hz(n), dur: 0.7, vol: 0.07, delay: i * 0.1, type: 'triangle' }); });
+    },
+    victory: function () {
+      [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79]].forEach(function (ch, i) {
+        ch.forEach(function (n) { tone({ freq: hz(n), dur: 1.1, vol: 0.06, delay: i * 0.45, type: 'triangle' }); });
+      });
+    },
+    thunder: function () {
+      noise({ freq: 180, to: 60, dur: 2.4, vol: 0.25, q: 0.6, ftype: 'lowpass', attack: 0.05 });
+    },
+    whoosh: function () { noise({ freq: 600, to: 2400, dur: 0.6, vol: 0.12, q: 1.2 }); },
+    curse: function () {
+      tone({ freq: 140, to: 70, dur: 1.4, vol: 0.14, type: 'sawtooth', filter: { freq: 700 } });
+      noise({ freq: 900, to: 200, dur: 1.2, vol: 0.12, q: 2 });
+    },
+    shatter: function () {
+      for (var i = 0; i < 10; i++) tone({ freq: 2000 + Math.random() * 3000, dur: 0.3, vol: 0.04, delay: Math.random() * 0.4 });
+      noise({ freq: 3000, to: 800, dur: 0.6, vol: 0.12, q: 0.7 });
+    },
+    shield: function () { tone({ freq: 300, to: 900, dur: 0.6, vol: 0.1, type: 'sine' }); tone({ freq: 450, to: 1350, dur: 0.6, vol: 0.05, delay: 0.05 }); },
+    heal: function () { [64, 67, 71, 76].forEach(function (n, i) { tone({ freq: hz(n), dur: 0.6, vol: 0.06, delay: i * 0.12, type: 'sine' }); }); },
+    weak: function () { tone({ freq: 220, to: 110, dur: 1.2, vol: 0.08, type: 'triangle' }); }
+  };
+
+  /* ---------- Música ambiental generativa ---------- */
+  var PROGRESSIONS = {
+    ambient: { chords: [[50, 57, 62, 65], [46, 53, 58, 62], [41, 48, 53, 57], [48, 55, 60, 64]], beat: 4.2, arp: true, cutoff: 900 },
+    battle: { chords: [[45, 52, 57, 60], [44, 51, 56, 59], [41, 48, 53, 56], [43, 50, 55, 58]], beat: 2.4, arp: false, pulse: true, cutoff: 700 },
+    victory: { chords: [[48, 55, 60, 64], [53, 60, 65, 69], [55, 62, 67, 71], [48, 55, 60, 67]], beat: 3, arp: true, cutoff: 1600 }
+  };
+
+  function musicTick() {
+    if (!running() || !musicMode) return;
+    var p = PROGRESSIONS[musicMode];
+    var chord = p.chords[musicStep % p.chords.length];
+    chord.forEach(function (n, i) {
+      tone({ freq: hz(n), dur: p.beat * 1.15, vol: 0.045, attack: p.beat * 0.35, type: i === 0 ? 'triangle' : 'sawtooth',
+        detune: (i % 2 ? 6 : -6), filter: { freq: p.cutoff }, bus: musicBus });
+    });
+    if (p.arp) {
+      for (var k = 0; k < 4; k++) {
+        if (Math.random() < 0.65) tone({ freq: hz(chord[k % chord.length] + 24), dur: 1.4, vol: 0.022, delay: k * p.beat / 4, bus: musicBus });
+      }
+    }
+    if (p.pulse) {
+      for (var j = 0; j < 4; j++) tone({ freq: hz(chord[0] - 12), dur: 0.35, vol: 0.07, delay: j * p.beat / 4, type: 'triangle', filter: { freq: 300 }, bus: musicBus });
+    }
+    if (musicMode === 'ambient' && Math.random() < 0.15) noise({ freq: 500, to: 900, dur: 3, vol: 0.02, q: 0.4, bus: musicBus, attack: 1.2 });
+    musicStep += 1;
+  }
+
+  RS.Audio = {
+    init: function (p) { prefs = p; },
+    /* Debe llamarse dentro de un gesto del usuario (clic, tecla, toque). */
+    unlock: function () {
+      if (!ensure()) return false;
+      if (ctx.state === 'suspended') {
+        try { ctx.resume().then(function () { if (musicMode) musicTick(); }).catch(function () { /* sin gesto válido */ }); } catch (e) { /* nada */ }
+      }
+      return true;
+    },
+    isReady: function () { return !!ctx; },
+    setPrefs: function (p) { prefs = p; applyPrefs(); },
+    play: function (name) {
+      if (!running() || !prefs || prefs.muted || !prefs.sfxOn) return;
+      var fn = SFX[name];
+      if (fn) { try { fn(); } catch (e) { /* ignorar */ } }
+    },
+    music: function (mode) {
+      if (mode === musicMode) return;
+      musicMode = mode || null;
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (!ctx || !musicMode) return;
+      musicStep = 0;
+      musicTick();
+      musicTimer = setInterval(musicTick, PROGRESSIONS[musicMode].beat * 1000);
+    },
+    currentMusic: function () { return musicMode; }
+  };
+})(window.RS = window.RS || {});
