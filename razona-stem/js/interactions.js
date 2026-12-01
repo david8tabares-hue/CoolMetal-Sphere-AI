@@ -625,8 +625,8 @@
   };
   VIS.books = function (v) {
     var s = '';
-    for (var i = 0; i < v.count; i++) s += '<g class="vis-float" style="animation-delay:' + (i * 0.4) + 's" transform="translate(' + (60 + i * 90) + ',50)"><path d="M-32 -22 L0 -14 L32 -22 L32 20 L0 28 L-32 20 Z" fill="#F5E6C8"/><path d="M0 -14 L0 28" stroke="#8B6A2E" stroke-width="3"/><text x="0" y="56" text-anchor="middle" fill="#FFD76A" font-size="14">?</text></g>';
-    return '<svg viewBox="0 0 ' + (40 + v.count * 90) + ' 120">' + s + '<text x="' + (20 + v.count * 45) + '" y="112" text-anchor="middle" fill="#A78BFA" font-size="14">Total: ' + v.total + ' unidades</text></svg>';
+    for (var i = 0; i < v.count; i++) s += '<g class="vis-float" style="animation-delay:' + (i * 0.4) + 's" transform="translate(' + (60 + i * 90) + ',50)"><path d="M-32 -22 L0 -14 L32 -22 L32 20 L0 28 L-32 20 Z" fill="#F5E6C8"/><path d="M0 -14 L0 28" stroke="#8B6A2E" stroke-width="3"/><text x="0" y="48" text-anchor="middle" fill="#FFD76A" font-size="14">?</text></g>';
+    return '<svg viewBox="0 0 ' + (40 + v.count * 90) + ' 132">' + s + '<text x="' + (20 + v.count * 45) + '" y="126" text-anchor="middle" fill="#A78BFA" font-size="14">Total: ' + v.total + ' unidades</text></svg>';
   };
   VIS.syllogism = function (v) {
     return '<svg viewBox="0 0 360 120"><circle cx="150" cy="60" r="54" fill="#8B5CF6" opacity=".22" stroke="#A78BFA"/><text x="122" y="30" fill="#C4B5FD" font-size="11">Estantería</text>' +
