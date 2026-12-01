@@ -257,7 +257,7 @@
     ui.resumable = false;
     if (res.session && !res.session.finishedAt) {
       var s = res.session;
-      var remaining = s.timerEnabled ? Math.max(0, s.endAt - Date.now()) : null;
+      var remaining = s.timerEnabled ? Math.max(0, s.endAt - (s.pausedAt || Date.now())) : null;
       if (remaining === 0) {
         G.restore(s); ui.lastRecord = G.finish('expired');
         btn.disabled = false; btn.textContent = 'Ver resultado de la última partida';
@@ -459,8 +459,34 @@
   /* ======================================================================
      Temporizador
      ====================================================================== */
+  /* El reloj se congela durante la introducción y los diálogos narrativos:
+     los 15 minutos son solo para razonar. Al reanudar se desplaza la fecha
+     de finalización exactamente lo que duró la pausa (también tras recargar). */
+  function pauseClock() {
+    var s = G.session;
+    if (!s || !s.timerEnabled || s.pausedAt || s.finishedAt || G.isLocked()) return;
+    s.pausedAt = Date.now();
+    G.save();
+    RS.Timer.stop();
+    var el = $('hud-timer'); el.dataset.paused = 'true'; el.title = 'Reloj en pausa durante el diálogo';
+  }
+  function resumeClock() {
+    var s = G.session;
+    if (!s || !s.pausedAt) return;
+    s.endAt += Math.max(0, Date.now() - s.pausedAt);
+    s.pausedAt = null;
+    G.save();
+    var el = $('hud-timer'); delete el.dataset.paused; el.title = '';
+    startTimer();
+  }
+
   function startTimer() {
     var s = G.session;
+    if (s.pausedAt) { // partida restaurada en pausa: se muestra el tiempo congelado
+      var left = Math.max(0, s.endAt - s.pausedAt);
+      onTick({ remaining: left, elapsed: 0, text: U.formatTime(left), state: RS.Timer.stateFor(left) });
+      return;
+    }
     RS.Timer.start({ endAt: s.timerEnabled ? s.endAt : null, startedAt: s.startedAt, onTick: onTick, onExpire: handleExpire });
   }
   function onTick(t) {
@@ -536,8 +562,10 @@
       { at: 16300, fn: function () { say('Dumbledore: «Hogwarts necesita de ti.»'); } },
       { at: 17500, fn: function () { cls(12); mission.classList.remove('show'); RS.Audio.play('crystal'); } }
     ];
+    pauseClock();
     ui.intro = RS.Cinematic.run(steps, C.introMaxMs, function () {
       ui.intro = null;
+      resumeClock();
       if (RS.State.get() !== 'INTRO' || G.isLocked()) return;
       G.markIntroDone();
       RS.State.go('GREAT_HALL');
@@ -904,6 +932,7 @@
   function showDialogue(lines, onDone, onShow) {
     var center = $('stage-center');
     var i = 0;
+    pauseClock();
     function render() {
       openPanel('dialogue');
       var line = lines[i];
@@ -916,7 +945,7 @@
       btn.addEventListener('click', function () {
         RS.Audio.play('click');
         i++;
-        if (i < lines.length) render(); else onDone();
+        if (i < lines.length) render(); else { resumeClock(); onDone(); }
       });
       center.appendChild(box);
       if (onShow) onShow(i, box);

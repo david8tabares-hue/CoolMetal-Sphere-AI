@@ -39,7 +39,7 @@
     /* ---------- Puntuación (sección 27) ---------- */
     scoring: {
       firstAttempt: 100,
-      secondAttempt: 60,
+      secondAttempt: 30,     // v1.4: 60→30 para que adivinar no dé rango (azar ≈ 325 pts)
       helpPenalty: 15,      // un único descuento por pregunta
       maxScore: 1000
     },

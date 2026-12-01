@@ -1,6 +1,6 @@
 /* =========================================================================
    RAZONA STEM — question-bank.js
-   Banco inicial de 45 preguntas (15 por curso, 3 por categoría).
+   Banco de 75 preguntas (25 por curso, 5 por categoría; v1.4 añadió 30).
    Se incorpora como datos JavaScript locales (sin fetch) para funcionar
    abriendo index.html directamente desde el disco.
 
@@ -36,7 +36,7 @@
     id: 'P1-M01', grade: 1, category: 'mathematics', scene: 'library',
     type: 'numeric', component: 'lock', difficulty: 1,
     title: 'El código de la biblioteca',
-    context: 'Esta cerradura solo responde a quien descubre el patrón de sus runas. Observe con calma antes de girar el dial.',
+    context: 'Esta cerradura solo responde a quien descubre el patrón de sus runas. Observa con calma antes de girar el dial.',
     question: 'Una secuencia de runas contiene los números: 2, 6, 12, 20, 30. ¿Qué número debe aparecer después?',
     correctAnswer: 42, acceptedTolerance: 0, unit: '',
     choices: [36, 40, 42, 44], // alternativas: respuesta + errores típicos
@@ -52,7 +52,7 @@
     id: 'P1-M02', grade: 1, category: 'mathematics', scene: 'library',
     type: 'numeric', component: 'numeric', difficulty: 1,
     title: 'Los libros encantados',
-    context: 'Tres libros flotan sobre el atril y reparten su energía por igual. Calcule cuánta guarda cada uno.',
+    context: 'Tres libros flotan sobre el atril y reparten su energía por igual. Calcula cuánta guarda cada uno.',
     question: 'Tres libros mágicos tienen el mismo valor. Si juntos representan 45 unidades de energía, ¿cuánto representa cada libro?',
     correctAnswer: 15, acceptedTolerance: 0, unit: 'unidades',
     choices: [12, 15, 42, 135], // alternativas: respuesta + errores típicos
@@ -68,7 +68,7 @@
     id: 'P1-M03', grade: 1, category: 'mathematics', scene: 'library',
     type: 'choice', component: 'runes', difficulty: 1,
     title: 'El acertijo de McGonagall',
-    context: 'Un buen razonamiento no supone nada que no esté escrito. Lea las dos premisas con precisión.',
+    context: 'Un buen razonamiento no supone nada que no esté escrito. Lee las dos premisas con precisión.',
     question: 'Todos los libros de una estantería están encantados. El libro que sostiene Hermione pertenece a esa estantería. ¿Qué conclusión es necesariamente verdadera?',
     options: [
       { id: 'a', text: 'Todos los libros de Hogwarts están encantados.' },
@@ -91,7 +91,7 @@
     id: 'P1-C01', grade: 1, category: 'science', scene: 'potions',
     type: 'numeric', component: 'lab', difficulty: 1,
     title: 'La poción de Snape',
-    context: 'Una poción mal proporcionada es una poción inútil. Mida la esencia exacta.',
+    context: 'Una poción mal proporcionada es una poción inútil. Mide la esencia exacta.',
     question: 'Una poción requiere 2 partes de agua mágica por cada 3 partes de esencia. Si se utilizan 8 ml de agua, ¿cuántos mililitros de esencia se necesitan?',
     correctAnswer: 12, acceptedTolerance: 0, unit: 'ml',
     choices: [9, 12, 16, 24], // alternativas: respuesta + errores típicos
@@ -129,7 +129,7 @@
     id: 'P1-C03', grade: 1, category: 'science', scene: 'potions',
     type: 'choice', component: 'runes', difficulty: 1,
     title: 'El caldero caliente',
-    context: 'Quien toca un mango ardiente sin pensar aprende rápido. Usted aprenderá pensando.',
+    context: 'Quien toca un mango ardiente sin pensar aprende rápido. Tú aprenderás pensando.',
     question: 'Un caldero metálico transmite calor hacia su mango por contacto directo. ¿Qué mecanismo explica principalmente este fenómeno?',
     options: [
       { id: 'a', text: 'Evaporación.' },
@@ -207,7 +207,7 @@
     id: 'P1-T01', grade: 1, category: 'technology', scene: 'room',
     type: 'choice', component: 'runes', difficulty: 1,
     title: 'El algoritmo de la puerta',
-    context: '¡Las máquinas de esta sala obedecen instrucciones al pie de la letra! Elija el orden que abre la puerta.',
+    context: '¡Las máquinas de esta sala obedecen instrucciones al pie de la letra! Elige el orden que abre la puerta.',
     question: 'Para abrir la puerta hay cuatro instrucciones: girar la llave, introducir la llave, empujar la puerta y tomar la llave. ¿En qué orden deben ejecutarse?',
     options: [
       { id: 'a', text: 'Tomar la llave → Introducir la llave → Girar la llave → Empujar la puerta.' },
@@ -228,7 +228,7 @@
     id: 'P1-T02', grade: 1, category: 'technology', scene: 'room',
     type: 'choice', component: 'runes', difficulty: 1,
     title: 'El circuito mágico',
-    context: 'Esta lámpara rúnica ilumina la salida. Elija la configuración de los interruptores y pruebe su razonamiento.',
+    context: 'Esta lámpara rúnica ilumina la salida. Elige la configuración de los interruptores y pon a prueba tu razonamiento.',
     question: 'Una lámpara se activa únicamente cuando los interruptores A y B están encendidos. ¿Qué configuración enciende la lámpara?',
     shuffleOptions: false, correctAnswer: 'd',
     options: [
@@ -249,7 +249,7 @@
     id: 'P1-T03', grade: 1, category: 'technology', scene: 'room',
     type: 'choice', component: 'runes', difficulty: 1,
     title: 'Los cristales binarios',
-    context: 'La máquina parpadea con un ritmo. Anticipe su siguiente señal.',
+    context: 'La máquina parpadea con un ritmo. Anticipa su siguiente señal.',
     question: 'Una máquina utiliza la secuencia: 1, 0, 1, 0, 1, 0. ¿Cuál es el siguiente valor si continúa el patrón?',
     options: [
       { id: 'a', text: '0' }, { id: 'b', text: '1' }, { id: 'c', text: '2' }, { id: 'd', text: '10' }
@@ -344,7 +344,7 @@
     id: 'P2-M02', grade: 2, category: 'mathematics', scene: 'library',
     type: 'numeric', component: 'numeric', difficulty: 1,
     title: 'Los números invisibles',
-    context: 'Las páginas de este libro perdieron un número. Restáurelo y el libro recuperará su fórmula.',
+    context: 'Las páginas de este libro perdieron un número. Restáuralo y el libro recuperará su fórmula.',
     question: 'Completa la secuencia: 1, 4, 9, 16, 25, …',
     correctAnswer: 36, acceptedTolerance: 0, unit: '',
     choices: [30, 34, 36, 49], // alternativas: respuesta + errores típicos
@@ -360,7 +360,7 @@
     id: 'P2-M03', grade: 2, category: 'mathematics', scene: 'library',
     type: 'choice', component: 'runes', difficulty: 2,
     title: 'El cofre probabilístico',
-    context: 'Un cofre hechizado entrega un cristal al azar. Calcule sus posibilidades antes de abrirlo.',
+    context: 'Un cofre hechizado entrega un cristal al azar. Calcula sus posibilidades antes de abrirlo.',
     question: 'Un cofre contiene cuatro cristales azules, tres verdes y tres rojos. Todos tienen la misma probabilidad de ser extraídos. ¿Cuál es la probabilidad de extraer un cristal azul?',
     options: [
       { id: 'a', text: '30 %' }, { id: 'b', text: '40 %' }, { id: 'c', text: '60 %' }, { id: 'd', text: '70 %' }
@@ -380,7 +380,7 @@
     id: 'P2-C01', grade: 2, category: 'science', scene: 'potions',
     type: 'numeric', component: 'lab', difficulty: 2,
     title: 'La dilución mágica',
-    context: 'Una solución demasiado concentrada es peligrosa. Calcule su nueva concentración después de diluirla.',
+    context: 'Una solución demasiado concentrada es peligrosa. Calcula su nueva concentración después de diluirla.',
     question: 'Una solución contiene 20 gramos de soluto en 100 ml de volumen total. Se añade agua hasta alcanzar 200 ml de volumen total, sin perder soluto. ¿Cuál es la concentración final en gramos por cada 100 ml?',
     correctAnswer: 10, acceptedTolerance: 0, unit: 'g/100 ml',
     choices: [5, 10, 20, 40], // alternativas: respuesta + errores típicos
@@ -397,7 +397,7 @@
     id: 'P2-C02', grade: 2, category: 'science', scene: 'potions',
     type: 'numeric', component: 'numeric', difficulty: 1,
     title: 'El objeto en movimiento',
-    context: 'Una escoba atraviesa el aula a velocidad constante. Determine su rapidez.',
+    context: 'Una escoba atraviesa el aula a velocidad constante. Determina su rapidez.',
     question: 'Una escoba recorre 120 metros en 8 segundos a velocidad constante. ¿Cuál es su velocidad?',
     correctAnswer: 15, acceptedTolerance: 0, unit: 'm/s',
     choices: [10, 15, 112, 960], // alternativas: respuesta + errores típicos
@@ -413,7 +413,7 @@
     id: 'P2-C03', grade: 2, category: 'science', scene: 'potions',
     type: 'choice', component: 'runes', difficulty: 2,
     title: 'El experimento de Hermione',
-    context: 'Granger diseñó un experimento sobre la temperatura. Elija el diseño que permite conclusiones válidas.',
+    context: 'Granger diseñó un experimento sobre la temperatura. Elige el diseño que permite conclusiones válidas.',
     question: 'Se estudia cómo la temperatura afecta la velocidad de una reacción química. ¿Qué diseño experimental permite evaluar mejor esta relación?',
     options: [
       { id: 'a', text: 'Cambiar simultáneamente la temperatura y la cantidad de reactivo.' },
@@ -490,7 +490,7 @@
     id: 'P2-T01', grade: 2, category: 'technology', scene: 'room',
     type: 'numeric', component: 'numeric', difficulty: 2,
     title: 'El hechizo programado',
-    context: '¡Esta máquina ejecuta un hechizo programado! Simule su código mentalmente, paso a paso.',
+    context: '¡Esta máquina ejecuta un hechizo programado! Simula su código mentalmente, paso a paso.',
     question: 'Una máquina ejecuta el código mostrado. ¿Cuál es el valor final de energia?',
     code: 'let energia = 0;\nfor (let i = 0; i < 5; i++) {\n  energia += 3;\n}',
     correctAnswer: 15, acceptedTolerance: 0, unit: '',
@@ -507,7 +507,7 @@
     id: 'P2-T02', grade: 2, category: 'technology', scene: 'room',
     type: 'choice', component: 'runes', difficulty: 2,
     title: 'El algoritmo defectuoso',
-    context: 'Alguien saboteó la condición de esta puerta. Elija la condición correcta para repararla.',
+    context: 'Alguien saboteó la condición de esta puerta. Elige la condición correcta para repararla.',
     question: 'Una puerta debe abrirse cuando la energía sea mayor o igual a 50. ¿Cuál es la condición correcta?',
     options: [
       { id: 'a', text: 'energia > 50', code: true },
@@ -528,7 +528,7 @@
     id: 'P2-T03', grade: 2, category: 'technology', scene: 'room',
     type: 'numeric', component: 'numeric', difficulty: 2,
     title: 'El número binario',
-    context: 'Cuatro cristales encendidos y apagados forman un número. Tradúzcalo al sistema decimal.',
+    context: 'Cuatro cristales encendidos y apagados forman un número. Tradúcelo al sistema decimal.',
     question: '¿Qué número decimal corresponde al número binario 1011?',
     correctAnswer: 11, acceptedTolerance: 0, unit: '',
     choices: [3, 9, 11, 13], // alternativas: respuesta + errores típicos
@@ -603,7 +603,7 @@
     id: 'P3-M01', grade: 3, category: 'mathematics', scene: 'library',
     type: 'numeric', component: 'numeric', difficulty: 2,
     title: 'El portal exponencial',
-    context: 'El portal de la sección prohibida crece en poder cada minuto. Prediga su energía antes de cruzarlo.',
+    context: 'El portal de la sección prohibida crece en poder cada minuto. Predice su energía antes de cruzarlo.',
     question: 'La energía inicial de un cristal es 5 unidades y se duplica cada minuto. ¿Cuánta energía tendrá después de cuatro minutos?',
     correctAnswer: 80, acceptedTolerance: 0, unit: 'unidades',
     choices: [13, 40, 80, 160], // alternativas: respuesta + errores típicos
@@ -619,7 +619,7 @@
     id: 'P3-M02', grade: 3, category: 'mathematics', scene: 'library',
     type: 'numeric', component: 'graph', difficulty: 3,
     title: 'La función de optimización',
-    context: 'El reloj astronómico alcanza su máxima energía en un único punto. Encuéntrelo en la gráfica.',
+    context: 'El reloj astronómico alcanza su máxima energía en un único punto. Encuéntralo en la gráfica.',
     question: 'La energía de un mecanismo está representada por E(x) = −x² + 8x. ¿Para qué valor de x se obtiene la energía máxima?',
     correctAnswer: 4, acceptedTolerance: 0, unit: '',
     choices: [2, 4, 8, 16], // alternativas: respuesta + errores típicos
@@ -636,7 +636,7 @@
     id: 'P3-M03', grade: 3, category: 'mathematics', scene: 'library',
     type: 'choice', component: 'runes', difficulty: 3,
     title: 'El cofre de probabilidad condicionada',
-    context: 'Lo que ya ocurrió cambia lo que puede ocurrir. Tenga en cuenta la extracción anterior.',
+    context: 'Lo que ya ocurrió cambia lo que puede ocurrir. Ten en cuenta la extracción anterior.',
     question: 'Un cofre contiene cinco cristales: dos azules y tres verdes. Se extrae un cristal azul y no se devuelve al cofre. ¿Cuál es la probabilidad de que el siguiente cristal sea verde?',
     options: [
       { id: 'a', text: '1/5' }, { id: 'b', text: '2/5' }, { id: 'c', text: '3/4' }, { id: 'd', text: '1/2' }
@@ -656,7 +656,7 @@
     id: 'P3-C01', grade: 3, category: 'science', scene: 'potions',
     type: 'numeric', component: 'lab', difficulty: 3,
     title: 'La reacción de los cristales',
-    context: 'Una reacción solo produce lo que su reactivo más escaso permite. Identifique cuál es.',
+    context: 'Una reacción solo produce lo que su reactivo más escaso permite. Identifica cuál es.',
     question: 'Una reacción sigue la proporción 2A + B → C. Si dispones de seis unidades de A y cuatro unidades de B, ¿cuántas unidades máximas de C pueden obtenerse?',
     correctAnswer: 3, acceptedTolerance: 0, unit: 'unidades de C',
     choices: [2, 3, 4, 6], // alternativas: respuesta + errores típicos
@@ -694,7 +694,7 @@
     id: 'P3-C03', grade: 3, category: 'science', scene: 'potions',
     type: 'numeric', component: 'numeric', difficulty: 2,
     title: 'La electricidad del laboratorio',
-    context: 'Este alambique funciona con corriente rúnica. Calcule la intensidad antes de conectarlo.',
+    context: 'Este alambique funciona con corriente rúnica. Calcula la intensidad antes de conectarlo.',
     question: 'Un mecanismo funciona con un voltaje de 12 V y una resistencia de 4 Ω. ¿Cuál es la corriente eléctrica?',
     correctAnswer: 3, acceptedTolerance: 0, unit: 'A',
     choices: [0.33, 3, 8, 48], // alternativas: respuesta + errores típicos
@@ -767,7 +767,7 @@
     id: 'P3-T01', grade: 3, category: 'technology', scene: 'room',
     type: 'numeric', component: 'numeric', difficulty: 3,
     title: 'El algoritmo recursivo',
-    context: '¡Un hechizo que se invoca a sí mismo! Siga cada llamada hasta su caso base.',
+    context: '¡Un hechizo que se invoca a sí mismo! Sigue cada llamada hasta su caso base.',
     question: '¿Cuál es el resultado de hechizo(4) según el código mostrado?',
     code: 'function hechizo(n) {\n  if (n <= 1) return 1;\n  return n * hechizo(n - 1);\n}',
     correctAnswer: 24, acceptedTolerance: 0, unit: '',
@@ -802,7 +802,7 @@
     id: 'P3-T03', grade: 3, category: 'technology', scene: 'room',
     type: 'choice', component: 'runes', difficulty: 2,
     title: 'La lógica de protección',
-    context: 'El circuito protector combina compuertas. Observe el estado de cada interruptor y deduzca la salida.',
+    context: 'El circuito protector combina compuertas. Observa el estado de cada interruptor y deduce la salida.',
     question: 'Un sistema utiliza la condición (A AND B) OR C. Si A es verdadero, B es falso y C es verdadero, ¿cuál es el resultado?',
     options: [
       { id: 'a', text: 'Verdadero.' }, { id: 'b', text: 'Falso.' }, { id: 'c', text: 'Indefinido.' }, { id: 'd', text: 'Error.' }
@@ -872,6 +872,247 @@
     spell: 'Expelliarmus', visualEffect: 'spell-beam',
     visual: { kind: 'machines4', machines: [{ label: 'A', input: 200, eff: 60 }, { label: 'B', input: 150, eff: 80 }, { label: 'C', input: 100, eff: 90 }, { label: 'D', input: 130, eff: 75 }], need: 100 }
   });
+
+  /* =======================================================================
+     AMPLIACIÓN v1.4 — 30 preguntas nuevas (2 por categoría y curso).
+     Con 5 preguntas por categoría, cada partida usa 2: un estudiante ve
+     el 40 % del banco de su curso en lugar del 67 %, y las partidas se
+     repiten mucho menos.
+     ======================================================================= */
+  var SCENE = { mathematics: 'library', science: 'potions', engineering: 'forest', technology: 'room', final: 'chamber' };
+  function more(q) {
+    q.scene = SCENE[q.category];
+    if (q.choices) { q.type = 'numeric'; q.component = 'numeric'; q.acceptedTolerance = 0; q.unit = q.unit || ''; }
+    else { q.type = 'choice'; q.component = 'runes'; q.shuffleOptions = q.shuffleOptions !== false; }
+    add(q);
+  }
+  function opts(a, b, c, d) { return [{ id: 'a', text: a }, { id: 'b', text: b }, { id: 'c', text: c }, { id: 'd', text: d }]; }
+
+  /* ---------- Primero BGU ---------- */
+  more({ id: 'P1-M04', grade: 1, category: 'mathematics', difficulty: 1, title: 'Plumas a buen precio',
+    context: 'En el Callejón Diagon los precios son proporcionales. Calcula sin dejarte engañar.',
+    question: 'Si 4 plumas cuestan 10 sickles, ¿cuánto cuestan 6 plumas al mismo precio?',
+    correctAnswer: 15, unit: 'sickles', choices: [12, 15, 16, 24],
+    hint: 'Primero averigua cuánto cuesta una sola pluma.', extraHint: '10 ÷ 4 = 2,5 sickles por pluma.',
+    concept: 'Proporcionalidad directa.', explanation: 'Una pluma cuesta 10 ÷ 4 = 2,5 sickles. Seis plumas cuestan 6 × 2,5 = 15 sickles.',
+    competency: 'Razonamiento proporcional', reasoning: 'Matemático', spell: 'Accio', visualEffect: 'book-glow' });
+  more({ id: 'P1-M05', grade: 1, category: 'mathematics', difficulty: 1, title: 'El tapiz dorado',
+    context: 'Este tapiz necesita un borde de cinta dorada. No compres de más.',
+    question: 'Un tapiz rectangular mide 3 m de alto y 5 m de ancho. ¿Cuántos metros de cinta se necesitan para rodear todo su borde?',
+    correctAnswer: 16, unit: 'm', choices: [8, 15, 16, 30],
+    hint: 'Rodear el borde es recorrer los cuatro lados.', extraHint: 'Un rectángulo tiene dos lados de 3 m y dos de 5 m.',
+    concept: 'Perímetro de un rectángulo.', explanation: 'Perímetro = 2 × (3 + 5) = 16 m. 15 sería el área (3 × 5), que mide superficie, no borde.',
+    competency: 'Geometría aplicada', reasoning: 'Espacial', spell: 'Reparo', visualEffect: 'rune-activate' });
+  more({ id: 'P1-C04', grade: 1, category: 'science', difficulty: 1, title: 'El caldero que no se calienta más',
+    context: 'Un buen pocionista sabe lo que pasa cuando el agua hierve. Piensa antes de avivar el fuego.',
+    question: 'Al nivel del mar, el agua hierve a 100 °C. Si sigues calentando el caldero mientras el agua hierve, ¿qué ocurre con su temperatura?',
+    options: opts('Sube sin límite mientras haya fuego.', 'Se mantiene en unos 100 °C mientras quede agua líquida.', 'Baja, porque el agua se evapora.', 'Sube hasta 200 °C y luego se detiene.'),
+    correctAnswer: 'b',
+    hint: 'La energía que entra durante la ebullición se usa para algo distinto de subir la temperatura.', extraHint: 'Piensa en el cambio de estado: de líquido a vapor.',
+    concept: 'Cambios de estado y calor latente.', explanation: 'Durante la ebullición, la energía se usa para convertir el líquido en vapor (calor latente), por eso la temperatura del agua se mantiene en unos 100 °C hasta que se evapora.',
+    competency: 'Interpretación de fenómenos', reasoning: 'Científico', spell: 'Lumos', visualEffect: 'heat-flow' });
+  more({ id: 'P1-C05', grade: 1, category: 'science', difficulty: 2, title: 'La poción más densa',
+    context: 'Para saber si una poción flotará sobre otra, necesitas su densidad.',
+    question: 'Un frasco contiene 200 ml de poción con una masa de 300 g. ¿Cuál es su densidad?',
+    correctAnswer: 1.5, unit: 'g/ml', choices: [0.67, 1.5, 100, 500],
+    hint: 'La densidad es masa dividida para volumen.', extraHint: 'Divide 300 g para 200 ml.',
+    concept: 'Densidad.', explanation: 'Densidad = masa ÷ volumen = 300 g ÷ 200 ml = 1,5 g/ml. 0,67 aparece si se invierte la división.',
+    competency: 'Cálculo de magnitudes', reasoning: 'Cuantitativo', spell: 'Revelio', visualEffect: 'potion-color' });
+  more({ id: 'P1-I04', grade: 1, category: 'engineering', difficulty: 1, title: 'La rampa de Buckbeak',
+    context: 'Buckbeak no sube rampas demasiado empinadas. Revisa la pendiente antes de construirla.',
+    question: 'Una rampa sube 2 m de altura a lo largo de 10 m de distancia horizontal. ¿Cuál es su pendiente?',
+    correctAnswer: 20, unit: '%', choices: [5, 10, 20, 50],
+    hint: 'La pendiente compara cuánto sube con cuánto avanza.', extraHint: 'Pendiente = altura ÷ distancia horizontal, y luego × 100.',
+    concept: 'Pendiente como razón.', explanation: '2 ÷ 10 = 0,2, es decir, 20 %. Por cada 100 m de avance, la rampa sube 20 m.',
+    competency: 'Diseño con restricciones', reasoning: 'Matemático', spell: 'Reparo', visualEffect: 'bridge-build' });
+  more({ id: 'P1-I05', grade: 1, category: 'engineering', difficulty: 1, title: 'El puente que no se tuerce',
+    context: 'Mis puentes de madera siempre se doblaban, hasta que aprendí qué forma usar.',
+    question: '¿Qué forma conviene repetir en la estructura de un puente de madera para que no se deforme con el peso?',
+    options: opts('Cuadrados, porque tienen lados iguales.', 'Triángulos, porque no cambian de forma si sus lados no cambian.', 'Círculos, porque reparten el peso.', 'Rectángulos largos, porque usan menos piezas.'),
+    correctAnswer: 'b',
+    hint: 'Imagina empujar una esquina de un marco cuadrado y de uno triangular.', extraHint: 'Un cuadrado con uniones que giran se aplasta como un rombo; un triángulo no puede.',
+    concept: 'Triangulación y rigidez estructural.', explanation: 'Un triángulo queda completamente definido por sus tres lados, así que no puede deformarse sin romperlos. Por eso las cerchas de puentes y techos usan triángulos.',
+    competency: 'Análisis estructural', reasoning: 'Espacial', spell: 'Reparo', visualEffect: 'bridge-build' });
+  more({ id: 'P1-T04', grade: 1, category: 'technology', difficulty: 2, title: 'El bucle encantado',
+    context: '¡Este hechizo se repite solo! Sigue cada vuelta con cuidado.',
+    question: 'Un programa empieza con x = 1 y repite 3 veces la instrucción «x = x × 2 + 1». ¿Cuánto vale x al final?',
+    correctAnswer: 15, choices: [7, 9, 15, 31],
+    hint: 'Haz una tabla con el valor de x después de cada repetición.', extraHint: 'Primera vuelta: 1 × 2 + 1 = 3.',
+    concept: 'Bucles y seguimiento de variables.', explanation: '1 → 3 → 7 → 15. Tras tres repeticiones, x = 15. 31 sería una cuarta repetición.',
+    competency: 'Pensamiento algorítmico', reasoning: 'Secuencial', spell: 'Lumos', visualEffect: 'machine-run',
+    visual: { kind: 'sequence', items: [1, 3, 7] } });
+  more({ id: 'P1-T05', grade: 1, category: 'technology', difficulty: 1, title: 'La contraseña binaria',
+    context: 'La puerta solo acepta contraseñas hechas con ceros y unos. ¿Cuántas debería probar un intruso?',
+    question: 'Una contraseña tiene 3 dígitos y cada dígito puede ser 0 o 1. ¿Cuántas contraseñas distintas existen?',
+    correctAnswer: 8, choices: [3, 6, 8, 9],
+    hint: 'Cada dígito tiene 2 opciones, y las opciones se combinan.', extraHint: 'Multiplica las opciones de cada posición: 2 × 2 × 2.',
+    concept: 'Principio multiplicativo y sistema binario.', explanation: '2 × 2 × 2 = 2³ = 8 contraseñas: 000, 001, 010, 011, 100, 101, 110 y 111.',
+    competency: 'Razonamiento combinatorio', reasoning: 'Matemático', spell: 'Alohomora', visualEffect: 'crystal-blink' });
+  more({ id: 'P1-F04', grade: 1, category: 'final', difficulty: 2, title: 'El escudo y la maldición',
+    context: 'Voldemort se ríe: «Tu escudo es inútil». Razona antes de creerle.',
+    question: 'Regla: «Si el escudo está activo, la maldición no te alcanza». Sabemos que la maldición te alcanzó. ¿Qué es necesariamente cierto?',
+    options: opts('El escudo no estaba activo.', 'El escudo estaba activo.', 'Voldemort es más fuerte que cualquier escudo.', 'No se puede concluir nada.'),
+    correctAnswer: 'a',
+    hint: 'Si el escudo hubiera estado activo, ¿qué habría pasado?', extraHint: 'Si «A implica B» y B es falso, entonces A también es falso.',
+    concept: 'Modus tollens.', explanation: 'Si el escudo activo impide que la maldición te alcance, y la maldición sí te alcanzó, el escudo no podía estar activo. Es una deducción válida (modus tollens).',
+    competency: 'Deducción lógica', reasoning: 'Deductivo', spell: 'Expelliarmus', visualEffect: 'spell-beam' });
+  more({ id: 'P1-F05', grade: 1, category: 'final', difficulty: 2, title: 'Energía para el duelo',
+    context: 'Necesitarás todos tus cristales para resistir. Calcula cuántos.',
+    question: 'Para resistir el duelo necesitas 120 unidades de energía. Tienes 45 y cada cristal activo aporta 25. ¿Cuántos cristales activos necesitas como mínimo?',
+    correctAnswer: 3, choices: [2, 3, 4, 5],
+    hint: 'Calcula primero cuánta energía te falta.', extraHint: 'Te faltan 120 − 45 = 75 unidades.',
+    concept: 'Planteamiento y resolución de ecuaciones.', explanation: 'Faltan 120 − 45 = 75. Como 75 ÷ 25 = 3, necesitas 3 cristales activos.',
+    competency: 'Resolución de problemas', reasoning: 'Matemático', spell: 'Expelliarmus', visualEffect: 'energy-wave' });
+
+  /* ---------- Segundo BGU ---------- */
+  more({ id: 'P2-M04', grade: 2, category: 'mathematics', difficulty: 2, title: 'Las dos runas ocultas',
+    context: 'Dos números se esconden tras las runas. Sus pistas forman un sistema.',
+    question: 'Dos números cumplen x + y = 12 y x − y = 4. ¿Cuánto vale x?',
+    correctAnswer: 8, choices: [4, 6, 8, 16],
+    hint: '¿Qué pasa si sumas las dos ecuaciones?', extraHint: 'Al sumarlas, la y desaparece: 2x = 16.',
+    concept: 'Sistemas de ecuaciones lineales.', explanation: 'Sumando: 2x = 16, así que x = 8 (y = 4). Comprobación: 8 + 4 = 12 y 8 − 4 = 4.',
+    competency: 'Razonamiento algebraico', reasoning: 'Deductivo', spell: 'Alohomora', visualEffect: 'unlock-door' });
+  more({ id: 'P2-M05', grade: 2, category: 'mathematics', difficulty: 2, title: 'Los dados de la biblioteca',
+    context: 'Dos dados encantados deciden qué estante se abre. Solo el siete abre el cristal.',
+    question: 'Se lanzan dos dados normales de 6 caras. ¿Cuál es la probabilidad de que la suma sea 7?',
+    options: opts('1/6', '1/12', '7/36', '1/36'), correctAnswer: 'a',
+    hint: 'Cuenta todos los resultados posibles y luego los que suman 7.', extraHint: 'Hay 6 × 6 = 36 resultados. ¿Cuántos pares suman 7?',
+    concept: 'Probabilidad clásica (Laplace).', explanation: 'Los pares (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) suman 7: son 6 de 36. 6/36 = 1/6.',
+    competency: 'Razonamiento probabilístico', reasoning: 'Matemático', spell: 'Revelio', visualEffect: 'chest-open' });
+  more({ id: 'P2-C04', grade: 2, category: 'science', difficulty: 2, title: 'La escoba que acelera',
+    context: 'Una escoba de carreras arranca desde el reposo. ¿Qué tan rápido irá?',
+    question: 'Una escoba parte del reposo y acelera de forma constante a 2 m/s² durante 5 s. ¿Qué velocidad alcanza?',
+    correctAnswer: 10, unit: 'm/s', choices: [2.5, 7, 10, 25],
+    hint: 'La aceleración indica cuánto aumenta la velocidad cada segundo.', extraHint: 'v = v₀ + a·t, con v₀ = 0.',
+    concept: 'Movimiento rectilíneo uniformemente acelerado.', explanation: 'v = 0 + 2 × 5 = 10 m/s. 25 sería la distancia recorrida (½·a·t²), no la velocidad.',
+    competency: 'Modelación física', reasoning: 'Cuantitativo', spell: 'Wingardium Leviosa', visualEffect: 'broom-fly' });
+  more({ id: 'P2-C05', grade: 2, category: 'science', difficulty: 2, title: 'Moles de agua',
+    context: 'Para esta receta debes medir el agua en moles, no en gramos.',
+    question: '¿Cuántos moles hay en 36 g de agua (H₂O), si su masa molar es 18 g/mol?',
+    correctAnswer: 2, unit: 'mol', choices: [0.5, 2, 18, 648],
+    hint: 'La masa molar dice cuántos gramos tiene un mol.', extraHint: 'n = masa ÷ masa molar.',
+    concept: 'Cantidad de sustancia (mol).', explanation: 'n = 36 g ÷ 18 g/mol = 2 mol. 0,5 aparece al dividir al revés.',
+    competency: 'Cálculo estequiométrico', reasoning: 'Cuantitativo', spell: 'Revelio', visualEffect: 'potion-color' });
+  more({ id: 'P2-I04', grade: 2, category: 'engineering', difficulty: 2, title: 'Engranajes del portón',
+    context: 'Este portón se abre con dos engranajes. Necesito saber cuánto gira el pequeño.',
+    question: 'Un engranaje de 40 dientes mueve a otro de 10 dientes. Si el grande da 3 vueltas, ¿cuántas vueltas da el pequeño?',
+    correctAnswer: 12, unit: 'vueltas', choices: [0.75, 3, 12, 30],
+    hint: 'Los dientes que pasan por el punto de contacto son los mismos para ambos engranajes.', extraHint: 'El grande hace pasar 3 × 40 = 120 dientes.',
+    concept: 'Relación de transmisión.', explanation: '3 × 40 = 120 dientes. El pequeño necesita 10 dientes por vuelta: 120 ÷ 10 = 12 vueltas.',
+    competency: 'Análisis de mecanismos', reasoning: 'Proporcional', spell: 'Reparo', visualEffect: 'gear-spin' });
+  more({ id: 'P2-I05', grade: 2, category: 'engineering', difficulty: 2, title: 'Margen de seguridad',
+    context: 'Una viga que trabaja al límite es una viga peligrosa. Diseña con margen.',
+    question: 'Una viga resiste como máximo 800 N. Si se diseña con un factor de seguridad de 2, ¿cuál es la carga máxima que se le debe poner?',
+    correctAnswer: 400, unit: 'N', choices: [400, 798, 802, 1600],
+    hint: 'El factor de seguridad divide la resistencia real.', extraHint: 'Carga de diseño = resistencia ÷ factor de seguridad.',
+    concept: 'Factor de seguridad.', explanation: '800 N ÷ 2 = 400 N. Así la viga trabaja a la mitad de su capacidad y absorbe imprevistos.',
+    competency: 'Diseño seguro', reasoning: 'Toma de decisiones', spell: 'Reparo', visualEffect: 'bridge-build' });
+  more({ id: 'P2-T04', grade: 2, category: 'technology', difficulty: 2, title: 'Buscar partiendo a la mitad',
+    context: 'Los 64 libros están ordenados. Un buscador inteligente descarta la mitad en cada paso.',
+    question: 'Tienes 64 libros ordenados y en cada paso descartas la mitad de los que quedan. ¿Cuántos pasos hacen falta hasta que quede un solo libro?',
+    correctAnswer: 6, unit: 'pasos', choices: [6, 8, 32, 64],
+    hint: 'Ve dividiendo: 64, 32, 16…', extraHint: '¿Cuántas veces hay que dividir 64 para 2 hasta llegar a 1?',
+    concept: 'Búsqueda binaria y logaritmos.', explanation: '64 → 32 → 16 → 8 → 4 → 2 → 1: seis pasos, porque 2⁶ = 64.',
+    competency: 'Eficiencia algorítmica', reasoning: 'Secuencial', spell: 'Lumos', visualEffect: 'book-glow',
+    visual: { kind: 'sequence', items: [64, 32, 16, 8] } });
+  more({ id: 'P2-T05', grade: 2, category: 'technology', difficulty: 2, title: 'La condición correcta',
+    context: 'El programa del castillo revisa variables antes de abrir la puerta. Evalúa cada condición.',
+    question: 'En un programa, escudo = verdadero y energia = 40. ¿Cuál de estas condiciones es VERDADERA?',
+    options: opts('escudo Y energia > 50', 'NO escudo O energia < 30', 'escudo Y energia >= 40', 'NO escudo'),
+    correctAnswer: 'c',
+    hint: 'Evalúa cada parte por separado y luego combínalas.', extraHint: '«Y» necesita las dos partes verdaderas; «O» necesita al menos una.',
+    concept: 'Operadores lógicos y comparaciones.', explanation: 'escudo es verdadero y 40 >= 40 es verdadero, así que «escudo Y energia >= 40» es verdadera. En las demás falla al menos una parte necesaria.',
+    competency: 'Lógica de programación', reasoning: 'Deductivo', spell: 'Alohomora', visualEffect: 'lamp-on' });
+  more({ id: 'P2-F04', grade: 2, category: 'final', difficulty: 2, title: 'El cristal que se apaga',
+    context: 'Voldemort drena tus cristales poco a poco. ¿Cuánta energía te quedará?',
+    question: 'Un cristal pierde el 10 % de su energía cada hora. Si empieza con 200 unidades, ¿cuántas tiene después de 2 horas?',
+    correctAnswer: 162, unit: 'unidades', choices: [160, 162, 170, 180],
+    hint: 'Cada hora pierde el 10 % de lo que tiene en ese momento, no de lo inicial.', extraHint: 'Después de la primera hora quedan 180.',
+    concept: 'Decrecimiento porcentual compuesto.', explanation: '200 × 0,9 = 180; 180 × 0,9 = 162. Restar 20 dos veces (160) supone que siempre pierde lo mismo, y no es así.',
+    competency: 'Modelación de cambios', reasoning: 'Cuantitativo', spell: 'Expelliarmus', visualEffect: 'energy-wave' });
+  more({ id: 'P2-F05', grade: 2, category: 'final', difficulty: 2, title: 'Dos hechizos seguidos',
+    context: 'Debes acertar dos hechizos seguidos para romper el escudo de Voldemort.',
+    question: 'La probabilidad de que tu hechizo falle es 0,2. Si lo lanzas dos veces de forma independiente, ¿cuál es la probabilidad de que ambos acierten?',
+    options: opts('0,64', '0,8', '0,6', '0,04'), correctAnswer: 'a',
+    hint: 'Primero calcula la probabilidad de que UN hechizo acierte.', extraHint: 'Si los eventos son independientes, sus probabilidades se multiplican.',
+    concept: 'Probabilidad de eventos independientes.', explanation: 'Cada hechizo acierta con 1 − 0,2 = 0,8. Ambos: 0,8 × 0,8 = 0,64. 0,04 es la probabilidad de que fallen ambos.',
+    competency: 'Razonamiento probabilístico', reasoning: 'Matemático', spell: 'Expelliarmus', visualEffect: 'spell-beam' });
+
+  /* ---------- Tercero BGU ---------- */
+  more({ id: 'P3-M04', grade: 3, category: 'mathematics', difficulty: 3, title: 'El punto más bajo',
+    context: 'La energía de este portal sigue una parábola. Encuentra dónde es mínima.',
+    question: 'La función f(x) = 2x² − 8x + 3 describe la energía de un portal. ¿Para qué valor de x es mínima?',
+    correctAnswer: 2, choices: [-2, 2, 3, 4],
+    hint: 'En una parábola que abre hacia arriba, el mínimo está en el vértice.', extraHint: 'x del vértice = −b ÷ (2a).',
+    concept: 'Vértice de una función cuadrática.', explanation: 'x = −(−8) ÷ (2 × 2) = 8 ÷ 4 = 2. Como a = 2 > 0, la parábola abre hacia arriba y ese punto es un mínimo.',
+    competency: 'Análisis de funciones', reasoning: 'Matemático', spell: 'Revelio', visualEffect: 'clock-align' });
+  more({ id: 'P3-M05', grade: 3, category: 'mathematics', difficulty: 3, title: 'Luciérnagas que se duplican',
+    context: 'Estas luciérnagas mágicas iluminan la biblioteca. Calcula cuándo habrá suficientes.',
+    question: 'Una colonia de luciérnagas se duplica cada 3 horas. Si empieza con 50, ¿cuántas horas tardará en llegar a 800?',
+    correctAnswer: 12, unit: 'h', choices: [4, 12, 16, 48],
+    hint: '¿Cuántas veces tiene que duplicarse 50 para llegar a 800?', extraHint: '800 ÷ 50 = 16, y 16 = 2⁴.',
+    concept: 'Crecimiento exponencial.', explanation: 'Necesita 4 duplicaciones (50 → 100 → 200 → 400 → 800). 4 × 3 h = 12 h. 4 es el número de duplicaciones, no de horas.',
+    competency: 'Modelación exponencial', reasoning: 'Cuantitativo', spell: 'Lumos', visualEffect: 'book-glow',
+    visual: { kind: 'sequence', items: [50, 100, 200, 400] } });
+  more({ id: 'P3-C04', grade: 3, category: 'science', difficulty: 3, title: 'El frasco lanzado',
+    context: 'Un frasco sale disparado hacia arriba. ¿Llegará al techo de la mazmorra?',
+    question: 'Un frasco se lanza verticalmente hacia arriba a 20 m/s. Si g = 10 m/s² y no hay rozamiento, ¿qué altura máxima alcanza?',
+    correctAnswer: 20, unit: 'm', choices: [2, 10, 20, 40],
+    hint: 'En el punto más alto, la velocidad es cero.', extraHint: 'Usa v² = v₀² − 2·g·h con v = 0.',
+    concept: 'Tiro vertical.', explanation: '0 = 20² − 2 × 10 × h, así que h = 400 ÷ 20 = 20 m. También: la energía cinética ½mv² se convierte en potencial mgh.',
+    competency: 'Modelación física', reasoning: 'Cuantitativo', spell: 'Wingardium Leviosa', visualEffect: 'energy-wave' });
+  more({ id: 'P3-C05', grade: 3, category: 'science', difficulty: 2, title: 'La acidez de la poción',
+    context: 'Una poción demasiado ácida corroe el caldero. Mide su pH.',
+    question: 'Una poción tiene una concentración de iones H⁺ de 10⁻³ mol/L. ¿Cuál es su pH?',
+    correctAnswer: 3, choices: [-3, 3, 7, 11],
+    hint: 'pH = −log[H⁺].', extraHint: 'log(10⁻³) = −3.',
+    concept: 'Escala de pH y logaritmos.', explanation: 'pH = −log(10⁻³) = 3: es una solución ácida. 11 sería el pOH en lugar del pH.',
+    competency: 'Interpretación química', reasoning: 'Cuantitativo', spell: 'Revelio', visualEffect: 'potion-color' });
+  more({ id: 'P3-I04', grade: 3, category: 'engineering', difficulty: 3, title: 'El corral más grande',
+    context: 'Tengo 40 metros de cerca para los escregutos. Quiero el corral más grande posible.',
+    question: 'Con 40 m de cerca debes rodear un corral rectangular. ¿Cuál es el área máxima que puedes encerrar?',
+    correctAnswer: 100, unit: 'm²', choices: [80, 100, 160, 400],
+    hint: 'Con perímetro fijo, prueba varios rectángulos y compara su área.', extraHint: 'Si un lado mide x, el otro mide 20 − x. Maximiza x(20 − x).',
+    concept: 'Optimización con restricción.', explanation: 'A(x) = x(20 − x) es máxima en x = 10: un cuadrado de 10 × 10 = 100 m². Por ejemplo, 8 × 12 da solo 96 m².',
+    competency: 'Optimización', reasoning: 'Toma de decisiones', spell: 'Reparo', visualEffect: 'plant-grow' });
+  more({ id: 'P3-I05', grade: 3, category: 'engineering', difficulty: 3, title: 'Mecanismos en serie',
+    context: 'El puente levadizo solo funciona si sus dos mecanismos funcionan a la vez.',
+    question: 'Un sistema tiene dos componentes en serie (ambos deben funcionar). Sus fiabilidades son 0,9 y 0,8, y fallan de forma independiente. ¿Cuál es la fiabilidad del sistema?',
+    correctAnswer: 0.72, choices: [0.72, 0.8, 0.85, 1.7],
+    hint: 'El sistema funciona solo si funciona el primero Y el segundo.', extraHint: 'Para eventos independientes, «Y» se calcula multiplicando.',
+    concept: 'Fiabilidad de sistemas en serie.', explanation: '0,9 × 0,8 = 0,72. Un sistema en serie siempre es menos fiable que su componente más débil (0,8).',
+    competency: 'Análisis de sistemas', reasoning: 'Probabilístico', spell: 'Reparo', visualEffect: 'gear-spin' });
+  more({ id: 'P3-T04', grade: 3, category: 'technology', difficulty: 3, title: 'Comparar todos con todos',
+    context: 'Este programa compara cada cristal con todos los demás. ¿Escalará si llegan más?',
+    question: 'Un algoritmo compara cada par de elementos de una lista. Si la lista pasa de 1000 a 2000 elementos, ¿aproximadamente cuánto aumenta su tiempo de ejecución?',
+    options: opts('Se duplica.', 'Se multiplica por cuatro.', 'No cambia.', 'Se multiplica por ocho.'),
+    correctAnswer: 'b',
+    hint: 'El número de pares crece aproximadamente con el cuadrado del tamaño.', extraHint: 'Si n se duplica, n² se multiplica por 2² = 4.',
+    concept: 'Complejidad cuadrática O(n²).', explanation: 'Los pares son n(n − 1)/2 ≈ n²/2. Al duplicar n, el número de comparaciones se multiplica aproximadamente por 4.',
+    competency: 'Eficiencia algorítmica', reasoning: 'Abstracto', spell: 'Lumos', visualEffect: 'machine-run' });
+  more({ id: 'P3-T05', grade: 3, category: 'technology', difficulty: 2, title: 'El hechizo triplicador',
+    context: '¡Un hechizo que se llama a sí mismo! Baja hasta el caso base y vuelve a subir.',
+    question: 'La función hechizo(n) devuelve 1 si n = 0, y 3 × hechizo(n − 1) en otro caso. ¿Cuánto vale hechizo(4)?',
+    correctAnswer: 81, choices: [12, 27, 64, 81],
+    hint: 'Calcula hechizo(0), hechizo(1), hechizo(2)… en orden.', extraHint: 'hechizo(1) = 3 × 1 = 3.',
+    concept: 'Recursión.', explanation: '1 → 3 → 9 → 27 → 81. hechizo(n) = 3ⁿ, así que hechizo(4) = 81. 27 es hechizo(3).',
+    competency: 'Pensamiento recursivo', reasoning: 'Secuencial', spell: 'Lumos', visualEffect: 'machine-run',
+    visual: { kind: 'sequence', items: [1, 3, 9, 27] } });
+  more({ id: 'P3-F04', grade: 3, category: 'final', difficulty: 3, title: 'El detector de maldiciones',
+    context: 'Voldemort quiere que desconfíes de todo. Un detector suena… ¿cuánto debes creerle?',
+    question: 'El 1 % de los objetos del castillo están malditos. Un detector suena con el 90 % de los objetos malditos y, por error, con el 10 % de los que no lo están. Si el detector suena, ¿cuál es aproximadamente la probabilidad de que el objeto esté maldito?',
+    correctAnswer: 8, unit: '%', choices: [1, 8, 50, 90],
+    hint: 'Imagina 1000 objetos y cuenta cuántas veces suena el detector en total.', extraHint: 'De 1000 objetos: 10 malditos (suena con 9) y 990 normales (suena con 99).',
+    concept: 'Probabilidad condicionada (teorema de Bayes).', explanation: 'Suena 9 + 99 = 108 veces, y solo 9 corresponden a objetos malditos: 9 ÷ 108 ≈ 0,083, es decir, unos 8 %. El 90 % es la sensibilidad del detector, no la respuesta.',
+    competency: 'Razonamiento probabilístico', reasoning: 'Crítico', spell: 'Expelliarmus', visualEffect: 'spell-beam' });
+  more({ id: 'P3-F05', grade: 3, category: 'final', difficulty: 3, title: 'La cadena de implicaciones',
+    context: 'El sello final es una cadena lógica. Un solo paso inválido y el hechizo rebota.',
+    question: 'Se sabe que: «Si P, entonces Q», «Si Q, entonces R» y «R es falso». ¿Qué se puede concluir con certeza?',
+    options: opts('P es falso.', 'P es verdadero.', 'Q es verdadero.', 'No se puede concluir nada sobre P.'),
+    correctAnswer: 'a',
+    hint: 'Encadena las dos reglas: ¿qué implica P directamente sobre R?', extraHint: 'Si P implicara R y R es falso, P no puede ser verdadero.',
+    concept: 'Silogismo hipotético y modus tollens.', explanation: 'De P → Q y Q → R se obtiene P → R. Como R es falso, por modus tollens P es falso (y también Q).',
+    competency: 'Deducción formal', reasoning: 'Deductivo', spell: 'Expelliarmus', visualEffect: 'spell-beam' });
 
   /* ---------- Conversión a opción múltiple ----------
      Todas las preguntas se presentan como opción múltiple (A, B, C, D).

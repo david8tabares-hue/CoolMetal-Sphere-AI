@@ -142,6 +142,7 @@
     if (typeof s.gemsEarned !== 'number' || !isFinite(s.gemsEarned)) s.gemsEarned = 0;
     if (!s.powerUses || typeof s.powerUses !== 'object' || Array.isArray(s.powerUses)) s.powerUses = {};
     s.amulet = !!s.amulet;
+    if (typeof s.pausedAt !== 'number' || !isFinite(s.pausedAt)) s.pausedAt = null;
     if (typeof s.villainsDefeated !== 'number' || !isFinite(s.villainsDefeated)) s.villainsDefeated = 0;
     if (!s.rooms || typeof s.rooms !== 'object' || Array.isArray(s.rooms)) s.rooms = {};
     return s;
@@ -174,6 +175,7 @@
         characterId: opts.characterId,
         startedAt: t,
         endAt: timerEnabled ? t + C.gameDurationMs : null,
+        pausedAt: null,        // v1.4: reloj congelado durante diálogos
         finishedAt: null,
         expired: false,
         questionIds: ids,
@@ -243,11 +245,11 @@
     remainingMs: function () {
       var s = this.session;
       if (!s || !s.timerEnabled) return Infinity;
-      return Math.max(0, s.endAt - now());
+      return Math.max(0, s.endAt - (s.pausedAt || now()));
     },
     isExpired: function () {
       var s = this.session;
-      return !!s && s.timerEnabled && !s.finishedAt && now() >= s.endAt;
+      return !!s && s.timerEnabled && !s.finishedAt && (s.pausedAt || now()) >= s.endAt;
     },
     isLocked: function () {
       var s = this.session;
