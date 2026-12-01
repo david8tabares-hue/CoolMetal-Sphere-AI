@@ -981,3 +981,11 @@ html.touch .world-spell { bottom: 120px; }
 }
 html.reduced-motion .villain .v-art, html.reduced-motion .orb-core { animation: none; }
 @media (max-width: 640px) { .villain { height: calc(var(--v-height, 46%) * .78); } }
+
+/* ---------- v1.4 · Estilo caricatura en los escenarios ----------
+   Contorno de tinta para los objetos de cada capa (no para estrellas ni
+   halos, que son círculos). non-scaling-stroke mantiene el grosor
+   uniforme aunque el objeto esté escalado. */
+.scene-svg .layer :is(path, rect, ellipse, polygon):not([stroke]):not(.flame):not(.win):not(.door-light) {
+  stroke: #1A1424; stroke-width: 2.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}

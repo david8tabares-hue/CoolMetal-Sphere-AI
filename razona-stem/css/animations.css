@@ -286,3 +286,17 @@
 .stage-player.walking.face-left .figure { rotate: -2deg; }
 .stage-player.interact .figure svg { animation: interactHop .42s var(--ease); }
 .rune-option.is-right .rune-key, .rune-option.is-wrong .rune-key { visibility: hidden; }
+
+/* ---------- v1.4 · Vida en los personajes caricatura ----------
+   Parpadeo, respiración y balanceo de la cabeza: movimientos pequeños,
+   solo con transform (se componen en la GPU y no fuerzan repintados). */
+@keyframes toonBlink { 0%, 92%, 100% { transform: scaleY(0); } 94%, 96% { transform: scaleY(1); } }
+@keyframes toonBreathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.018, .985); } }
+@keyframes toonHeadTilt { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-2deg); } 70% { transform: rotate(1.5deg); } }
+.toon .toon-lids { animation: toonBlink 4.6s infinite; }
+.stage-guardian .toon .toon-lids, .dlg-portrait .toon .toon-lids { animation-duration: 5.8s; animation-delay: -2s; }
+.toon .fig-breathe { transform-box: view-box; transform-origin: 100px 392px; animation: toonBreathe 3.4s ease-in-out infinite; }
+.toon .toon-head { transform-box: fill-box; transform-origin: 50% 85%; animation: toonHeadTilt 7s ease-in-out infinite; }
+.stage-player.walking .toon .fig-breathe { animation-duration: .52s; }
+/* La figura caricatura ya respira: el balanceo antiguo se suaviza */
+.stage-actor .figure svg.toon { animation-duration: 6s; }

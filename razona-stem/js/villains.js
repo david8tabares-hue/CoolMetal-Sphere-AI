@@ -1,16 +1,13 @@
 /* =========================================================================
    RAZONA STEM — villains.js
    Villanos de la exploración: datos e ilustraciones SVG originales
-   generadas por código (mismo estilo que characters.js: volumen por
-   degradados, luz de contorno, sombra de contacto).
+   generadas por código en estilo caricatura (mismo estilo que characters.js).
    Cada villano patrulla su sala; tocarlo quita energía y se derrota con
    dos impactos de Desmaius (ver js/world.js y js/main.js).
    ========================================================================= */
 (function (RS) {
   'use strict';
 
-  var n = 0;
-  function gid(p) { n += 1; return 'v' + p + n; }
 
   var KINDS = {
     dementor: { name: 'Dementor', aspect: 200 / 340, height: 0.5, floats: true, color: '#94A3B8',
@@ -23,96 +20,76 @@
       taunt: 'Ssss… protege la cámara.' }
   };
 
+  /* ---------- Estilo caricatura (v1.4): contorno grueso y colores planos ---------- */
+  var INK = '#1A1424';
+  function P(d, fill, extra) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"' + (extra || '') + '/>'; }
+  function L(d, w, col) { return '<path d="' + d + '" fill="none" stroke="' + (col || INK) + '" stroke-width="' + (w || 3.4) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function E(cx, cy, rx, ry, fill, ink, extra) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' + (ink ? ' stroke="' + INK + '" stroke-width="3"' : '') + (extra || '') + '/>'; }
+  function angryEyes(x1, x2, y, r, iris) {
+    return E(x1, y, r, r * 0.8, '#FFF', true) + E(x2, y, r, r * 0.8, '#FFF', true) +
+      E(x1 + 1, y + 1, r * 0.45, r * 0.45, iris) + E(x2 - 1, y + 1, r * 0.45, r * 0.45, iris) +
+      L('M' + (x1 - r - 2) + ' ' + (y - r) + ' L' + (x1 + r) + ' ' + (y - r * 0.4) + ' M' + (x2 + r + 2) + ' ' + (y - r) + ' L' + (x2 - r) + ' ' + (y - r * 0.4), 4);
+  }
+  function svg(vb, inner) { return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="toon">' + inner + '</svg>'; }
+
   function dementor() {
-    var g = gid('d');
-    return '<svg viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
-      '<linearGradient id="' + g + 'c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1A1E28"/><stop offset=".35" stop-color="#3A4252"/><stop offset=".7" stop-color="#1C212C"/><stop offset="1" stop-color="#0B0D12"/></linearGradient>' +
-      '<linearGradient id="' + g + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="1"/></linearGradient>' +
-      '<mask id="' + g + 'm"><rect width="200" height="340" fill="#fff"/><rect width="200" height="340" fill="url(#' + g + 'f)"/></mask>' +
-      '<radialGradient id="' + g + 'v" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#11151D"/></radialGradient>' +
-      '<radialGradient id="' + g + 'a" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9FB4D8" stop-opacity=".35"/><stop offset="1" stop-color="#9FB4D8" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse cx="100" cy="170" rx="100" ry="160" fill="url(#' + g + 'a)"/>' +
-      '<g mask="url(#' + g + 'm)">' +
-      // túnica deshilachada
-      '<path d="M100 30 C140 30 160 70 158 120 C170 170 176 240 168 300 L156 270 L150 320 L136 282 L128 336 L114 290 L100 338 L88 290 L74 334 L66 284 L52 322 L46 272 L34 304 C26 240 30 170 42 120 C40 70 60 30 100 30 Z" fill="url(#' + g + 'c)"/>' +
-      '<path d="M70 150 Q62 230 58 300 M130 150 Q138 230 142 300 M100 120 L100 320" stroke="#000" stroke-opacity=".35" stroke-width="3" fill="none"/>' +
-      '<path d="M48 130 C40 180 38 240 44 290" stroke="#7B8AA6" stroke-opacity=".25" stroke-width="2" fill="none"/></g>' +
-      // capucha y vacío
-      '<path d="M100 22 C134 22 150 52 148 88 C138 76 122 70 100 70 C78 70 62 76 52 88 C50 52 66 22 100 22 Z" fill="#2B3240"/>' +
-      '<ellipse cx="100" cy="94" rx="34" ry="30" fill="url(#' + g + 'v)"/>' +
-      '<path d="M66 92 C70 112 84 124 100 124 C116 124 130 112 134 92" stroke="#3A4252" stroke-width="3" fill="none"/>' +
-      // brazos y manos esqueléticas
-      '<path d="M46 130 C30 150 22 172 26 196" stroke="#262C38" stroke-width="20" stroke-linecap="round" fill="none"/>' +
-      '<path d="M154 130 C170 150 178 172 174 196" stroke="#262C38" stroke-width="20" stroke-linecap="round" fill="none"/>' +
-      '<g stroke="#8E9488" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M24 198 l-8 14 M28 200 l-4 18 M32 200 l2 17 M36 198 l7 13"/>' +
-      '<path d="M176 198 l8 14 M172 200 l4 18 M168 200 l-2 17 M164 198 l-7 13"/></g>' +
-      '</svg>';
+    return svg('0 0 200 340',
+      E(100, 330, 60, 8, '#000', false, ' opacity=".3"') +
+      P('M100 26 C146 26 162 70 158 122 C168 180 172 250 164 300 L150 276 L140 318 L124 284 L112 330 L100 290 L88 330 L76 284 L60 318 L50 276 L36 300 C28 250 32 180 42 122 C38 70 54 26 100 26 Z', '#3B4254') +
+      L('M72 160 Q64 230 60 290 M128 160 Q136 230 140 290', 2.6, '#22283A') +
+      P('M100 30 C134 30 148 58 146 92 C134 82 118 76 100 76 C82 76 66 82 54 92 C52 58 66 30 100 30 Z', '#2A3040') +
+      E(100, 100, 34, 30, '#0C0E16', true) +
+      E(86, 96, 6, 4, '#9FB4D8', false, ' opacity=".9"') + E(114, 96, 6, 4, '#9FB4D8', false, ' opacity=".9"') +
+      L('M88 114 Q100 120 112 114', 3, '#556')  +
+      P('M46 132 C26 150 18 176 22 200 L36 200 C36 180 42 162 58 148 Z', '#3B4254') +
+      P('M154 132 C174 150 182 176 178 200 L164 200 C164 180 158 162 142 148 Z', '#3B4254') +
+      L('M22 202 l-8 14 M28 204 l-3 16 M34 204 l3 15', 3, '#A7AFA0') + L('M178 202 l8 14 M172 204 l3 16 M166 204 l-3 15', 3, '#A7AFA0'));
   }
 
   function deatheater() {
-    var g = gid('m');
-    return '<svg viewBox="0 0 200 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
-      '<linearGradient id="' + g + 'r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B0B10"/><stop offset=".25" stop-color="#2A2A36"/><stop offset=".6" stop-color="#121218"/><stop offset="1" stop-color="#050507"/></linearGradient>' +
-      '<linearGradient id="' + g + 'k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6FA"/><stop offset=".5" stop-color="#B9C0CC"/><stop offset="1" stop-color="#6B7280"/></linearGradient>' +
-      '<radialGradient id="' + g + 's" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse cx="100" cy="410" rx="72" ry="10" fill="url(#' + g + 's)"/>' +
-      '<path d="M50 130 C38 220 30 320 22 406 L178 406 C170 320 162 220 150 130 Z" fill="url(#' + g + 'r)"/>' +
-      '<path d="M66 200 Q60 300 52 400 M134 200 Q140 300 148 400 M100 150 L100 404" stroke="#000" stroke-opacity=".5" stroke-width="2.4" fill="none"/>' +
-      '<path d="M54 140 C48 220 42 320 36 400" stroke="#5B5B72" stroke-opacity=".35" stroke-width="1.6" fill="none"/>' +
-      // capucha
-      '<path d="M100 26 C140 26 160 62 156 112 L150 136 C130 128 70 128 50 136 L44 112 C40 62 60 26 100 26 Z" fill="#17171F"/>' +
-      '<ellipse cx="100" cy="86" rx="31" ry="36" fill="#050507"/>' +
-      // máscara plateada con filigrana
-      '<path d="M100 54 C120 54 128 70 127 90 C126 108 116 120 100 124 C84 120 74 108 73 90 C72 70 80 54 100 54 Z" fill="url(#' + g + 'k)"/>' +
-      '<path d="M84 84 Q90 78 96 84 Q90 89 84 84 Z M104 84 Q110 78 116 84 Q110 89 104 84 Z" fill="#050507"/>' +
-      '<path d="M100 60 C96 70 92 74 86 74 M100 60 C104 70 108 74 114 74 M88 100 Q100 106 112 100 M92 110 Q100 114 108 110 M100 88 L100 98" stroke="#4B5563" stroke-width="1.2" fill="none"/>' +
-      '<path d="M78 72 Q84 64 92 64" stroke="#fff" stroke-width="1.4" opacity=".6" fill="none"/>' +
-      // brazo con varita
-      '<path d="M148 140 C162 168 166 206 160 236" stroke="#1C1C26" stroke-width="24" stroke-linecap="round" fill="none"/>' +
-      '<circle cx="160" cy="244" r="8" fill="#C9CED6"/><path d="M160 244 L192 196" stroke="#2A170A" stroke-width="4" stroke-linecap="round"/>' +
-      '<circle class="v-wand" cx="192" cy="196" r="5" fill="#4ADE80"/>' +
-      '<path d="M52 140 C40 168 36 206 42 236" stroke="#1C1C26" stroke-width="24" stroke-linecap="round" fill="none"/><circle cx="42" cy="244" r="8" fill="#C9CED6"/>' +
-      '</svg>';
+    return svg('0 0 200 420',
+      E(100, 410, 64, 9, '#000', false, ' opacity=".35"') +
+      P('M70 390 C66 404 86 408 94 402 L92 388 Z M108 388 L106 402 C114 408 134 404 130 390 Z', '#151318') +
+      P('M62 204 C52 260 42 330 34 390 C60 402 140 402 166 390 C158 330 148 260 138 204 C120 194 80 194 62 204 Z', '#1E1C26') +
+      L('M72 300 Q68 340 62 380 M128 300 Q132 340 138 380 M100 210 L100 396', 2.4, '#0A090E') +
+      P('M100 38 C150 38 164 84 160 134 C160 170 146 196 100 200 C54 196 40 170 40 134 C36 84 50 38 100 38 Z', '#1E1C26') +
+      P('M100 70 C126 70 134 92 132 116 C130 140 118 158 100 162 C82 158 70 140 68 116 C66 92 74 70 100 70 Z', '#D8DDE4') +
+      L('M78 92 Q100 82 122 92 M100 70 L100 86 M84 140 Q100 132 116 140', 2.2, '#8A93A3') +
+      P('M78 108 Q88 100 96 110 Q88 116 78 108 Z M104 110 Q112 100 122 108 Q112 116 104 110 Z', '#0A0A10') +
+      P('M136 214 C156 232 164 258 166 286 L146 292 C144 266 136 246 122 230 Z', '#1E1C26') +
+      L('M160 304 L194 246', 5, '#4A2E18') + E(158, 304, 11, 11, '#D8DDE4', true) +
+      P('M64 214 C46 236 38 276 42 312 L62 314 C62 284 68 252 78 228 Z', '#1E1C26') + E(52, 326, 11, 11, '#D8DDE4', true));
   }
 
   function spider() {
-    var g = gid('s'), legs = '';
+    var legs = '';
     [[-1, 0], [-1, 1], [-1, 2], [-1, 3], [1, 0], [1, 1], [1, 2], [1, 3]].forEach(function (l) {
-      var k = l[0], i = l[1], bx = 150 + k * (18 + i * 4), by = 96 + i * 8;
-      var kx = 150 + k * (64 + i * 14), ky = 46 + i * 12, fx = 150 + k * (100 + i * 12), fy = 176;
-      legs += '<path class="sp-leg sp-leg-' + i + '" d="M' + bx + ' ' + by + ' Q' + kx + ' ' + (ky - 20) + ' ' + kx + ' ' + ky + ' L' + fx + ' ' + fy + '" stroke="#1B1412" stroke-width="' + (9 - i) + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
-        '<path d="M' + kx + ' ' + ky + ' L' + fx + ' ' + fy + '" stroke="#5A463C" stroke-width="1.4" fill="none" opacity=".5"/>';
+      var side = l[0], i = l[1];
+      var bx = 150 + side * 30, by = 84 + i * 12, kx = 150 + side * (62 + i * 18), ky = 30 + i * 14, fx = 150 + side * (78 + i * 22), fy = 172 - (i === 0 ? 30 : 0);
+      legs += '<path class="sp-leg sp-leg-' + i + '" d="M' + bx + ' ' + by + ' Q' + kx + ' ' + (ky - 20) + ' ' + kx + ' ' + ky + ' L' + fx + ' ' + fy + '" stroke="' + INK + '" stroke-width="' + (11 - i) + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+        '<path d="M' + bx + ' ' + by + ' Q' + kx + ' ' + (ky - 20) + ' ' + kx + ' ' + ky + ' L' + fx + ' ' + fy + '" stroke="#4A3328" stroke-width="' + (5 - i * 0.6) + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
     });
-    var eyes = '';
-    [[-14, 0, 5], [14, 0, 5], [-26, -6, 3.4], [26, -6, 3.4], [-6, -10, 3], [6, -10, 3], [-20, 8, 2.6], [20, 8, 2.6]].forEach(function (e) {
-      eyes += '<circle cx="' + (150 + e[0]) + '" cy="' + (124 + e[1]) + '" r="' + e[2] + '" fill="#DC2626"/><circle cx="' + (150 + e[0] - e[2] / 3) + '" cy="' + (124 + e[1] - e[2] / 3) + '" r="' + (e[2] / 3) + '" fill="#FECACA"/>';
-    });
-    return '<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
-      '<radialGradient id="' + g + 'b" cx="40%" cy="30%" r="70%"><stop offset="0" stop-color="#5A463C"/><stop offset=".6" stop-color="#2A1E19"/><stop offset="1" stop-color="#0F0A08"/></radialGradient>' +
-      '<radialGradient id="' + g + 's" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse cx="150" cy="180" rx="130" ry="9" fill="url(#' + g + 's)"/>' + legs +
-      '<ellipse cx="150" cy="78" rx="52" ry="44" fill="url(#' + g + 'b)"/>' +
-      '<path d="M120 60 Q150 44 180 60 M116 80 Q150 64 184 80" stroke="#7C5E50" stroke-width="2" fill="none" opacity=".5"/>' +
-      '<ellipse cx="150" cy="124" rx="34" ry="26" fill="url(#' + g + 'b)"/>' + eyes +
-      '<path d="M140 146 Q136 158 142 162 M160 146 Q164 158 158 162" stroke="#C9B8A8" stroke-width="3" stroke-linecap="round" fill="none"/>' +
-      '</svg>';
+    return svg('0 0 300 190',
+      E(150, 178, 110, 9, '#000', false, ' opacity=".3"') + legs +
+      P('M150 40 C196 40 214 76 206 104 C198 130 176 140 150 140 C124 140 102 130 94 104 C86 76 104 40 150 40 Z', '#4A3328') +
+      E(132, 66, 10, 6, '#6B4A3A', false, ' opacity=".8"') +
+      P('M150 92 C176 92 188 110 186 128 C182 148 166 156 150 156 C134 156 118 148 114 128 C112 110 124 92 150 92 Z', '#5E4134') +
+      angryEyes(136, 164, 118, 9, '#D7263D') +
+      E(126, 104, 3, 3, '#D7263D') + E(174, 104, 3, 3, '#D7263D') +
+      P('M140 146 Q136 160 144 164 M160 146 Q164 160 156 164', '#F2E6D8'));
   }
 
   function snake() {
-    var g = gid('n');
-    return '<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>' +
-      '<linearGradient id="' + g + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D7C4A"/><stop offset=".5" stop-color="#25452A"/><stop offset="1" stop-color="#0F1F12"/></linearGradient>' +
-      '<pattern id="' + g + 'p" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q7 0 14 5 Q7 10 0 5 Z" fill="#0F1F12" opacity=".35"/></pattern>' +
-      '<radialGradient id="' + g + 's" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse cx="150" cy="188" rx="130" ry="10" fill="url(#' + g + 's)"/>' +
-      '<g class="sn-body"><path d="M40 176 C20 150 70 128 120 146 C170 164 230 160 250 136 C270 112 240 92 214 100 C196 106 190 124 200 134" stroke="url(#' + g + 'b)" stroke-width="30" stroke-linecap="round" fill="none"/>' +
-      '<path d="M40 176 C20 150 70 128 120 146 C170 164 230 160 250 136 C270 112 240 92 214 100 C196 106 190 124 200 134" stroke="url(#' + g + 'p)" stroke-width="30" stroke-linecap="round" fill="none"/>' +
-      '<path d="M60 150 C90 138 110 140 130 148" stroke="#A3C99A" stroke-width="3" opacity=".35" fill="none"/></g>' +
-      '<g class="sn-head"><path d="M200 134 C196 110 190 70 206 46 C214 34 236 30 250 40 C262 50 258 64 246 68 C232 72 222 66 218 80 C214 96 220 120 222 136 Z" fill="url(#' + g + 'b)"/>' +
-      '<path d="M206 46 C214 34 236 30 250 40 C262 50 258 64 246 68 C236 70 226 64 214 66 Z" fill="#3E6B3B"/>' +
-      '<ellipse cx="232" cy="46" rx="5" ry="3.2" fill="#FACC15"/><ellipse cx="232" cy="46" rx="1.2" ry="3" fill="#111"/>' +
-      '<path class="sn-tongue" d="M256 58 L272 60 M272 60 l6 -4 M272 60 l6 4" stroke="#DC2626" stroke-width="2" stroke-linecap="round" fill="none"/></g>' +
-      '</svg>';
+    return svg('0 0 300 200',
+      E(150, 188, 130, 9, '#000', false, ' opacity=".3"') +
+      '<g class="sn-body">' +
+      L('M40 176 C20 150 70 128 120 146 C170 164 230 160 250 136 C270 112 240 92 214 100 C196 106 190 124 200 134', 34, INK) +
+      L('M40 176 C20 150 70 128 120 146 C170 164 230 160 250 136 C270 112 240 92 214 100 C196 106 190 124 200 134', 27, '#3E8A4A') +
+      L('M44 170 C34 152 74 138 118 152 C168 170 226 166 246 140', 7, '#B8D98A') +
+      '<g class="sn-head">' + P('M200 134 C194 108 190 72 206 48 C216 32 240 28 254 40 C266 52 260 68 246 72 C232 76 224 70 220 84 C216 98 220 120 222 136 Z', '#3E8A4A') +
+      E(234, 46, 7, 6, '#FACC15', true) + E(235, 46, 1.8, 4.6, '#111') +
+      L('M226 36 L244 42', 3.6) +
+      '<path class="sn-tongue" d="M258 60 L274 62 M274 62 l6 -5 M274 62 l6 5" stroke="#E11D48" stroke-width="3" stroke-linecap="round" fill="none"/></g></g>');
   }
 
   var BUILD = { dementor: dementor, deatheater: deatheater, spider: spider, snake: snake };
