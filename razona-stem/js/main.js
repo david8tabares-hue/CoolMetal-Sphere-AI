@@ -1873,6 +1873,10 @@
     RS.World.mount({ stage: $('stage'), layer: $('world-layer'), player: $('stage-player'), guardian: $('stage-guardian') });
     document.querySelectorAll('.screen').forEach(function (s) { if (!s.classList.contains('is-active')) s.hidden = true; });
     document.body.classList.remove('is-booting');
+    // v1.4: juego instalable y jugable sin conexión (solo por http/https, no con file://)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* sin caché sin conexión: el juego sigue funcionando */ });
+    }
     RS.State.go('MAIN_MENU');
   }
 

@@ -2,7 +2,7 @@
 
 ## 1. Resumen
 
-Todos los recursos gráficos y sonoros del proyecto son **originales y se generan por código** dentro del propio repositorio. No se descargaron fotografías de actores, imágenes de películas, la banda sonora oficial, fuentes tipográficas externas ni bibliotecas de terceros. El juego no realiza ninguna solicitud de red.
+Todos los recursos gráficos y sonoros del proyecto son **originales y se generan por código** dentro del propio repositorio. No se descargaron fotografías de actores, imágenes de películas, la banda sonora oficial, ni bibliotecas de terceros. La única excepción (v1.4) son dos fuentes tipográficas libres incluidas en el propio sitio. El juego no realiza ninguna solicitud de red a otros dominios.
 
 | Recurso | Ubicación | Origen | Licencia / estado |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Todos los recursos gráficos y sonoros del proyecto son **originales y se genera
 | Ilustraciones de cada problema | `js/interactions.js` (`RS.Visuals`) | Originales, generadas a partir de los datos de cada pregunta | Propio del proyecto |
 | Partículas, haces de hechizo, niebla, relámpagos, haces de luz volumétrica, gradación de color y grano | `js/animations.js`, `css/animations.css`, `css/main.css` | Canvas 2D y CSS (el grano es un filtro SVG en línea, sin archivos) | Propio del proyecto |
 | Música y efectos de sonido | `js/audio.js` | Síntesis en tiempo real con Web Audio API (osciladores y ruido filtrado) | Propio del proyecto; sin archivos de audio |
-| Tipografías | Fuentes del sistema operativo (Book Antiqua/Palatino/Georgia, Segoe UI/system-ui, Consolas) | No se distribuyen fuentes | Licencias de cada sistema operativo |
+| Tipografías | Fredoka (títulos) y Nunito (texto), subconjunto latino en `assets/fonts/*.woff2`, obtenidas del paquete npm @fontsource | Se distribuyen con el sitio | SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`) |
 | Diálogos y narrativa | `js/scenes.js`, `js/question-bank.js`, `js/main.js` | Textos originales escritos para esta adaptación (incluye los diálogos indicados en la especificación) | Propio del proyecto |
 
 Las carpetas `assets/characters`, `assets/backgrounds`, `assets/effects`, `assets/audio` y `assets/fonts` de la estructura sugerida **no se crearon** porque no hay archivos que guardar en ellas; no se generaron recursos ficticios para completar la estructura.

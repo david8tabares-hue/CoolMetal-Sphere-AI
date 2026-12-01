@@ -15,6 +15,18 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem.netlify.app (Netlify; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.4
+
+- **Estilo caricatura**: personajes, guardianes y villanos redibujados en SVG con proporciones «chibi», contorno de tinta, colores planos y ojos grandes. Parpadean, respiran y mueven la cabeza (animaciones solo con `transform`). Los escenarios tienen el mismo contorno.
+- **Interfaz más simple**: menú con 5 botones (¡Jugar!, Continuar, Cómo jugar, Récords, Ajustes) y enlaces discretos a Modo docente y Créditos. Botones «de juguete» con respuesta táctil, paneles sólidos y fuentes redondeadas incluidas en el sitio (Fredoka y Nunito, licencia OFL).
+- **Más fluido**: sin `backdrop-filter` (era lo más caro de pintar), el personaje y los villanos se mueven con `translate` en píxeles (sin recalcular el diseño) y el paso tiene arranque y frenado suaves.
+- **Reloj justo**: los 15 minutos son para razonar; el reloj se pausa en la introducción y en los diálogos (también tras recargar la página).
+- **Puntuación sin azar**: el acierto en segundo intento vale **30** (antes 60). Responder al azar ahora da ≈ 325 puntos («Aprendiz STEM») en lugar de ≈ 400.
+- **75 preguntas** (antes 45): 5 por categoría y curso. Cada partida usa 2, así que un estudiante ve el 40 % del banco de su curso.
+- **Trato unificado** con «tú» en todos los diálogos.
+- **Móvil**: objetivos táctiles de 44 px y etiquetas visibles en la barra inferior.
+- **Instalable y sin conexión** (PWA: `manifest.webmanifest` + `sw.js`) y **vista previa al compartir** (Open Graph).
+
 ## Novedades de la versión 1.3
 
 - **Villanos** que patrullan las salas y persiguen al personaje (dementores, mortífagos, acromántula y la serpiente de Voldemort). Tocan = −5 de energía. Se derrotan con **Desmaius** (tecla `F`, botón rojo o tocándolos): dos impactos.
@@ -70,7 +82,7 @@ RAZONA-STEM/  (esta carpeta)
 │   └── accessibility.css   Foco visible, contraste elevado, movimiento reducido
 ├── js/                     (scripts clásicos con defer, en este orden)
 │   ├── config.js           Configuración central y utilidades (RS.CONFIG, RS.util)
-│   ├── question-bank.js    Banco de 45 preguntas como datos JS (RS.QuestionBank)
+│   ├── question-bank.js    Banco de 75 preguntas como datos JS (RS.QuestionBank)
 │   ├── characters.js       Personajes y su arte SVG parametrizado (RS.Characters)
 │   ├── scenes.js           Escenarios SVG por capas, logotipo, iconos y guiones (RS.Art, RS.Scenes)
 │   ├── storage.js          LocalStorage con validación y respaldo en memoria (RS.Storage)
@@ -101,7 +113,7 @@ RAZONA-STEM/  (esta carpeta)
     └── testing-report.md   Informe de pruebas, limitaciones y pendientes
 ```
 
-Las carpetas `assets/characters`, `assets/backgrounds`, `assets/effects`, `assets/audio` y `assets/fonts` **no se crearon** porque no hacen falta: personajes, escenarios y efectos se generan como SVG/Canvas por código, el sonido se sintetiza y se usan fuentes del sistema. Ver `docs/asset-licenses.md` para sustituirlos por recursos autorizados.
+Las carpetas `assets/characters`, `assets/backgrounds`, `assets/effects`, `assets/audio` y `assets/fonts` **no se crearon** porque no hacen falta: personajes, escenarios y efectos se generan como SVG/Canvas por código, el sonido se sintetiza y desde la v1.4 las fuentes Fredoka y Nunito están en `assets/fonts` (OFL). Ver `docs/asset-licenses.md` para sustituirlos por recursos autorizados.
 
 ## 4. Arquitectura en breve
 
@@ -151,7 +163,7 @@ Abre `tests/test-runner.html` (doble clic). Ejecuta 122 pruebas automáticas del
 
 - Las ilustraciones son vectoriales y estilizadas, generadas por código; no son ilustraciones profesionales pintadas a mano. Pueden sustituirse por arte autorizado (ver sección 5).
 - No hay voces grabadas: los diálogos son texto y subtítulos.
-- La clasificación por cursos y el banco de 45 preguntas son una **propuesta pedagógica inicial sin validación curricular oficial**.
+- La clasificación por cursos y el banco de 75 preguntas son una **propuesta pedagógica inicial sin validación curricular oficial**.
 - Los resultados de una partida de diez preguntas no son un diagnóstico de inteligencia ni una calificación oficial.
 - El salón de la fama es local a cada navegador; no existe clasificación compartida entre dispositivos.
 - Todas las preguntas se presentan como opción múltiple. Los componentes interactivos anteriores (cerradura, ordenamiento, laboratorio, balanza, circuito, laberinto, gráfica) siguen en `js/interactions.js` y probados, disponibles para ampliar el banco; el laberinto se puede probar en el *Laboratorio de componentes* del modo docente.
