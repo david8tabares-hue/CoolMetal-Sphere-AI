@@ -15,6 +15,12 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.11
+
+- **Solo texto esencial (modo Automático)**: sin diálogos de relleno (el cartel de la sala da el contexto), intro sin subtítulos, sin títulos de desafío, nombres de hechizos, rango ni etiquetas de runas; menú y registro sin frases accesorias; final y derrota sin párrafos.
+- **Aprendizaje visual**: al acertar, una ficha con la idea clave (💡 concepto); al fallar el primer intento, la pista (🔎); al fallar del todo, se marca la respuesta correcta y la solución aparece en pasos numerados uno a uno (el tiempo de avance se ajusta al número de pasos).
+- **Resultados animados**: estrellas (0–3) que giran al aparecer, puntos que suben contando, aciertos, cristales que brillan, barras por materia y confeti; el detalle de cada pregunta solo con «Revisar respuestas».
+
 ## Novedades de la versión 1.10
 
 - **Menos texto en modo Automático**: el desafío muestra solo la pregunta, la ilustración y las respuestas (sin cita del guardián ni metadatos); tras responder, una sola línea (o la pista / la respuesta correcta si falla); el premio del cristal es solo el cristal y su nombre; los diálogos quedan en su primera frase (máx. 2 por escena) con letra grande; sin avisos de texto emergentes.

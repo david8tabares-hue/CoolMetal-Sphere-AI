@@ -1154,3 +1154,58 @@ html.mode-auto .rune-option:hover:not([disabled]) { transform: translateY(-3px) 
 .streak-chip .fl { display: inline-block; animation: fxFlame .5s ease-in-out infinite alternate; }
 @keyframes fxFlame { from { transform: scale(1) rotate(-6deg); } to { transform: scale(1.25) rotate(6deg); } }
 html.mode-auto .toast-achievement, html.mode-auto .toast-info, html.mode-auto .toast-ok { display: none; } /* v1.10: sin avisos de texto en automático */
+
+/* =========================================================================
+   v1.11 · SOLO TEXTO ESENCIAL + APRENDIZAJE VISUAL (modo automático)
+   ========================================================================= */
+/* Menú y registro: sin frases de relleno */
+html.mode-auto .tagline, html.mode-auto .menu-disclaimer, html.mode-auto #continue-info, html.mode-auto .menu-subtitle { display: none; }
+html.mode-auto #screen-setup .field-note, html.mode-auto #screen-setup .eyebrow, html.mode-auto .grade-desc, html.mode-auto .grade-comp { display: none; }
+/* Juego: sin títulos de desafío, rango, nombres de hechizo ni etiquetas de runas */
+html.mode-auto .challenge .ch-title, html.mode-auto .hud-rank, html.mode-auto .hud-grade .rank-sep, html.mode-auto .spell-label, html.mode-auto .hs-label,
+html.mode-auto .fx-stamp-sub, html.mode-auto #intro-mission, html.mode-auto .intro-mission, html.mode-auto .subtitle { display: none !important; }
+/* Tras responder: solo la tarjeta de aprendizaje */
+html.mode-auto .ch-feedback.has-learn > p { display: none !important; }
+html.mode-auto .ch-feedback.has-learn { padding: 12px 16px; }
+/* Final y derrota sin párrafos */
+html.mode-auto .ending-lead, html.mode-auto .defeat-lead { display: none; }
+/* Resultados: resumen visual; el detalle solo al pedirlo */
+html.mode-auto .results-head .eyebrow, html.mode-auto .results-lead, html.mode-auto .results-head .score-big, html.mode-auto .results-content > .disclaimer,
+html.mode-auto .results-grid > section:first-child, html.mode-auto .results-actions [data-action="results-csv"], html.mode-auto .badge-list small { display: none; }
+html.mode-auto body:not(.show-review) .review-section { display: none; }
+html.mode-auto .results-grid { grid-template-columns: 1fr; max-width: 720px; margin-inline: auto; }
+
+/* Tarjetas de aprendizaje */
+.learn { display: grid; gap: 8px; }
+.learn-idea, .learn-answer { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 14px; border-radius: 16px; border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink); font-family: var(--font-display); font-weight: 600; font-size: clamp(1.05rem, 2vw, 1.3rem); animation: fxPopIn .45s cubic-bezier(.2, .9, .3, 1.5) both; }
+.learn-ok .learn-idea { background: #145C46; color: #EFFFF8; justify-content: center; }
+.learn-hint .learn-idea { background: #5B3A0E; color: #FFF3D6; }
+.learn-answer { background: #145C46; color: #EFFFF8; }
+.li-ico { font-size: 1.6em; flex: none; animation: fxBulb 1.4s ease-in-out infinite; }
+@keyframes fxBulb { 0%, 100% { transform: none; filter: drop-shadow(0 0 0 #FFD76A); } 50% { transform: scale(1.18) rotate(-8deg); filter: drop-shadow(0 0 10px #FFD76A); } }
+.learn-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.learn-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--toon-panel-2); border: 3px solid var(--ink);
+  opacity: 0; animation: fxStepIn .5s cubic-bezier(.2, .9, .3, 1.4) forwards; font-size: clamp(.98rem, 1.8vw, 1.12rem); }
+.learn-steps b { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--toon-yellow); color: #2A1A00; border: 3px solid var(--ink);
+  font-family: var(--font-display); }
+@keyframes fxStepIn { 0% { opacity: 0; transform: translateX(-30px) scale(.9); } 100% { opacity: 1; transform: none; } }
+
+/* Resumen visual de resultados */
+.results-hero { text-align: center; margin: 8px auto 18px; }
+.rh-stars { display: flex; justify-content: center; gap: 10px; }
+.rh-star { font-size: clamp(3.4rem, 10vw, 5.5rem); line-height: 1; color: #3A3F6A; -webkit-text-stroke: 4px #1A1424; paint-order: stroke fill; animation: fxStarIn .6s cubic-bezier(.2, .9, .3, 1.6) both; }
+.rh-star.on { color: #FFC93C; text-shadow: 0 0 30px rgba(255, 201, 60, .8); }
+.rh-star:nth-child(2) { font-size: clamp(4.2rem, 12vw, 6.8rem); }
+@keyframes fxStarIn { 0% { transform: scale(0) rotate(-180deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.rh-score-line { margin: 6px 0 0; font-family: var(--font-display); }
+.rh-score { font-size: clamp(3rem, 9vw, 5rem); font-weight: 700; color: #fff; -webkit-text-stroke: 3px #1A1424; paint-order: stroke fill; text-shadow: 0 6px 0 #1A1424; }
+.rh-of { font-size: 1.4rem; color: var(--text-dim); }
+.rh-correct { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.4rem; color: #6EE7B7; }
+.rh-crystals { display: flex; justify-content: center; gap: 14px; }
+.rh-crystal { width: 44px; height: 66px; opacity: 0; animation: fxPopIn .5s cubic-bezier(.2, .9, .3, 1.6) forwards; }
+.rh-crystal svg { width: 100%; height: 100%; }
+.rh-crystal.on svg { filter: drop-shadow(0 0 10px #fff); animation: fxCrystalWin 2.4s ease-in-out infinite 2.5s; }
+.rh-crystal:not(.on) { filter: grayscale(1) brightness(.6); }
+html.mode-auto .grade-diff { display: none; }
+html.mode-auto .challenge:has(.learn-fail) .ch-visual, html.mode-auto .challenge:has(.learn-fail) .rune-option:not(.is-solution):not(.is-right):not(.is-wrong) { display: none; } /* v1.11: espacio para la solución paso a paso */

@@ -226,6 +226,28 @@
       h('button', { type: 'button', className: 'btn-magic', dataset: { action: 'menu' }, text: 'Regresar al menú' })
     ]);
 
+    // v1.11 · Resumen visual (modo automático): estrellas, puntos, cristales y barras por materia
+    if (document.documentElement.classList.contains('mode-auto')) {
+      var stars = t.score >= 850 ? 3 : (t.score >= 550 ? 2 : (t.score >= 250 ? 1 : 0));
+      var starRow = h('div', { className: 'rh-stars', 'aria-label': stars + ' de 3 estrellas' });
+      for (var si = 0; si < 3; si++) { var st = h('span', { className: 'rh-star' + (si < stars ? ' on' : ''), text: '★' }); st.style.animationDelay = (0.5 + si * 0.35) + 's'; starRow.appendChild(st); }
+      var crow = h('div', { className: 'rh-crystals' });
+      C.crystalOrder.forEach(function (c, i) {
+        var on = t.crystalStates ? t.crystalStates[c] === 'active' : i < t.activeCrystals;
+        var ci = h('span', { className: 'rh-crystal' + (on ? ' on' : ''), html: RS.Art.crystalIcon(C.crystals[c].color, on ? 'active' : 'inactive') });
+        ci.style.animationDelay = (1.6 + i * 0.2) + 's'; crow.appendChild(ci);
+      });
+      var num = h('span', { className: 'rh-score', text: '0' });
+      container.appendChild(h('section', { className: 'results-hero' }, [
+        starRow,
+        h('p', { className: 'rh-score-line' }, [num, h('span', { className: 'rh-of', text: ' / 1000' })]),
+        h('p', { className: 'rh-correct', text: '✔ ' + t.correct + ' de 10' }),
+        crow
+      ]));
+      var t0 = null;
+      (function step(now) { if (!t0) t0 = now; var k = Math.min(1, (now - t0) / 1600); num.textContent = U.formatNumber(Math.round(t.score * (1 - Math.pow(1 - k, 3)))); if (k < 1 && num.isConnected) requestAnimationFrame(step); })(performance.now());
+      if (stars >= 2 && RS.FX && RS.FX.confetti) setTimeout(function () { RS.FX.confetti(stars === 3 ? 160 : 80); }, 1500);
+    }
     container.appendChild(h('header', { className: 'results-head outcome-' + t.outcome }, [
       h('p', { className: 'eyebrow', text: 'Informe de la misión' }),
       h('h2', { id: 'results-title', className: 'results-title', text: heading }),

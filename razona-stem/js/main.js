@@ -561,7 +561,7 @@
     var sub = $('intro-subtitle');
     sub.textContent = '';
     function cls(n) { stage.classList.add('i-' + n); }
-    function say(t) { sub.textContent = prefs.subtitles ? t : ''; }
+    function say(t) { sub.textContent = prefs.subtitles && !auto() ? t : ''; }
     var steps = [
       { at: 0, fn: function () { cls(1); say('Hogwarts, medianoche.'); } },
       { at: 1000, fn: function () { cls(2); } },
@@ -727,6 +727,43 @@
       el.textContent = U.formatNumber(Math.round(from + (to - from) * e));
       if (k < 1 && el.dataset.v === String(to)) requestAnimationFrame(step);
     })(t0);
+  }
+
+  /* v1.11 · Enseñanza visual (modo automático): en lugar de párrafos,
+     una idea clave (💡), una pista corta o la solución en pasos numerados
+     que aparecen uno a uno. Solo lo esencial. */
+  function steps(text) {
+    return String(text || '').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ0-9¿¡(])/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4);
+  }
+  function learnCard(kind, q) {
+    var card = h('div', { className: 'learn learn-' + kind, 'aria-live': 'polite' });
+    if (kind === 'ok') {
+      card.appendChild(h('p', { className: 'learn-idea' }, [h('span', { className: 'li-ico', text: '💡' }), h('span', { text: q.concept.replace(/\.$/, '') })]));
+    } else if (kind === 'hint') {
+      card.appendChild(h('p', { className: 'learn-idea' }, [h('span', { className: 'li-ico', text: '🔎' }), h('span', { text: q.hint })]));
+    } else {
+      var ol = h('ol', { className: 'learn-steps' });
+      steps(q.explanation).forEach(function (t, i) {
+        var li = h('li', null, [h('b', { text: String(i + 1) }), h('span', { text: t })]);
+        li.style.animationDelay = (0.5 + i * 1.1) + 's';
+        ol.appendChild(li);
+      });
+      card.appendChild(ol);
+    }
+    return card;
+  }
+  function addLearn(kind, q) {
+    if (!auto()) return;
+    var fb = $('ch-feedback'); if (!fb) return;
+    var old = fb.querySelector('.learn'); if (old) old.parentNode.removeChild(old);
+    var card = learnCard(kind, q);
+    var cont = fb.querySelector('.btn-continue');
+    fb.insertBefore(card, fb.firstChild);
+    fb.classList.add('has-learn');
+    if (kind === 'fail') { var opt = document.querySelector('#stage-center .rune-option.is-solution, #stage-center .rune-option.is-right'); if (opt) RS.FX.shockwave(opt, '#34D399'); }
+    setTimeout(function () { if (card.isConnected) card.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
+    if (kind === 'fail') steps(q.explanation).forEach(function (_, i) { setTimeout(function () { if (card.isConnected) card.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 700 + i * 1100); });
+    return card;
   }
 
   /* v1.10: un rayo mágico sale de la varita (o del borde) y golpea la respuesta elegida */
@@ -1151,7 +1188,8 @@
   /* v1.10: en automático, solo la primera frase de las dos primeras líneas */
   function firstSentence(t) { var m = String(t).match(/^.*?[.!?…»](\s|$)/); return m ? m[0].trim() : String(t); }
   function showDialogue(lines, onDone, onShow) {
-    if (auto()) lines = lines.slice(0, 2).map(function (l) { return { who: l.who, text: firstSentence(l.text) }; });
+    // v1.11: en automático no hay diálogos de relleno; el cartel de la sala da el contexto
+    if (auto()) { closePanel(); setTimeout(onDone, 350); return; }
     var center = $('stage-center');
     var i = 0;
     pauseClock();
@@ -1503,6 +1541,7 @@
     fb.appendChild(h('p', null, [h('strong', { text: 'Concepto: ' }), q.concept]));
     fb.appendChild(h('p', null, [h('strong', { text: 'Razonamiento: ' }), q.explanation]));
     addContinue(fb);
+    addLearn('ok', q);
     announce('Respuesta correcta. ' + res.points + ' puntos.');
   }
 
@@ -1538,6 +1577,7 @@
     fb.appendChild(h('p', null, [h('strong', { text: 'Pista conceptual: ' }), q.concept]));
     fb.appendChild(h('p', { className: 'fb-self', text: RS.Characters.get(s.characterId).name.split(' ')[0] + ' piensa: «' + SELF_TALK[s.characterId] + '»' }));
     if (q.category === 'final') fb.appendChild(h('p', { className: 'fb-voice', text: 'Dumbledore: «Cada error puede mostrarte una nueva forma de comprender el problema.»' }));
+    addLearn('hint', q);
   }
 
   function onFailed(q, p, res) {
@@ -1571,13 +1611,16 @@
     fb.appendChild(h('p', { className: 'fb-voice', text: 'Dumbledore: «Cada error puede mostrarte una nueva forma de comprender el problema.»' }));
     if (q.category === 'final' && fresh) counterAttack();
     addContinue(fb);
+    addLearn('fail', q);
   }
 
   function addContinue(fb) {
     var cont = h('button', { type: 'button', className: 'btn-magic btn-primary btn-continue', text: 'Continuar' });
     cont.addEventListener('click', onContinue);
     fb.appendChild(cont);
-    autoAdvance(cont, /is-failed/.test(fb.className) ? 9 : 2.8);
+    var cq = G.currentQuestion();
+    // fallo: tiempo para ver cada paso de la solución; acierto: lo justo para leer la idea clave
+    autoAdvance(cont, /is-failed/.test(fb.className) ? Math.min(13, 3 + steps(cq ? cq.explanation : '').length * 2.2) : 3.6);
     ui.busy = false;
     setTimeout(function () { cont.focus({ preventScroll: true }); cont.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
   }
@@ -1994,6 +2037,7 @@
      Resultados
      ====================================================================== */
   function showResults(record, fromTeacher) {
+    document.body.classList.remove('show-review');
     ui.fromTeacher = !!fromTeacher;
     ui.viewRecord = record;
     RS.Results.render($('results-content'), record, { fromTeacher: fromTeacher });
@@ -2102,6 +2146,7 @@
       case 'spellbook': if (G.session && RS.State.isPlaying()) openDialog('spellbook'); break;
       case 'powers': if (G.session && RS.State.isPlaying()) openDialog('powers'); else toast('Los poderes están disponibles durante la aventura.', 'info'); break;
       case 'results-review':
+        document.body.classList.add('show-review');
         var list = $('review-list');
         if (list) { list.querySelectorAll('details').forEach(function (d) { d.open = true; }); list.scrollIntoView({ behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); var f = list.querySelector('summary'); if (f) f.focus({ preventScroll: true }); }
         break;
