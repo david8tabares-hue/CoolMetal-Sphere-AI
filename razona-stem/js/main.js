@@ -23,7 +23,7 @@
     BOOT: 'screen-boot', MAIN_MENU: 'screen-menu', PLAYER_SETUP: 'screen-setup', CHARACTER_SELECTION: 'screen-characters',
     INTRO: 'screen-intro', GREAT_HALL: 'screen-game', LIBRARY: 'screen-game', POTIONS: 'screen-game', FORBIDDEN_FOREST: 'screen-game',
     ROOM_OF_REQUIREMENT: 'screen-game', ART_GALLERY: 'screen-game', FINAL_BATTLE: 'screen-game', ENDING: 'screen-ending', EXPIRED: 'screen-expired', DEFEATED: 'screen-defeat',
-    RESULTS: 'screen-results', TEACHER_MODE: 'screen-teacher'
+    RESULTS: 'screen-results'
   };
   var ROOM_SCENE = { GREAT_HALL: 'great-hall', LIBRARY: 'library', POTIONS: 'potions', FORBIDDEN_FOREST: 'forest', ROOM_OF_REQUIREMENT: 'room', ART_GALLERY: 'gallery', FINAL_BATTLE: 'chamber' };
   var AMBIENT = { menu: 'dust', 'great-hall': 'candles', library: 'dust', potions: 'bubbles', forest: 'fireflies', room: 'sparks', chamber: 'spores' };
@@ -265,7 +265,6 @@
       case 'EXPIRED': setScene('menu'); break;
       case 'DEFEATED': renderDefeat(); break;
       case 'RESULTS': setScene('menu'); break;
-      case 'TEACHER_MODE': setScene('menu'); RS.Teacher.render($('teacher-root')); focusFirst($('screen-teacher')); break;
     }
     updateMusic();
   });
@@ -739,6 +738,19 @@
       el.textContent = U.formatNumber(Math.round(from + (to - from) * e));
       if (k < 1 && el.dataset.v === String(to)) requestAnimationFrame(step);
     })(t0);
+  }
+
+  /* v1.14 · Minijuegos de respuesta (modo automático).
+     Las mismas 4 opciones, presentadas como juego según lo que quepa:
+     burbujas que flotan (respuestas cortas), blancos que se mueven
+     (medianas) o cartas que se voltean (largas). En el duelo final,
+     siempre blancos: el hechizo apunta a Voldemort. */
+  function playStyle(q, index) {
+    var longest = Math.max.apply(null, (q.options || []).map(function (o) { return String(o.text).length; }));
+    if (q.category === 'final' && longest <= 26) return { kind: 'targets', tip: '🎯 ¡Apunta tu hechizo al blanco correcto!' };
+    if (longest <= 12) return index % 2 ? { kind: 'bubbles', tip: '🫧 ¡Revienta la burbuja correcta!' } : { kind: 'targets', tip: '🎯 ¡Dale al blanco correcto!' };
+    if (longest <= 26) return { kind: 'targets', tip: '🎯 ¡Dale al blanco correcto!' };
+    return { kind: 'cards', tip: '🃏 ¡Elige la carta mágica correcta!' };
   }
 
   /* v1.11 · Enseñanza visual (modo automático): en lugar de párrafos,
@@ -1463,6 +1475,8 @@
       onPick: function (id) { if (auto() && !ui.busy) { ui.busy = true; spellTo(comp.el.querySelector('.rune-option[data-id="' + id + '"]'), function () { ui.busy = false; if (ui.comp === comp) onConfirm(); }); } }
     });
     ui.comp = comp; ui.compQuestion = q.id;
+    // v1.14: en automático la respuesta es un minijuego, no un examen
+    var play = auto() ? playStyle(q, s.currentIndex) : null;
     if (auto()) [0, 1, 2, 3].forEach(function (i) { setTimeout(function () { RS.Audio.play('pop'); }, 250 + i * 90); });
     var visual = RS.Visuals.render(q);
     var article = h('article', { className: 'challenge panel-ornate appear' + (isFinal ? ' combat' : '') + ' cat-' + q.category, 'aria-labelledby': 'ch-title' }, [
@@ -1480,6 +1494,11 @@
       h('div', { className: 'ch-actions' }, [attemptsEl, confirm]),
       feedback
     ]);
+    if (play) {
+      article.classList.add('play-' + play.kind);
+      var ans = article.querySelector('.ch-answer');
+      if (ans) ans.insertBefore(h('p', { className: 'play-tip', 'aria-hidden': 'true', text: play.tip }), ans.firstChild);
+    }
     center.appendChild(article);
     confirm.addEventListener('click', onConfirm);
     // restaurar ayudas ya usadas (tras recargar)
@@ -2157,7 +2176,6 @@
       case 'choose-character': ui.charMode = 'browse'; RS.State.go('CHARACTER_SELECTION'); break;
       case 'help': openDialog('help'); break;
       case 'leaderboard': openDialog('leaderboard'); break;
-      case 'teacher': RS.State.go('TEACHER_MODE'); break;
       case 'settings': openDialog('settings'); break;
       case 'credits': openDialog('credits'); break;
       case 'menu': RS.State.go('MAIN_MENU'); break;

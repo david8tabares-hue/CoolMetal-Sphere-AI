@@ -15,6 +15,15 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 1.14
+
+- **Sin modo docente**: se eliminaron su botón, su pantalla y su código. El historial y el «Salón de la fama» siguen funcionando.
+- **Responder es jugar, no un examen** (modo Automático): las 4 opciones se presentan como minijuegos que se eligen según el largo de las respuestas:
+  - 🫧 **Burbujas** que flotan en una pecera (respuestas cortas): la correcta revienta en verde.
+  - 🎯 **Blancos** que se balancean (respuestas medianas y el duelo final): tu rayo mágico golpea la diana.
+  - 🃏 **Cartas mágicas** que se voltean al aparecer (respuestas largas).
+- En móvil, dibujo y opciones más compactos para que todo quepa en pantalla.
+
 ## Novedades de la versión 1.13 — STEAM
 
 - **De STEM a STEAM**: se suman las **Artes**. Nueva sala, la **Galería de los Retratos** (guardiana: Luna Lovegood), con un **quinto cristal** (rosa) y un escenario propio: cuadro con el rectángulo áureo, bloques de color, mandala simétrico, notas musicales, caballete y rueda de colores.
@@ -196,7 +205,7 @@ Tras cualquier cambio, abre `tests/test-runner.html`: debe indicar **TODAS SUPER
 - Solo se pide un **alias**. El juego rechaza alias con aspecto de correo o de número de teléfono/identificación. No se solicitan contraseñas ni datos personales.
 - Los datos se guardan en el **LocalStorage de este navegador** (claves `razonaStem.v1.*`, `schemaVersion: 1`): preferencias, partida en curso, resultados e insignias.
 - **Política de conservación**: se guardan como máximo **100 resultados**; al superar ese número se eliminan automáticamente los más antiguos. El salón de la fama muestra solo partidas en modo normal.
-- El navegador o el usuario pueden borrar el almacenamiento local en cualquier momento: **no se garantiza la conservación permanente**. Exporta los resultados (CSV) o un respaldo (JSON, en el modo docente) si necesitas conservarlos.
+- El navegador o el usuario pueden borrar el almacenamiento local en cualquier momento: **no se garantiza la conservación permanente**. Exporta los resultados (CSV) o un respaldo (JSON, en el modo docente (eliminado en v1.14)) si necesitas conservarlos.
 - Si LocalStorage no está disponible (p. ej. navegación privada estricta), la partida funciona en memoria y el menú muestra un aviso.
 - La puntuación se calcula de forma determinista en el navegador. Una aplicación sin servidor **no puede impedir** que alguien manipule los datos con las herramientas del navegador.
 
@@ -219,7 +228,7 @@ Abre `tests/test-runner.html` (doble clic). Ejecuta 122 pruebas automáticas del
 - La clasificación por cursos y el banco de 75 preguntas son una **propuesta pedagógica inicial sin validación curricular oficial**.
 - Los resultados de una partida de diez preguntas no son un diagnóstico de inteligencia ni una calificación oficial.
 - El salón de la fama es local a cada navegador; no existe clasificación compartida entre dispositivos.
-- Todas las preguntas se presentan como opción múltiple. Los componentes interactivos anteriores (cerradura, ordenamiento, laboratorio, balanza, circuito, laberinto, gráfica) siguen en `js/interactions.js` y probados, disponibles para ampliar el banco; el laberinto se puede probar en el *Laboratorio de componentes* del modo docente.
+- Todas las preguntas se presentan como opción múltiple. Los componentes interactivos anteriores (cerradura, ordenamiento, laboratorio, balanza, circuito, laberinto, gráfica) siguen en `js/interactions.js` y probados, disponibles para ampliar el banco; el laberinto se puede probar en el *Laboratorio de componentes* del modo docente (eliminado en v1.14).
 - Los efectos de los puntos interactivos usan `color-mix()` de CSS (navegadores de 2023 en adelante); en navegadores más antiguos el juego funciona, pero esos brillos se ven sin color.
 - Pruebas pendientes en dispositivos reales (tabletas, móviles táctiles), con lectores de pantalla y de impresión física: ver `docs/testing-report.md`.
 

@@ -486,3 +486,69 @@ html.mode-auto .hotspot.is-active { animation: fxRunePulse 1.1s ease-in-out infi
 @keyframes fxDance { 0%, 100% { transform: none; } 25% { transform: translateY(-10%) rotate(-10deg); } 50% { transform: scale(1.06, .94); } 75% { transform: translateY(-10%) rotate(10deg); } }
 @media (max-width: 640px) { .rh-dancer { width: 90px; height: 190px; } }
 .ec-4 { right: 26px; top: 26px; } /* v1.13: quinto cristal (Artes) */
+
+/* =========================================================================
+   v1.14 · MINIJUEGOS DE RESPUESTA (modo automático)
+   ========================================================================= */
+.play-tip { margin: 0 0 10px; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: #FFE08A;
+  text-shadow: 0 2px 0 #1A1424; animation: fxTipBounce 1.6s ease-in-out infinite; }
+@keyframes fxTipBounce { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+.challenge[class*="play-"] .rune-key { display: none; }
+
+/* ---- Burbujas: flotan por una pecera mágica; tócala para reventarla ---- */
+.challenge.play-bubbles .rune-group { position: relative; display: block; height: clamp(250px, 38vh, 330px); border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 120%, rgba(56, 189, 248, .25), transparent 70%); }
+.challenge.play-bubbles .rune-option { position: absolute; width: clamp(104px, 21vw, 140px); aspect-ratio: 1; border-radius: 50%; padding: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .85) 0 8%, rgba(186, 230, 253, .35) 9% 45%, rgba(56, 189, 248, .25) 70%, rgba(14, 116, 144, .55));
+  border: 3px solid rgba(255, 255, 255, .7); box-shadow: inset 0 -8px 18px rgba(14, 116, 144, .6), 0 6px 0 rgba(10, 8, 20, .5); }
+.challenge.play-bubbles .rune-option .rune-text { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 2.6vw, 1.45rem); color: #fff; text-shadow: 0 2px 0 #0C4A6E; }
+.challenge.play-bubbles .rune-option .rune-glyph { width: 30px; height: 30px; font-size: .8rem; }
+.challenge.play-bubbles .rune-option:nth-child(1) { left: 4%; top: 6%; }
+.challenge.play-bubbles .rune-option:nth-child(2) { left: 56%; top: 2%; }
+.challenge.play-bubbles .rune-option:nth-child(3) { left: 16%; top: 50%; }
+.challenge.play-bubbles .rune-option:nth-child(4) { left: 64%; top: 48%; }
+.challenge.play-bubbles.appear .rune-option:not(.is-right):not(.is-wrong) {
+  animation: fxOptIn .45s cubic-bezier(.2, .9, .3, 1.4) backwards, fxBubbleFloat 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 90ms + 250ms), calc(var(--i, 0) * -.8s); }
+@keyframes fxBubbleFloat { 0%, 100% { translate: 0 0; } 25% { translate: 10px -12px; } 50% { translate: -6px -20px; } 75% { translate: -12px -6px; } }
+.challenge.play-bubbles .rune-option.is-right { animation: fxBubblePop .7s cubic-bezier(.2, .9, .3, 1.4) forwards; }
+@keyframes fxBubblePop { 0% { transform: scale(1); } 40% { transform: scale(1.35); filter: brightness(1.6); } 100% { transform: scale(1.12); background: radial-gradient(circle, #34D399, #047857); } }
+.challenge.play-bubbles .rune-option.is-wrong { animation: fxBubbleSad .6s ease-out forwards; }
+@keyframes fxBubbleSad { 0% { transform: none; } 30% { transform: scale(.85, 1.1); } 60% { transform: scale(1.05, .9); } 100% { transform: scale(.92); opacity: .65; } }
+
+/* ---- Blancos: dianas que se balancean; tu rayo las golpea ---- */
+.challenge.play-targets .rune-option { border-radius: 999px; }
+.challenge.play-targets .rune-option .rune-glyph { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #1A1424;
+  background: radial-gradient(circle, #FFF 0 14%, #E11D48 15% 34%, #FFF 35% 54%, #E11D48 55% 74%, #FFF 75%); }
+.challenge.play-targets .rune-option .rune-glyph > * { display: none; }
+.challenge.play-targets .rune-option .rune-text { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.05rem, 2.2vw, 1.3rem); }
+.challenge.play-targets.appear .rune-option:not(.is-right):not(.is-wrong) {
+  animation: fxOptIn .45s cubic-bezier(.2, .9, .3, 1.4) backwards, fxTargetSway 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * 90ms + 250ms), calc(var(--i, 0) * -.65s); }
+@keyframes fxTargetSway { from { translate: -10px 0; } to { translate: 10px 0; } }
+.challenge.play-targets .rune-option.is-right .rune-glyph { animation: fxBullseye .6s ease-out; }
+@keyframes fxBullseye { 0% { transform: scale(1); } 30% { transform: scale(1.5) rotate(20deg); filter: brightness(2); } 100% { transform: none; } }
+
+/* ---- Cartas: se voltean al aparecer; elige la carta mágica ---- */
+.challenge.play-cards .rune-group { perspective: 900px; }
+.challenge.play-cards .rune-option { border-radius: 18px; background: linear-gradient(150deg, #4C1D95, #1E1B4B); border: 3px solid #1A1424;
+  box-shadow: 0 5px 0 #1A1424, inset 0 0 0 4px rgba(255, 201, 60, .45); }
+.challenge.play-cards.appear .rune-option:not(.is-right):not(.is-wrong) { animation: fxCardFlip .7s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(var(--i, 0) * 140ms + 200ms); }
+@keyframes fxCardFlip { 0% { transform: rotateY(180deg) scale(.8); filter: brightness(.3); } 60% { filter: brightness(.3); } 100% { transform: none; filter: none; } }
+.challenge.play-cards .rune-option.is-right { animation: fxCardWin .8s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes fxCardWin { 0% { transform: none; } 50% { transform: rotateY(360deg) scale(1.08); } 100% { transform: none; } }
+
+@media (max-width: 640px) {
+  .challenge.play-bubbles .rune-group { height: 300px; }
+  .challenge.play-bubbles .rune-option:nth-child(2) { left: 52%; }
+  .challenge.play-bubbles .rune-option:nth-child(4) { left: 56%; }
+}
+@media (max-width: 640px) {
+  html.mode-auto .ch-visual svg { max-height: 130px; width: auto; max-width: 100%; margin-inline: auto; display: block; }
+  html.mode-auto .ch-question { font-size: 1.05rem; }
+  .challenge.play-bubbles .rune-group { height: 230px; }
+  .challenge.play-bubbles .rune-option { width: 92px; }
+  .challenge.play-bubbles .rune-option .rune-text { font-size: 1.05rem; }
+  .challenge.play-bubbles .rune-option .rune-glyph { width: 24px; height: 24px; }
+}
