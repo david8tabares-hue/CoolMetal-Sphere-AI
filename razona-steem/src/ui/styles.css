@@ -532,3 +532,53 @@ body.showcase-on .integrity { top: 168px; }
 
 body.showcase-on #hud .mission, body.showcase-on #hud .minimap, body.showcase-on .integrity { top: 196px; }
 body.showcase-on #hud .perf { top: auto !important; }
+
+/* ═══ v0.6 — momento de misión que se encoge hacia el recuadro ═══ */
+.objcard { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 48; pointer-events: none; text-align: center; min-width: min(560px, 90vw); padding: 26px 34px 24px; border-radius: 22px; background: linear-gradient(160deg, rgba(18,28,58,.96), rgba(8,12,24,.96)); border: 1px solid rgba(0,229,255,.45); box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 6px rgba(0,229,255,.06), inset 0 1px 0 rgba(255,255,255,.08); animation: ocIn .7s cubic-bezier(.2,1.3,.35,1) both; overflow: hidden; }
+.objcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.12) 45%, transparent 60%); transform: translateX(-100%); animation: ocShine 1.4s .35s ease-out forwards; }
+@keyframes ocIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-2deg); filter: blur(6px); } 60% { opacity: 1; filter: blur(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes ocShine { to { transform: translateX(100%); } }
+.objcard .oc-eyebrow { font-family: var(--mono); font-size: .72em; letter-spacing: .28em; color: var(--cyan); }
+.objcard .oc-done { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.05em; letter-spacing: .06em; color: #3ddc97; }
+.objcard .oc-check { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #3ddc97; color: #06121a; animation: ocPop .5s .15s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes ocPop { from { transform: scale(0) rotate(-90deg); } }
+.objcard .oc-step { margin-top: 12px; font-family: var(--mono); font-size: .8em; letter-spacing: .3em; color: #FF8A34; }
+.objcard .oc-title { margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.4vw, 36px); line-height: 1.15; color: #fff; text-wrap: balance; text-shadow: 0 4px 24px rgba(0,229,255,.25); }
+.objcard .oc-keys { margin-top: 14px; display: flex; gap: 8px; justify-content: center; }
+.objcard .oc-keys kbd { font-family: var(--mono); font-size: .85em; padding: 5px 12px; border-radius: 8px; background: rgba(255,138,52,.15); border: 1px solid rgba(255,138,52,.5); color: #ffb37a; }
+.objcard.complete { border-color: rgba(61,220,151,.55); }
+.banner { display: none !important; }
+
+/* recuadro de misión compacto: solo el paso actual; la lista completa al pasar el ratón */
+#hud .mission { min-width: 0; width: min(330px, 62vw); }
+#hud .mission .mdots { display: flex; gap: 4px; margin: 6px 0 2px; }
+#hud .mission .mdots i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); transition: background .4s; }
+#hud .mission .mdots i.done { background: #3ddc97; } #hud .mission .mdots i.now { background: #FF8A34; }
+#hud .mission .steps li:not(.now) { display: none; }
+#hud .mission:hover .steps li { display: flex; }
+#hud .mission .steps li.now { font-size: .95em; }
+#hud .mission.absorb { animation: absorb .6s ease-out; }
+@keyframes absorb { 0% { box-shadow: 0 0 0 0 rgba(0,229,255,.7); transform: scale(1.04); } 100% { box-shadow: 0 0 0 18px rgba(0,229,255,0); transform: scale(1); } }
+.flychip { position: fixed; z-index: 47; pointer-events: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(12,16,28,.92); border: 1px solid rgba(242,163,58,.7); color: #ffd9a1; font-weight: 700; font-size: .88em; white-space: nowrap; box-shadow: 0 0 24px rgba(242,163,58,.45); }
+.flychip .fc-ico { color: #F2A33A; }
+/* barras cinematográficas al empezar */
+body::before, body::after { content: ""; position: fixed; left: 0; right: 0; height: 0; background: #05070d; z-index: 46; transition: height .55s cubic-bezier(.6,0,.2,1); pointer-events: none; }
+body::before { top: 0; } body::after { bottom: 0; }
+body.cine::before, body.cine::after { height: 9vh; }
+.reduce-motion body::before, .reduce-motion body::after { transition: none; }
+/* gradación de color cálida (hora dorada) */
+#tint.day { background: linear-gradient(135deg, rgba(255,214,150,.10), transparent 45%, rgba(60,90,200,.08)), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,10,30,.28) 100%); }
+/* menú: entrada escalonada y brillo del logotipo */
+.menu-card > * { animation: panelIn .6s both; }
+.menu-card > *:nth-child(2) { animation-delay: .08s; } .menu-card > *:nth-child(3) { animation-delay: .16s; } .menu-card > *:nth-child(4) { animation-delay: .24s; }
+.logo .l1 { position: relative; background: linear-gradient(100deg, #fff 40%, #bff8ff 50%, #fff 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: logoShine 5s ease-in-out infinite; }
+.logo .l1 span { background: linear-gradient(100deg, #00E5FF 40%, #e6fdff 50%, #00E5FF 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: logoShine 5s ease-in-out infinite; }
+@keyframes logoShine { 0%, 60% { background-position: 100% 0; } 100% { background-position: -150% 0; } }
+.play-btn { position: relative; overflow: hidden; }
+.play-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-120%); animation: btnShine 3.2s 1s ease-in-out infinite; }
+@keyframes btnShine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.reduce-motion .logo .l1, .reduce-motion .logo .l1 span, .reduce-motion .play-btn::after { animation: none; }
+/* rendimiento: sin desenfoque de fondo sobre el lienzo animado (muy caro en iOS) */
+.panel, .modal, #hud .tools { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#hud .panel, #dialog, .hint-prompt, #hud .tools, .integrity { background: rgba(11,15,27,.94); }
+.modal { background: rgba(5,8,16,0.68); }

@@ -123,6 +123,17 @@ export class Ambient {
         ctx.drawImage(spr, s.x - r * 1.3, s.y - r * 0.8, r * 2.6, r * 1.6);
       }
     }
+    // motas de luz flotando (polvo iluminado por el sol)
+    if (v.P.details) {
+      ctx.save();
+      for (let i = 0; i < 16; i++) {
+        const sx = ((hash(i) * v.W + t * (8 + hash(i + 1) * 14) - v.cam.x * v.ppm * 0.3) % (v.W + 40) + v.W + 40) % (v.W + 40) - 20;
+        const sy = ((hash(i + 7) * v.H - t * (5 + hash(i + 2) * 8) - v.cam.z * v.ppm * 0.3) % (v.H + 40) + v.H + 40) % (v.H + 40) - 20;
+        const a = 0.18 + Math.sin(t * 1.3 + i) * 0.12, r = 1.2 + hash(i + 3) * 2.2;
+        ctx.fillStyle = `rgba(255,240,200,${Math.max(0, a)})`; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     for (const b of this.birds) {
       for (let i = 0; i < b.n; i++) {
         const s = v.toScreen(b.x - Math.sign(b.vx) * i * 1.4, b.z + (i % 2 ? 1 : -1) * i * 0.7, 14);

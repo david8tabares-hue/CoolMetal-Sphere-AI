@@ -99,8 +99,15 @@ export class Hud {
           h('div', { class: 'code' }, `${es ? 'MISIÓN' : 'MISSION'} 01 · ${L(m.def.title)}`),
           h('ol', { class: 'steps' }, ...steps.map((s, i) => h('li', { class: i < step ? 'done' : i === step ? 'now' : '' }, h('span', { class: 'dot' }, i < step ? '✓' : String(i + 1)), h('span', null, s)))),
           step < 4 ? h('div', { class: 'obj' }, this.objective()) : h('div', { class: 'obj' }, es ? '¡Misión completada!' : 'Mission complete!'));
-        if (this.lastStep !== undefined && step > this.lastStep) this.banner(step);
-        this.lastStep = step;
+        this.missionBox.prepend(h('div', { class: 'mdots', 'aria-hidden': 'true' }, ...steps.map((_, i) => h('i', { class: i < step ? 'done' : i === step ? 'now' : '' }))));
+        if (this.lastStep === undefined) {
+          // esperar a que se cierre cualquier panel (p. ej. «Cómo se juega») antes del momento de misión
+          if (this.game.modal || document.querySelector('.modal')) this.lastMissionKey = '';
+          else { if (step < 4) this.showObjective(step, steps[step], false); this.lastStep = step; }
+        } else {
+          if (step > this.lastStep) this.showObjective(step, steps[step] ?? '', true);
+          this.lastStep = step;
+        }
       } else {
         this.missionBox.append(h('div', { class: 'code' }, 'HISTORY PROTOCOL'), h('div', { class: 'title' }, i18n.lang === 'es' ? 'Exploración libre' : 'Free exploration'),
           h('div', { class: 'obj' }, i18n.lang === 'es' ? 'Visita la Central de Operaciones para elegir una investigación.' : 'Visit the Operations Centre to choose an investigation.'));
@@ -215,6 +222,52 @@ export class Hud {
   }
 
   /** Anuncio grande al completar un paso. */
+  /**
+   * Momento de misión: el objetivo aparece grande en el centro y, tras unos segundos,
+   * se encoge y vuela hasta su recuadro de la esquina (animación FLIP).
+   */
+  showObjective(step: number, text: string, justCompleted: boolean) {
+    const es = i18n.lang === 'es', done = step >= 4;
+    document.querySelectorAll('.objcard').forEach(e => e.remove());
+    const keys = [[es ? 'Flecha naranja' : 'Orange arrow'], ['E', 'Q'], ['Tab'], ['1–4']][Math.min(step, 3)] ?? [];
+    const el = h('div', { class: `objcard ${justCompleted ? 'complete' : ''}` },
+      justCompleted ? h('div', { class: 'oc-done' }, h('span', { class: 'oc-check' }, '✓'), done ? (es ? '¡MISIÓN COMPLETADA!' : 'MISSION COMPLETE!') : (es ? `¡PASO ${step} COMPLETADO!` : `STEP ${step} COMPLETE!`)) : h('div', { class: 'oc-eyebrow' }, es ? 'MISIÓN 01 · EL ASENTAMIENTO DESAPARECIDO' : 'MISSION 01 · THE VANISHED SETTLEMENT'),
+      !done ? h('div', { class: 'oc-step' }, `${es ? 'PASO' : 'STEP'} ${step + 1} / 4`) : '',
+      h('div', { class: 'oc-title' }, done ? (es ? 'Recorre la reconstrucción histórica' : 'Explore the historical reconstruction') : text.replace(/ · \d+\/\d+$/, '')),
+      !done ? h('div', { class: 'oc-keys' }, ...keys.map(k => h('kbd', null, k))) : '');
+    document.getElementById('ui')!.appendChild(el);
+    if (justCompleted) this.game.audio.success(); else this.game.audio.reveal();
+    const hold = this.game.settings.reduceMotion ? 1600 : 2600;
+    if (!justCompleted) { document.body.classList.add('cine'); setTimeout(() => document.body.classList.remove('cine'), hold + 500); }
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      const tr = this.missionBox.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const tx = tr.left + tr.width / 2 - (r.left + r.width / 2), ty = tr.top + tr.height / 2 - (r.top + r.height / 2);
+      const sc = Math.max(0.15, Math.min(tr.width / r.width, tr.height / r.height));
+      const anim = el.animate([
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${sc})`, opacity: 0.25 },
+      ], { duration: this.game.settings.reduceMotion ? 1 : 650, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+      anim.onfinish = () => { el.remove(); this.missionBox.classList.remove('absorb'); void this.missionBox.offsetWidth; this.missionBox.classList.add('absorb'); };
+    }, hold);
+  }
+
+  /** La pista recogida vuela hasta el recuadro de misión. */
+  flyToMission(x: number, y: number, label: string) {
+    const el = h('div', { class: 'flychip' }, h('span', { class: 'fc-ico' }, '◆'), label);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    document.getElementById('ui')!.appendChild(el);
+    const tr = this.missionBox.getBoundingClientRect();
+    const tx = tr.left + tr.width / 2 - x, ty = tr.top + tr.height / 2 - y;
+    const a = el.animate([
+      { transform: 'translate(-50%, -50%) scale(.6)', opacity: 0 },
+      { transform: 'translate(-50%, -120%) scale(1.05)', opacity: 1, offset: 0.25 },
+      { transform: 'translate(-50%, -120%) scale(1)', opacity: 1, offset: 0.5 },
+      { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(.3)`, opacity: 0.2 },
+    ], { duration: this.game.settings.reduceMotion ? 1 : 1300, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+    a.onfinish = () => { el.remove(); this.missionBox.classList.remove('absorb'); void this.missionBox.offsetWidth; this.missionBox.classList.add('absorb'); };
+  }
+
   banner(step: number) {
     const es = i18n.lang === 'es';
     const next = [es ? 'Encuentra las pistas' : 'Find the clues', es ? 'Conecta las pistas en el tablero' : 'Connect the clues on the board', es ? 'Responde el desafío' : 'Answer the challenge', es ? 'Recorre la reconstrucción' : 'Explore the reconstruction'][step - 1] ?? '';

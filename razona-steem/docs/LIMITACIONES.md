@@ -112,3 +112,19 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
 - **Fallas corregidas:** en móvil los controles táctiles tapaban la barra, el aviso y los diálogos;
   los botones superiores se encimaban con la lista de pasos; el aviso pedía «WASD» en pantallas
   táctiles; el indicador de FPS se estiraba en el modo concurso; huecos en el suelo al cargar zonas.
+
+## Cambio de versión 0.5 → 0.6
+
+- **Error corregido (iPhone/Safari):** «InvalidStateError: The database connection is closing». Safari
+  cierra la conexión de IndexedDB en segundo plano. Ahora el guardado se reconecta y reintenta solo,
+  las escrituras van en cola (no se pisan), se guarda además una copia en localStorage, se guarda al
+  pasar a segundo plano y nunca se muestra un error técnico. Verificado cerrando la conexión a la
+  fuerza en mitad de la partida.
+- **Momento de misión:** al empezar y al completar cada paso, el objetivo aparece grande en el centro
+  (con barras cinematográficas) y luego se encoge volando hasta su recuadro; el recuadro de misión es
+  compacto (paso actual + barra de progreso; lista completa al pasar el ratón).
+- **Más animación y acabado:** capa de luz (resplandores en terminales, balizas, farolas, IRIS,
+  pistas, criaturas y anomalía), motas de luz, gradación cálida, las pistas vuelan al recuadro al
+  recogerlas, logotipo y botón JUGAR con brillo animado, entrada escalonada del menú.
+- **Rendimiento:** se retiró el desenfoque de fondo de los paneles (muy costoso en iOS) y la capa de
+  luz se limita a las 14 luces más cercanas (desactivada en el perfil Rendimiento).

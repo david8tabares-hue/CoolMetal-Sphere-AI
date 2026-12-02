@@ -9,6 +9,7 @@ import { SECTORS, SPAWN_PX, TREES, toWorld, type SectorId } from '../world/Campu
 import { Ambient } from '../world/Ambient';
 import { Mobs } from '../world/Mobs';
 import { DrawCache } from '../render/Cache';
+import { drawLights, type Light } from '../render/Glow';
 import { Player2D } from '../player/Player2D';
 import { drawIris } from '../world/Sprites';
 import { AudioSystem } from '../systems/Audio';
@@ -67,6 +68,7 @@ export class Game {
   private seenQuestions = new Set<string>();
   userZoom = 1.9;
   private moveTime = 0;
+  private saveWarnT = -999;
   mobs!: Mobs;
   integrity = 100;
   private invuln = 0;
@@ -76,7 +78,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.5.0';
+  version = '0.6.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -192,6 +194,18 @@ export class Game {
     }
     v.drawn = ents.length;
     this.ambient.drawParticles(ctx);
+    // capa de luz (resplandores aditivos)
+    const lights: Light[] = this.campus.lights.slice();
+    if (this.mode !== 'menu') lights.push({ x: this.iris.x, z: this.iris.z, h: this.iris.h, color: '#00E5FF', r: 2.6, pulse: 1, a: 0.7 });
+    const ms = this.mission;
+    if (ms) {
+      if (ms.prog.reconstruction !== 'full') lights.push({ x: ms.anomalyPos.x, z: ms.anomalyPos.z, h: 1.5, color: '#ff2d55', r: 4.5, pulse: 1.5, a: 0.5 });
+      for (const e of ms.evidences) if (e.visible && !ms.prog.collected.includes(e.def.id)) lights.push({ x: e.pos.x, z: e.pos.z, h: 0.8, color: e.def.manipulated ? '#ff2d55' : '#F2A33A', r: 2.4, pulse: 1.2, a: 0.6 });
+      if (ms.recon.active) { const c = ms.recon.center; lights.push({ x: c.x, z: c.z + 12, h: 0.6, color: '#FF8A34', r: 5, pulse: 2, a: 0.6 }); }
+    }
+    if (this.mode === 'play') for (const m of this.mobs.list) lights.push({ x: m.x, z: m.z, h: m.kind === 'brute' ? 2 : 1.4, color: '#ff2d55', r: m.kind === 'brute' ? 3.6 : 2.2, pulse: 2, a: 0.65 });
+    if (this.player.action === 'scan') lights.push({ x: this.player.pos.x, z: this.player.pos.z, h: 1.4, color: '#00E5FF', r: 4, a: 0.8 });
+    if (v.profile !== 'performance') drawLights(ctx, v, lights, tt, 1);
     if (this.mode === 'map') this.mapView.drawWorld(ctx);
     // etiqueta de la reconstrucción (pantalla)
     v.screenTransform();
@@ -437,6 +451,8 @@ export class Game {
         if (!prog.collected.includes(eid)) {
           prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist();
           const e = this.mission!.evidences.find(x => x.def.id === eid)!;
+          const sp = this.v.toScreen(e.pos.x, e.pos.z, 1.2);
+          setTimeout(() => this.hud.flyToMission(sp.x, sp.y, `${eid} · ${L(e.def.title)}`), 350);
           this.ambient.sparks(e.pos.x, e.pos.z, 1, '#F2A33A'); this.ambient.floatText(this.player.pos.x, this.player.pos.z, 0, `+20 · ${eid}`, '#F2A33A');
         }
       },
@@ -672,7 +688,10 @@ export class Game {
     if (this.showcase) return; // el modo concurso nunca sobrescribe el expediente real
     this.state.player = { x: this.player.lastSafe.x, z: this.player.lastSafe.z, rot: this.player.facing };
     const ok = await this.save.save(this.state);
-    if (!ok) this.toast('Error de guardado: ' + this.save.lastError, 'warn');
+    if (!ok) {
+      console.warn('[save]', this.save.lastError);
+      if (this.elapsed - this.saveWarnT > 60) { this.saveWarnT = this.elapsed; this.toast(i18n.lang === 'es' ? 'No se pudo guardar en este dispositivo; se reintentará automáticamente' : 'Could not save on this device; retrying automatically', 'warn'); }
+    }
     return ok;
   }
 
@@ -684,6 +703,7 @@ export class Game {
     window.addEventListener('pointerdown', () => this.audio.unlock(), { once: true });
     window.addEventListener('keydown', () => this.audio.unlock(), { once: true });
     window.addEventListener('beforeunload', () => { if (this.mode === 'play') this.persist(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && this.mode === 'play') this.persist(); });
   }
 
   locText(x: Loc) { return L(x); }

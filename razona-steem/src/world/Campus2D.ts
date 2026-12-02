@@ -34,6 +34,8 @@ export class Campus2D {
   collision = new CollisionWorld();
   interactables: Interactable[] = [];
   entities: Entity[] = [];
+  /** Fuentes de luz para la capa de resplandor (x, z, altura, color, radio en m). */
+  lights: { x: number; z: number; h: number; color: string; r: number; pulse?: number }[] = [];
   nullUnlocked = false;
   perimeter: Vec2[];
   private perimPath: Path2D;
@@ -286,6 +288,7 @@ export class Campus2D {
       this.collision.add({ type: 'box', x: cx, z: cz, hw: L / 2, hd: Wd / 2, rot: a, tag: 'hub' });
     }
     const R = Wd * 0.75;
+    this.lights.push({ x: c.x, z: c.z, h: H + 1.6 + 4, color: '#00E5FF', r: 4, pulse: 0.6 });
     this.collision.add({ type: 'circle', x: c.x, z: c.z, r: R });
     this.entities.push({
       x: c.x, z: c.z + R, r: R + 6, dynamic: true,
@@ -377,6 +380,7 @@ export class Campus2D {
   addTerminal(id: Interactable['kind'], p: Vec2, color: string, label: { es: string; en: string }, sector: SectorId) {
     this.collision.add({ type: 'circle', x: p.x, z: p.z, r: 0.6 });
     this.interactables.push({ id, kind: id, pos: { ...p }, radius: 2.6, label, sector, enabled: true });
+    this.lights.push({ x: p.x, z: p.z, h: 2.1, color, r: 2.6, pulse: 1 });
     this.entities.push({
       x: p.x, z: p.z, r: 4, dynamic: true,
       draw: (ctx, t, v) => {
@@ -460,6 +464,7 @@ export class Campus2D {
     for (const [id, px, py] of beacons) {
       const w = toWorld(px, py), col = SECTOR_COLOR(id);
       this.collision.add({ type: 'circle', x: w.x, z: w.z, r: 0.25 });
+      this.lights.push({ x: w.x, z: w.z, h: 3.9, color: col, r: 2.4, pulse: 1 });
       this.entities.push({ x: w.x, z: w.z, r: 3, dynamic: true, draw: (ctx, t) => {
         ctx.beginPath(); ctx.rect(w.x - 0.12, w.z - 3.4 * K, 0.24, 3.4 * K); ink(ctx, '#4b4570', undefined, 2);
         const y = w.z - (3.9 + Math.sin(t * 2) * 0.15) * K, s = Math.abs(Math.cos(t * 1.5)) * 0.45 + 0.1;
@@ -482,6 +487,7 @@ export class Campus2D {
       const w = toWorld(px, py);
       if (!this.collision.isFree(w.x, w.z, 0.4)) continue;
       this.collision.add({ type: 'circle', x: w.x, z: w.z, r: 0.15 });
+      this.lights.push({ x: w.x + 0.35, z: w.z, h: 4.3, color: '#00E5FF', r: 1.5 });
       this.entities.push({ x: w.x, z: w.z, r: 3, draw: ctx => {
         ctx.beginPath(); ctx.rect(w.x - 0.08, w.z - 4.2 * K, 0.16, 4.2 * K); ink(ctx, '#4b4570', undefined, 2);
         ctx.beginPath(); ctx.roundRect(w.x - 0.2, w.z - 4.4 * K, 1.1, 0.35, 0.15); ink(ctx, C.cyan, undefined, 2);
