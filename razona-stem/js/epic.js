@@ -86,9 +86,11 @@
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'duel-svg'); svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('width', window.innerWidth); svg.setAttribute('height', window.innerHeight);
-    var gold = document.createElementNS(NS, 'path'), green = document.createElementNS(NS, 'path'), orb = document.createElementNS(NS, 'circle');
-    gold.setAttribute('class', 'beam beam-gold'); green.setAttribute('class', 'beam beam-green'); orb.setAttribute('class', 'clash-orb'); orb.setAttribute('r', '26');
-    svg.appendChild(green); svg.appendChild(gold); svg.appendChild(orb);
+    // brillo con trazos anchos semitransparentes (sin filtros: rápido y visible en móviles)
+    function mk(tag, cls) { var n = document.createElementNS(NS, tag); n.setAttribute('class', cls); svg.appendChild(n); return n; }
+    var greenGlow = mk('path', 'beam beam-green-glow'), goldGlow = mk('path', 'beam beam-gold-glow');
+    var green = mk('path', 'beam beam-green'), gold = mk('path', 'beam beam-gold');
+    var halo = mk('circle', 'clash-halo'), orb = mk('circle', 'clash-orb');
     $('fx-layer').appendChild(svg);
     if (RS.Audio) { RS.Audio.play('zap'); setTimeout(function () { RS.Audio.play('zap'); }, 120); }
     var t0 = performance.now(), dur = 2100;
@@ -105,10 +107,12 @@
       var e = k < 0.35 ? 0 : Math.min(1, (k - 0.35) / 0.45);
       var p = from + (clash - from) * (1 - Math.pow(1 - e, 3)) + Math.sin(now / 60) * 0.008;
       var cx = a.x + (b.x - a.x) * Math.min(1, p), cy = a.y + (b.y - a.y) * Math.min(1, p) - 18;
-      gold.setAttribute('d', jag(a.x, a.y, cx, cy));
-      green.setAttribute('d', jag(b.x, b.y, cx, cy));
-      orb.setAttribute('cx', cx.toFixed(0)); orb.setAttribute('cy', cy.toFixed(0));
-      orb.setAttribute('r', (24 + Math.sin(now / 45) * 6).toFixed(1));
+      var dg = jag(a.x, a.y, cx, cy), dv = jag(b.x, b.y, cx, cy);
+      gold.setAttribute('d', dg); goldGlow.setAttribute('d', dg);
+      green.setAttribute('d', dv); greenGlow.setAttribute('d', dv);
+      var r = 22 + Math.sin(now / 45) * 6;
+      orb.setAttribute('cx', cx.toFixed(0)); orb.setAttribute('cy', cy.toFixed(0)); orb.setAttribute('r', r.toFixed(1));
+      halo.setAttribute('cx', cx.toFixed(0)); halo.setAttribute('cy', cy.toFixed(0)); halo.setAttribute('r', (r * 2.4).toFixed(1));
       if (Math.random() < 0.35 && RS.FX) RS.FX.burst(cx, cy, ['#FFF', '#FFD76A', '#4ADE80'], 3, 3);
       if (k < 1) requestAnimationFrame(frame);
       else {
@@ -185,7 +189,7 @@
   RS.Events.on('energy:depleted', function () { vibrate([200, 100, 300]); });
 
   RS.Epic = {
-    heroes: HEROES, card: cardEl, hitstop: hitstop, vibrate: vibrate, portal: portal,
+    heroes: HEROES, card: cardEl, hitstop: hitstop, vibrate: vibrate, portal: portal, duel: duel,
     duelMs: function () { return reduced() ? 0 : 2400; }
   };
 })(window.RS = window.RS || {});
