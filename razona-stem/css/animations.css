@@ -790,3 +790,71 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 @media (prefers-reduced-motion: reduce) {
   .ch-buddy, .ch-buddy .chb-bubble, .bd-tap-hint, .stage-player .figure svg, .stage-guardian .figure svg { animation: none !important; }
 }
+
+/* =====================  v2.4 · Momentos héroe (personaje en grande)  ===================== */
+.hero-moment { position: fixed; inset: 0; z-index: 185; pointer-events: none; overflow: hidden; }
+.hm-fig { position: absolute; bottom: -3vh; height: min(58vh, 480px); aspect-ratio: 200 / 420; filter: drop-shadow(0 0 0 #1a1033) drop-shadow(0 14px 24px rgba(0, 0, 0, .55)); }
+.hm-fig svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.hm-me { left: 3vw; transform-origin: 50% 100%; }
+.hm-guard { right: 3vw; transform-origin: 50% 100%; }
+.hm-rays { position: absolute; left: calc(3vw + min(14vh, 115px)); bottom: min(22vh, 180px); width: 150vmax; height: 150vmax; translate: -50% 50%; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, .30) 0 7deg, transparent 7deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, #000 10%, transparent 60%); mask: radial-gradient(closest-side, #000 10%, transparent 60%);
+  animation: hmRays 2.6s linear both; opacity: 0; }
+.hm-bad .hm-rays { background: repeating-conic-gradient(from 0deg, rgba(248, 113, 113, .22) 0 7deg, transparent 7deg 18deg); }
+.hm-win .hm-rays { left: 50%; bottom: 30vh; background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, .28) 0 6deg, rgba(244, 114, 182, .18) 6deg 12deg, transparent 12deg 20deg); }
+@keyframes hmRays { 0% { opacity: 0; rotate: 0deg; scale: .4; } 15% { opacity: 1; scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; rotate: 70deg; } }
+
+/* Acierto: salta desde abajo, levanta la varita y lanza chispas */
+.hm-ok .hm-me { animation: hmJumpIn 1.35s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes hmJumpIn { 0% { transform: translateY(105%) scale(.9, 1.1); } 28% { transform: translateY(-14%) scale(.92, 1.1) rotate(-4deg); } 42% { transform: translateY(0) scale(1.12, .88); }
+  56% { transform: translateY(-9%) scale(.96, 1.05) rotate(3deg); } 70% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+.hm-ok .wand-arm, .hm-win .hm-me .wand-arm { animation: hmWand 1.2s .3s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes hmWand { 0% { rotate: 0deg; } 35% { rotate: -80deg; } 55% { rotate: -60deg; } 75% { rotate: -78deg; } 100% { rotate: -20deg; } }
+.hm-ok .free-arm, .hm-win .free-arm { animation: hmFist 1s .35s ease-in-out both; }
+@keyframes hmFist { 0%, 100% { rotate: 0deg; } 40% { rotate: 60deg; } 70% { rotate: 45deg; } }
+.hm-ok .wand-tip, .hm-win .wand-tip { animation: hmTip .9s .45s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes hmTip { 0% { scale: 1; } 30% { scale: 5; filter: drop-shadow(0 0 14px #FFD76A); } 100% { scale: 1.5; } }
+.hm-spark { position: absolute; left: 62%; top: 10%; width: 0; height: 0; }
+.hm-spark i { position: absolute; left: 0; top: 0; width: 6px; height: 34px; margin: -17px 0 0 -3px; border-radius: 4px; background: linear-gradient(#FFF, #FFD76A);
+  transform: rotate(var(--a)) translateY(-10px) scaleY(0); animation: hmSpark .7s .55s ease-out both; }
+@keyframes hmSpark { 0% { transform: rotate(var(--a)) translateY(-10px) scaleY(0); opacity: 1; } 60% { transform: rotate(var(--a)) translateY(-70px) scaleY(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-110px) scaleY(.2); opacity: 0; } }
+
+/* Fallo: asoma mareado, con estrellas girando y gota de sudor */
+.hm-bad .hm-me { animation: hmDizzy 1.3s ease-in-out both; }
+@keyframes hmDizzy { 0% { transform: translateY(100%); } 22% { transform: translateY(18%) rotate(-6deg); } 40% { transform: translateY(18%) rotate(7deg); } 58% { transform: translateY(18%) rotate(-6deg); } 76% { transform: translateY(18%) rotate(4deg); } 100% { transform: translateY(20%) rotate(0deg); } }
+.hm-bad .free-arm { animation: hmScratch .35s ease-in-out 3 alternate; }
+@keyframes hmScratch { from { rotate: 0deg; } to { rotate: 150deg; } }
+.hm-dizzy { position: absolute; left: 50%; top: 3%; width: 0; height: 0; transform: scaleY(.38); }
+.hm-dizzy span { position: absolute; left: -14px; top: -14px; font-size: 26px; animation: hmOrbit 1s linear infinite; animation-delay: calc(var(--k) * -.25s); }
+@keyframes hmOrbit { from { transform: rotate(0deg) translateX(62px) rotate(0deg) scaleY(2.6); } to { transform: rotate(360deg) translateX(62px) rotate(-360deg) scaleY(2.6); } }
+.hm-drop { position: absolute; left: 68%; top: 14%; font-size: 30px; animation: hmDrop 1s .3s ease-in both; }
+@keyframes hmDrop { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 6px 46px; } }
+
+/* Cristal ganado: baile a dúo con el guardián */
+.hm-win .hm-me { animation: hmJumpIn 1s cubic-bezier(.3, 1.3, .5, 1) both, hmDance .5s 1s ease-in-out 3 alternate; }
+.hm-win .hm-guard { animation: hmJumpInR 1s .15s cubic-bezier(.3, 1.3, .5, 1) both, hmDanceR .5s 1.15s ease-in-out 3 alternate; }
+@keyframes hmJumpInR { 0% { transform: translateY(105%); } 40% { transform: translateY(-12%) scale(.94, 1.08); } 65% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
+@keyframes hmDance { from { transform: rotate(-7deg) translateY(0); } to { transform: rotate(7deg) translateY(-8%); } }
+@keyframes hmDanceR { from { transform: rotate(7deg) translateY(-8%); } to { transform: rotate(-7deg) translateY(0); } }
+
+.hero-moment.hm-out .hm-fig { transition: translate .35s ease-in, opacity .35s; translate: 0 40%; opacity: 0; }
+.hero-moment.hm-out .hm-rays { opacity: 0; transition: opacity .3s; }
+
+@media (max-width: 640px) {
+  .hm-fig { height: min(38vh, 300px); bottom: -2vh; }
+  .hm-me { left: 1vw; }
+  .hm-guard { right: 1vw; }
+  .hm-rays { left: 22vw; bottom: 16vh; }
+}
+
+/* Personajes en escena: más vida constante (brazos y túnica) */
+.stage-actor:not(.walking) .free-arm { animation: armIdle 3.2s ease-in-out infinite; }
+.stage-actor:not(.walking) .wand-arm { animation: wandIdle 4.1s ease-in-out infinite; }
+@keyframes armIdle { 0%, 100% { rotate: 0deg; } 50% { rotate: 7deg; } }
+@keyframes wandIdle { 0%, 100% { rotate: 0deg; } 30% { rotate: -12deg; } 60% { rotate: 4deg; } }
+.stage-actor:not(.walking) .wand-tip { animation: tipTwinkle 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tipTwinkle { 0%, 100% { scale: 1; opacity: .8; } 50% { scale: 1.9; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .hero-moment { display: none; } .stage-actor .free-arm, .stage-actor .wand-arm, .stage-actor .wand-tip { animation: none !important; } }
+.stage-actor.stage-player.idle-wand .wand-arm { animation: idleWand 1.2s ease-in-out; }

@@ -15,6 +15,11 @@ Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwar
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.4 — personajes que impactan
+
+- Momentos héroe: tu personaje aparece en grande en pantalla. Al acertar salta, levanta la varita y lanza chispas con rayos de luz; al fallar asoma mareado, con estrellas girando y una gota de sudor; al ganar un cristal baila a dúo con el guardián.
+- Personajes en escena siempre vivos: brazos que se mecen, varita que gira y punta que destella.
+
 ## Novedades de la versión 2.3 — personajes vivos
 
 - La pregunta ya no queda tapada en celular: sin desplazamiento automático que la esconda bajo el marcador, etiqueta de materia más pequeña y respuestas en 2×2.
