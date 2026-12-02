@@ -858,3 +858,62 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 
 @media (prefers-reduced-motion: reduce) { .hero-moment { display: none; } .stage-actor .free-arm, .stage-actor .wand-arm, .stage-actor .wand-tip { animation: none !important; } }
 .stage-actor.stage-player.idle-wand .wand-arm { animation: idleWand 1.2s ease-in-out; }
+
+/* =====================  v2.5 · Vida en TODOS los personajes  ===================== */
+/* Movimiento secundario constante (jugador, guardianes, villanos, menú, retratos) */
+.toon .toon-pupil { animation: lookAround 7s ease-in-out infinite; }
+.figure .toon .toon-pupil { animation-duration: 6.2s; }
+.dlg-portrait .toon .toon-pupil, .hud-portrait .toon .toon-pupil { animation-duration: 5.3s; animation-delay: -2s; }
+@keyframes lookAround { 0%, 18% { transform: translate(0, 0); } 22%, 40% { transform: translate(-3.2px, .5px); } 44%, 58% { transform: translate(0, 0); } 62%, 80% { transform: translate(3.2px, -.5px); } 84%, 100% { transform: translate(0, 0); } }
+.toon .toon-brows { animation: browPop 5.6s ease-in-out infinite; }
+@keyframes browPop { 0%, 70%, 100% { transform: translateY(0); } 76%, 84% { transform: translateY(-4px); } }
+.toon .toon-hair, .toon .toon-hat { transform-box: fill-box; transform-origin: 50% 100%; animation: hairBounce 3.4s ease-in-out infinite; animation-delay: -.25s; }
+.toon .toon-hat { animation-name: hatWobble; animation-duration: 3.4s; }
+@keyframes hairBounce { 0%, 100% { transform: translateY(0) scaleY(1); } 45% { transform: translateY(1.6px) scaleY(.97); } 60% { transform: translateY(-1px) scaleY(1.02); } }
+@keyframes hatWobble { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-4deg); } 70% { transform: rotate(4deg); } }
+.toon .fig-head { transform-box: view-box; transform-origin: 100px 215px; animation: headBob 3.4s ease-in-out infinite; animation-delay: -.35s; }
+@keyframes headBob { 0%, 100% { transform: rotate(0deg) translateY(0); } 25% { transform: rotate(-3deg) translateY(1px); } 50% { transform: rotate(0deg) translateY(2px); } 75% { transform: rotate(3deg) translateY(1px); } }
+.toon .fig-robe { transform-box: view-box; transform-origin: 100px 230px; animation: robeSway 2.6s ease-in-out infinite; }
+@keyframes robeSway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(2.4deg); } }
+.walking .toon .fig-robe { animation-duration: .52s; }
+.walking .toon .fig-head { animation: headWalk .52s ease-in-out infinite; }
+@keyframes headWalk { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(3px); } }
+
+/* Expresiones: feliz, triste, sorprendido, hablando */
+.toon .toon-mouth > g, .toon .toon-happyeyes { transition: opacity .12s; }
+:is(.cheer, .hm-ok, .hm-win, .tap-jump, .tap-dance, .tap-wave, .is-yay, .clap, .expr-happy, .mc-hop, .is-tapped) .toon .tm-base { opacity: 0; }
+:is(.cheer, .hm-ok, .hm-win, .tap-jump, .tap-dance, .tap-wave, .is-yay, .clap, .expr-happy, .mc-hop, .is-tapped) .toon .tm-happy { opacity: 1; }
+:is(.cheer, .hm-ok, .hm-win, .tap-dance, .is-yay, .expr-happy, .mc-hop) .toon .toon-happyeyes { opacity: 1; }
+:is(.cheer, .hm-ok, .hm-win, .tap-jump, .is-yay, .expr-happy) .toon .toon-brows { animation: none; transform: translateY(-5px); }
+:is(.sad, .hm-bad, .is-oops, .nope, .expr-sad, .weakened) .toon .tm-base { opacity: 0; }
+:is(.sad, .hm-bad, .is-oops, .nope, .expr-sad, .weakened) .toon .tm-sad { opacity: 1; }
+:is(.sad, .hm-bad, .is-oops, .nope, .expr-sad, .weakened) .toon .toon-pupil { animation: none; transform: translateY(3px); }
+:is(.sad, .hm-bad, .is-oops, .nope, .expr-sad, .weakened) .toon .tb-l { transform: rotate(-14deg) translateY(-2px); transform-box: fill-box; transform-origin: 100% 50%; }
+:is(.sad, .hm-bad, .is-oops, .nope, .expr-sad, .weakened) .toon .tb-r { transform: rotate(14deg) translateY(-2px); transform-box: fill-box; transform-origin: 0% 50%; }
+:is(.tap-twirl, .expr-wow, .idle-look) .toon .tm-base { opacity: 0; }
+:is(.tap-twirl, .expr-wow, .idle-look) .toon .tm-wow { opacity: 1; }
+:is(.tap-twirl, .expr-wow) .toon .toon-brows { animation: none; transform: translateY(-7px); }
+.talking .toon .tm-base { animation: talkBase .32s steps(1) infinite; }
+.talking .toon .tm-talk { animation: talkOpen .32s steps(1) infinite; }
+@keyframes talkBase { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes talkOpen { 0% { opacity: 0; } 50% { opacity: 1; } }
+.talking .figure svg, .talking.dlg-portrait svg { animation: talkNod .64s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes talkNod { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.5deg) translateY(-1%); } }
+
+/* Retrato del marcador reacciona */
+.hud-portrait.expr-happy, .hud-portrait.expr-sad { animation: hudPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes hudPop { 0% { scale: 1; } 40% { scale: 1.25; rotate: -6deg; } 100% { scale: 1; rotate: 0deg; } }
+
+/* Menú: el elenco salta y sonríe por turnos */
+.mc-slot.mc-hop .figure svg { animation: mcHop .9s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes mcHop { 0%, 100% { transform: none; } 30% { transform: scale(1.08, .9); } 55% { transform: translateY(-22%) scale(.95, 1.06) rotate(-4deg); } 80% { transform: scale(1.05, .95); } }
+.menu-cast { pointer-events: auto; }
+.mc-slot { cursor: pointer; }
+
+/* Villanos: flotan y laten amenazantes */
+.v-art { animation: villainFloat 3s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes villainFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4%) scale(1.03, .98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .toon .toon-pupil, .toon .toon-brows, .toon .toon-hair, .toon .toon-hat, .toon .fig-head, .toon .fig-robe, .v-art, .talking .toon .tm-base, .talking .toon .tm-talk { animation: none !important; }
+}

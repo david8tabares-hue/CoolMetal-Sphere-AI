@@ -15,6 +15,14 @@ Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwar
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.5 — todos los personajes cobran vida
+
+- Expresiones en todos los personajes (jugador, guardianes, Dumbledore, Voldemort, menú, retratos): feliz (ojos ^^ y boca abierta), triste (cejas caídas y mirada baja), sorprendido (boca en O) y hablando (la boca se mueve mientras habla).
+- Movimiento secundario constante: los ojos miran a los lados, las cejas se levantan, el pelo y el sombrero rebotan, la cabeza se balancea y la túnica ondea.
+- El guardián sonríe cuando aciertas y se entristece cuando fallas; el retrato del marcador también reacciona.
+- En el menú, los seis personajes hacen una ola saltando por turnos y saltan al tocarlos.
+- Los villanos flotan y laten.
+
 ## Novedades de la versión 2.4 — personajes que impactan
 
 - Momentos héroe: tu personaje aparece en grande en pantalla. Al acertar salta, levanta la varita y lanza chispas con rayos de luz; al fallar asoma mareado, con estrellas girando y una gota de sudor; al ganar un cristal baila a dúo con el guardián.

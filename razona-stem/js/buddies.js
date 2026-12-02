@@ -183,6 +183,68 @@
     setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (heroBusy === wrap) heroBusy = null; }, life);
   }
 
+
+  /* ---------------- v2.5 · Expresiones, habla y elenco del menú ---------------- */
+  function talk(el, ms) {
+    if (!el || reduced()) return;
+    el.classList.add('talking');
+    clearTimeout(el._talkT);
+    el._talkT = setTimeout(function () { el.classList.remove('talking'); }, ms || 1800);
+  }
+  function wireTalking() {
+    // los personajes mueven la boca cuando aparece su globo de texto
+    if (RS.World && RS.World.say && !RS.World.say._talk) {
+      var orig = RS.World.say;
+      RS.World.say = function (actor, text, ms) { talk(actor, Math.min(ms || 2400, 600 + String(text || '').length * 45)); return orig.apply(this, arguments); };
+      RS.World.say._talk = true;
+    }
+    // y los retratos de los diálogos hablan mientras se lee la frase
+    var center = $('stage-center');
+    if (center && window.MutationObserver) {
+      new MutationObserver(function () {
+        var pt = center.querySelector('.dlg-portrait:not(.talk-done)');
+        if (!pt) return;
+        pt.classList.add('talk-done');
+        var txt = (center.querySelector('.dlg-text') || {}).textContent || '';
+        talk(pt, Math.min(4200, 900 + txt.length * 40));
+        var who = pt.querySelector('.portrait');
+        var gd = $('stage-guardian');
+        if (gd && !gd.hidden) talk(gd, Math.min(4200, 900 + txt.length * 40));
+      }).observe(center, { childList: true, subtree: true });
+    }
+  }
+  function hudFace(kind) {
+    var hp = $('hud-portrait');
+    if (!hp) return;
+    var c = kind === 'ok' ? 'expr-happy' : 'expr-sad';
+    pulse(hp, c, 1600);
+  }
+  var EXPR = ['expr-happy', 'expr-wow', 'expr-happy'];
+  function exprTick() {
+    if (reduced() || document.hidden) return;
+    if (inGame()) {
+      var gd = $('stage-guardian');
+      if (gd && !gd.hidden && Math.random() < 0.6) pulse(gd, pick(EXPR), 1300);
+      var pl = $('stage-player');
+      if (pl && !pl.hidden && Math.random() < 0.4 && !pl.classList.contains('sad')) pulse(pl, 'expr-happy', 1100);
+    }
+    var menu = $('screen-menu');
+    if (menu && menu.classList.contains('is-active')) {
+      var slots = menu.querySelectorAll('.mc-slot');
+      if (slots.length) {
+        // «ola» del elenco: saltan uno tras otro
+        Array.prototype.forEach.call(slots, function (sl, i) { setTimeout(function () { pulse(sl, 'mc-hop', 950); }, i * 140); });
+      }
+    }
+  }
+  function onMenuTap(ev) {
+    var sl = ev.target.closest && ev.target.closest('.mc-slot');
+    if (!sl) return;
+    pulse(sl, 'mc-hop', 950);
+    popMany(sl, ['✨', '⭐', '🎉', '💫'], 3);
+    play(pick(['boing', 'pop', 'star']));
+  }
+
   /* ---------------- Conexión ---------------- */
   function init() {
     var center = $('stage-center');
@@ -195,14 +257,17 @@
     var stage = $('stage') || document;
     stage.addEventListener('click', onStageTap);
     if (RS.Events) {
-      RS.Events.on('answer:correct', function () { buddyMood('ok'); heroMoment('ok'); });
-      RS.Events.on('answer:wrong', function (e) { buddyMood('bad'); if (!(RS.Game.session && RS.Game.session.finishedAt)) heroMoment('bad'); });
+      RS.Events.on('answer:correct', function () { buddyMood('ok'); heroMoment('ok'); hudFace('ok'); pulse($('stage-guardian'), 'expr-happy', 1600); });
+      RS.Events.on('answer:wrong', function (e) { buddyMood('bad'); hudFace('bad'); pulse($('stage-guardian'), 'expr-sad', 1400); if (!(RS.Game.session && RS.Game.session.finishedAt)) heroMoment('bad'); });
       RS.Events.on('crystal:obtain', function (e) { if (e && e.state === 'active') setTimeout(function () { heroMoment('win'); }, 300); });
       RS.Events.on('state:change', function (e) {
         if (e && e.to === 'GREAT_HALL') setTimeout(showTapHint, 2500);
       });
     }
     setInterval(idleTick, 5200);
+    setInterval(exprTick, 4300);
+    wireTalking();
+    document.addEventListener('click', onMenuTap);
   }
 
   RS.Buddies = { pop: popEmoji, mood: buddyMood, hero: heroMoment };

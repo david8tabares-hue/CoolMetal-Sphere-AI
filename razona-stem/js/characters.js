@@ -230,9 +230,9 @@
         s += ell(x, y, 10, 6.5, '#F2E36B', true) + ell(x, y, 1.8, 5.5, '#120404') ;
         return;
       }
-      s += ell(x, y, rx, ry, '#FFFFFF', true) +
+      s += ell(x, y, rx, ry, '#FFFFFF', true) + '<g class="toon-pupil">' +
         circ(x + 1.5, y + 1.5, 6.4, a.eyes || '#3A2A1A') + circ(x + 1.5, y + 1.5, 3.4, '#140E1C') +
-        circ(x + 3.8, y - 1.6, 2.2, '#FFFFFF') + circ(x - 0.6, y + 4, 1, '#FFFFFF');
+        circ(x + 3.8, y - 1.6, 2.2, '#FFFFFF') + circ(x - 0.6, y + 4, 1, '#FFFFFF') + '</g>';
       if (a.lashes) s += line('M' + (x + (x < 0 ? -9 : 9)) + ' ' + (y - 5) + ' l' + (x < 0 ? -4 : 4) + ' -4', 2.4);
     });
     // párpados de parpadeo (se animan por CSS)
@@ -240,6 +240,8 @@
     s += '<g class="toon-lids" style="transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)">' +
       ell(-17, y, rx + 1.6, ry + 1.6, a.skin) + ell(17, y, rx + 1.6, ry + 1.6, a.skin) +
       line('M-27 ' + (y + 1) + ' Q-17 ' + (y + 5) + ' -7 ' + (y + 1) + ' M7 ' + (y + 1) + ' Q17 ' + (y + 5) + ' 27 ' + (y + 1), 2.4) + '</g>';
+    if (!a.slitNose) s += '<g class="toon-happyeyes" opacity="0">' + ell(-17, y, rx + 1.8, ry + 1.8, a.skin) + ell(17, y, rx + 1.8, ry + 1.8, a.skin) +
+      line('M-26 ' + (y + 3) + ' Q-17 ' + (y - 8) + ' -8 ' + (y + 3) + ' M8 ' + (y + 3) + ' Q17 ' + (y - 8) + ' 26 ' + (y + 3), 3.4) + '</g>';
     if (a.age) s += line('M-30 ' + (y + 12) + ' q4 3 8 1 M22 ' + (y + 13) + ' q4 2 8 -1', 1.6, darken(a.skin, 60));
     return s + '</g>';
   }
@@ -248,8 +250,8 @@
     var col = a.hairStyle === 'bald' ? darken(a.skin, 50) :
       (a.hairStyle === 'longwhite' || a.hairStyle === 'smallwhite' ? '#BDBAB2' : (a.hairStyle === 'slick' ? '#B8AF90' : darken(a.hair || '#333', 10)));
     var t = a.sharp ? 5 : (a.mouth === 'grin' ? -2 : 0);
-    return line('M-27 ' + (-12 + t) + ' Q-18 ' + (-18) + ' -8 ' + (-12 - t / 2), 4.4, col) +
-      line('M8 ' + (-12 - t / 2) + ' Q18 ' + (-18) + ' 27 ' + (-12 + t), 4.4, col);
+    return '<g class="toon-brows"><g class="tb-l">' + line('M-27 ' + (-12 + t) + ' Q-18 ' + (-18) + ' -8 ' + (-12 - t / 2), 4.4, col) + '</g><g class="tb-r">' +
+      line('M8 ' + (-12 - t / 2) + ' Q18 ' + (-18) + ' 27 ' + (-12 + t), 4.4, col) + '</g></g>';
   }
 
   function noseSVG(a) {
@@ -261,6 +263,13 @@
 
   function mouthSVG(a) {
     var lip = '#7A2E36';
+    var alt = '<g class="tm-happy" opacity="0">' + P('M-15 28 Q0 50 15 28 Z', lip) + Pn('M-11 30 Q0 34 11 30 L10 33 Q0 36 -10 33 Z', '#FFFFFF') + Pn('M-7 40 Q0 46 7 40 Q0 37 -7 40 Z', '#E86A7A') + '</g>' +
+      '<g class="tm-sad" opacity="0">' + line('M-11 38 Q0 29 11 38', 3) + '</g>' +
+      '<g class="tm-wow" opacity="0">' + ell(0, 35, 6.5, 8.5, lip, true) + '</g>' +
+      '<g class="tm-talk" opacity="0">' + ell(0, 34, 9, 5.5, lip, true) + Pn('M-5 37 Q0 40 5 37 Q0 35 -5 37 Z', '#E86A7A') + '</g>';
+    return '<g class="toon-mouth"><g class="tm-base">' + mouthBase(a, lip) + '</g>' + alt + '</g>';
+  }
+  function mouthBase(a, lip) {
     switch (a.mouth) {
       case 'grin': return P('M-14 30 Q0 46 14 30 Q0 34 -14 30 Z', lip) + Pn('M-11 31.5 Q0 35 11 31.5 L10 34 Q0 37 -10 34 Z', '#FFFFFF');
       case 'smirk': return line('M-10 34 Q2 36 13 28', 3);
@@ -291,7 +300,7 @@
   function headSVG(a) {
     var hp = hairParts(a), skinD = darken(a.skin, 22);
     var s = '<g class="toon-head">';
-    s += hp.back;
+    s += '<g class="toon-hair-back">' + hp.back + '</g>';
     // orejas
     if (a.hairStyle !== 'longblond' && a.hairStyle !== 'longblack' && a.hairStyle !== 'longwhite' && a.hairStyle !== 'bushy')
       s += ell(-44, 6, 8, 10, a.skin, true) + ell(44, 6, 8, 10, a.skin, true);
@@ -306,10 +315,10 @@
     s += mouthSVG(a);
     if (a.mustache) s += P('M-16 26 Q-8 20 0 25 Q8 20 16 26 Q10 32 0 28 Q-10 32 -16 26 Z', a.hair);
     if (a.scar) s += line('M-6 -42 L2 -34 L-4 -32 L4 -24', 2.6, '#B5413A');
-    s += hp.front;
+    s += '<g class="toon-hair">' + hp.front + '</g>';
     if (a.earrings) s += P('M-46 18 l-4 8 4 8 4 -8 Z', '#F08A4B') + P('M46 18 l-4 8 4 8 4 -8 Z', '#F08A4B');
     s += glassesSVG(a);
-    s += hatSVG(a);
+    s += '<g class="toon-hat">' + hatSVG(a) + '</g>';
     return s + '</g>';
   }
 
@@ -378,14 +387,14 @@
       ell(100, 404, 60, 10, '#000', false, ' opacity=".35"') +
       '<g class="fig-body" transform="translate(' + tx + ',' + ty + ') scale(' + scale + ')">' +
       '<g class="fig-feet">' + P('M66 386 C62 404 84 408 94 402 L92 386 Z', shoe, ' class="foot foot-l"') + P('M108 386 L106 402 C116 408 138 404 134 386 Z', shoe, ' class="foot foot-r"') + '</g>' +
-      '<g class="fig-breathe">' + robeBody(art) +
+      '<g class="fig-breathe"><g class="fig-robe">' + robeBody(art) + '</g>' +
       '<g class="free-arm" style="transform-origin:66px 222px">' +
         P('M66 218 C48 240 40 280 44 316 L66 318 C66 288 70 256 80 232 Z', R) + P('M44 314 L66 316 L66 326 L42 324 Z', cuff) + circ(54, 334, 11, art.skin, true) + '</g>' +
       '<g class="wand-arm" style="transform-origin:134px 222px">' +
         P('M134 218 C154 236 164 262 166 290 L146 296 C144 270 136 250 122 234 Z', R) + P('M146 294 L166 288 L169 298 L148 305 Z', cuff) +
         line('M162 306 L196 250', 5, '#5A3A1E') + line('M162 306 L170 294', 7, '#2A170A') + circ(160, 308, 11, art.skin, true) +
         '<circle class="wand-tip" cx="196" cy="250" r="5" fill="' + wandColor + '" style="color:' + wandColor + '"/></g>' +
-      '<g transform="translate(100,' + (art.hat ? 160 : 150) + ') scale(' + headS + ')">' + headSVG(art) + '</g>' +
+      '<g class="fig-head"><g transform="translate(100,' + (art.hat ? 160 : 150) + ') scale(' + headS + ')">' + headSVG(art) + '</g></g>' +
       '</g></g>' +
       '<g class="fig-crystals"></g>' +
       '</g></svg>';
