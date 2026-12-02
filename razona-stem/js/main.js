@@ -1532,6 +1532,8 @@
       var ans = article.querySelector('.ch-answer');
       if (ans) ans.insertBefore(h('p', { className: 'play-tip', 'aria-hidden': 'true', text: play.tip }), ans.firstChild);
       if (play.kind === 'bubbles' && RS.Epic) RS.Epic.portal(article);
+      // v2.1: que las respuestas queden siempre a la vista
+      setTimeout(function () { var ga = article.querySelector('.ch-answer'); if (ga && ga.isConnected) ga.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 700);
     }
     center.appendChild(article);
     confirm.addEventListener('click', onConfirm);
