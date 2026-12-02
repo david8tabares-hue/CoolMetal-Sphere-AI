@@ -7,13 +7,14 @@ import { Input } from './Input';
 import { Campus2D, type Entity, type Interactable } from '../world/Campus2D';
 import { SECTORS, SPAWN_PX, TREES, toWorld, type SectorId } from '../world/CampusLayout';
 import { Ambient } from '../world/Ambient';
+import { DrawCache } from '../render/Cache';
 import { Player2D } from '../player/Player2D';
 import { drawIris } from '../world/Sprites';
 import { AudioSystem } from '../systems/Audio';
 import { PerfMonitor } from '../systems/Perf';
 import { SaveSystem } from '../systems/Save';
 import { loadSettings, saveSettings, type Settings } from '../systems/Settings';
-import { i18n, t, L, PHASES } from '../systems/I18n';
+import { i18n, t, L } from '../systems/I18n';
 import { QuestionEngine } from '../systems/QuestionEngine';
 import { newGameState, newMissionProgress, type GameState, type MissionProgress } from '../systems/GameState';
 import { MissionRuntime } from '../systems/MissionRuntime';
@@ -37,6 +38,8 @@ export class Game {
   input!: Input;
   campus!: Campus2D;
   ambient!: Ambient;
+  cache = new DrawCache();
+  private staticSet = new WeakSet<Entity>();
   player!: Player2D;
   iris = { x: 0, z: 0, h: 2.4 };
   audio!: AudioSystem;
@@ -62,10 +65,11 @@ export class Game {
   private autosaveT = 0;
   private seenQuestions = new Set<string>();
   userZoom = 1.9;
+  private moveTime = 0;
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.3.0';
+  version = '0.4.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -77,6 +81,7 @@ export class Game {
     this.recommended = recommendProfile();
     onProgress(0.25, 'Campus');
     this.campus = new Campus2D();
+    for (const e of this.campus.entities) if (!e.dynamic) this.staticSet.add(e);
     this.ambient = new Ambient(TREES.map(([x, y]) => toWorld(x, y)), () => this.v.P.details || this.v.profile === 'performance');
     this.input = new Input(canvas, this.settings);
     this.audio = new AudioSystem(this.settings);
@@ -129,7 +134,6 @@ export class Game {
     this.v.shake = Math.max(0, this.v.shake - dt);
     this.render();
     this.perf.sample({ calls: this.v.drawn, triangles: 0 }, this.v.profile, this.v.scale);
-    if (this.perf.samples.length && this.elapsed % 2 < dt) this.v.adaptResolution(this.perf.avgMs);
     this.hud.updatePerf(this.perf, this.v);
     this.showcase?.update(dt);
   }
@@ -139,9 +143,10 @@ export class Game {
     const v = this.v, ctx = v.ctx, tt = this.elapsed;
     T.px = 1 / v.ppm; T.t = tt;
     v.clear('#6cc04c');
+    this.cache.updateScale(v, tt);
     v.worldTransform();
-    this.campus.setPlayerPos(this.player.pos);
-    this.campus.drawGround(ctx, v, tt);
+    this.cache.drawGround(ctx, v, (g, fake) => this.campus.drawGround(g, fake, 0));
+    this.campus.drawGroundFx(ctx, tt);
     this.mission?.drawGroundFx(ctx);
     if (this.clickMark && tt - this.clickMark.t < 0.6) {
       const a = 1 - (tt - this.clickMark.t) / 0.6;
@@ -158,7 +163,15 @@ export class Game {
     if (showPlayer) ents.push({ x: this.player.pos.x, z: this.player.pos.z + 0.01, r: 2, draw: (c, t2) => this.player.draw(c, t2, 1.55) });
     if (showPlayer && this.mode !== 'map') ents.push({ x: this.iris.x, z: this.iris.z, r: 2, draw: (c, t2) => drawIris(c, this.iris.x, this.iris.z - this.iris.h * 0.62, t2, this.irisTalking > 0, Math.sign(this.player.pos.x - this.iris.x)) });
     ents.sort((a, b) => a.z - b.z);
-    for (const e of ents) e.draw(ctx, tt, v);
+    const pp = this.player.pos;
+    for (const e of ents) {
+      if (e.tree) {
+        const tr = e.tree, sk = this.settings.reduceMotion ? 0 : Math.sin(tt * 0.9 + tr.phase) * 0.03;
+        const behind = this.mode !== 'menu' && Math.abs(pp.x - e.x) < tr.R * 1.1 && pp.z < e.z && pp.z > tr.cz - tr.R * 1.2;
+        ctx.save(); if (behind) ctx.globalAlpha = 0.4; ctx.transform(1, 0, sk, 1, -sk * e.z, 0); this.cache.drawEntity(ctx, e, v); ctx.restore();
+      } else if (this.staticSet.has(e)) this.cache.drawEntity(ctx, e, v);
+      else e.draw(ctx, tt, v);
+    }
     v.drawn = ents.length;
     this.ambient.drawParticles(ctx);
     if (this.mode === 'map') this.mapView.drawWorld(ctx);
@@ -225,8 +238,11 @@ export class Game {
       if (this.input.pressed('inventory')) this.openInventory();
       if (this.input.pressed('pause')) this.openPause();
     } else this.input.clearPressed();
+    if (!this.hud.moved && Math.hypot(this.player.vel.x, this.player.vel.z) > 1) this.moveTime += dt;
+    if (this.moveTime > 0.8) this.hud.moved = true;
     this.missionTick();
     this.hud.update(dt);
+    this.hud.updateHint();
     this.autosaveT += dt;
     if (this.autosaveT > 45) { this.autosaveT = 0; this.persist(); }
   }
@@ -490,7 +506,8 @@ export class Game {
     this.mission = new MissionRuntime(def, this.campus, prog, i18n.lang);
     this.enterPlay();
     if (prog.phase <= 1) {
-      this.say(def.briefing[i18n.lang], () => { prog.phase = 2; this.persist(); this.toast(L(PHASES[1]), 'good'); });
+      const brief = () => { prog.phase = 2; this.persist(); this.say(def.briefing[i18n.lang]); };
+      if (this.showcase) brief(); else { Screens.openHowTo(this, brief); }
     } else if (prog.phase === 7 && !prog.completed) {
       this.say([i18n.lang === 'es' ? 'Tu tablero ya está resuelto. Continuemos con el desafío de razonamiento.' : 'Your board is already solved. Let\'s continue with the reasoning challenge.'], () => this.startChallenge());
     }

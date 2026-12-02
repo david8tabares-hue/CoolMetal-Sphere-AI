@@ -116,12 +116,11 @@ export class Ambient {
   drawOverlay(ctx: CanvasRenderingContext2D, v: View, t: number) {
     if (v.P.details) {
       // sombras de nubes sobre todo el escenario
+      const spr = cloudSprite();
       for (const c of this.clouds) {
         const s = v.toScreen(c.x, c.z), r = c.r * v.ppm;
-        if (s.x + r < 0 || s.x - r > v.W || s.y + r < 0 || s.y - r > v.H) continue;
-        const g = ctx.createRadialGradient(s.x, s.y, r * 0.2, s.x, s.y, r);
-        g.addColorStop(0, 'rgba(20,30,50,0.13)'); g.addColorStop(1, 'rgba(20,30,50,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(s.x, s.y, r * 1.3, r * 0.8, 0.3, 0, Math.PI * 2); ctx.fill();
+        if (s.x + r * 1.3 < 0 || s.x - r * 1.3 > v.W || s.y + r < 0 || s.y - r > v.H) continue;
+        ctx.drawImage(spr, s.x - r * 1.3, s.y - r * 0.8, r * 2.6, r * 1.6);
       }
     }
     for (const b of this.birds) {
@@ -150,4 +149,18 @@ function dirOf(f: number): 'down' | 'up' | 'left' | 'right' {
   if (Math.abs(a) < Math.PI / 4) return 'down';
   if (Math.abs(a) > (3 * Math.PI) / 4) return 'up';
   return a > 0 ? 'right' : 'left';
+}
+
+let _cloud: HTMLCanvasElement | null = null;
+/** Sombra de nube pre-renderizada (se crea una vez). */
+function cloudSprite() {
+  if (_cloud) return _cloud;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
+  const g = c.getContext('2d')!;
+  for (const [x, y, r] of [[128, 80, 70], [80, 90, 50], [180, 85, 55], [120, 55, 45]] as const) {
+    const gr = g.createRadialGradient(x, y, r * 0.2, x, y, r);
+    gr.addColorStop(0, 'rgba(25,35,80,0.10)'); gr.addColorStop(1, 'rgba(25,35,80,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  return (_cloud = c);
 }

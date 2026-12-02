@@ -81,3 +81,16 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
   onda del escáner, transiciones de pantalla y plano de cámara al aparecer la reconstrucción.
 - Interfaz directa: botón JUGAR, flecha al objetivo, evidencias que se guardan solas, diálogos que
   avanzan solos, barra de acciones mínima y menú de pausa con el resto de opciones.
+
+## Cambio de versión 0.3 → 0.4
+
+- **Rendimiento:** el suelo y todos los objetos fijos se dibujan una sola vez en imágenes en caché
+  (antes se redibujaban cientos de trazos por fotograma); la creación de esas imágenes se reparte
+  entre fotogramas para evitar picos; la viñeta y los filtros pasan a una capa CSS estática; la
+  interfaz ya no se reconstruye en cada fotograma; se eliminó el cambio dinámico de resolución (que
+  causaba saltos). Medición en CI sin GPU: lógica del juego 1,2 ms (mediana) y 3,4 ms (p95) por fotograma.
+- **Claridad:** pantalla «Cómo se juega» con 4 pasos al empezar, lista de pasos siempre visible con
+  contadores, aviso contextual grande que dice qué tecla pulsar, etiqueta sobre el objeto cercano y
+  anuncio animado al completar cada paso.
+- **Color:** paleta viva y luminosa con sombras frías.
+- **Animación:** pistas que flotan con halo pulsante, árboles que se mecen, transiciones.

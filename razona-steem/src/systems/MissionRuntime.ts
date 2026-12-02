@@ -41,7 +41,13 @@ export class MissionRuntime {
             if (ev.model !== 'document') digSquare(ctx, pos.x, pos.z, 1.8, col);
             shadow(ctx, pos.x, pos.z + 0.1, 0.6, 0.25);
             if (ev.model !== 'document') { ctx.beginPath(); ctx.ellipse(pos.x, pos.z, 0.55, 0.3, 0, 0, Math.PI * 2); ctx.fillStyle = '#4b4570'; ctx.fill(); ctx.strokeStyle = INK; lw(ctx, 2); ctx.stroke(); }
-            drawEvidence(ctx, ev.model, pos.x, pos.z - (ev.model === 'document' ? 0 : 0.35), ev.model === 'document' ? 1 : 0.9, t);
+            const pending = !this.prog.collected.includes(ev.id);
+            if (pending) { // halo pulsante: "aquí hay algo"
+              const k = (t * 0.8 + pos.x * 0.1) % 1;
+              ctx.strokeStyle = col; ctx.globalAlpha = 1 - k; lw(ctx, 3); ctx.beginPath(); ctx.ellipse(pos.x, pos.z, 0.7 + k * 1.4, (0.7 + k * 1.4) * 0.6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+            }
+            const bob = pending && ev.model !== 'document' ? Math.sin(t * 2.4 + pos.x) * 0.12 - 0.15 : 0;
+            drawEvidence(ctx, ev.model, pos.x, pos.z - (ev.model === 'document' ? 0 : 0.35) + bob, ev.model === 'document' ? 1 : 0.9, t, pending ? Math.sin(t * 1.5 + pos.z) * 0.08 : 0);
           }
           if (scanned) { ctx.strokeStyle = C.cyan; lw(ctx, 4); ctx.setLineDash([0.4, 0.3]); ctx.lineDashOffset = -t * 2; ctx.beginPath(); ctx.ellipse(pos.x, pos.z - 0.4, 1.3, 1.2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
           if (!this.prog.collected.includes(ev.id)) marker(ctx, pos.x, pos.z, t + pos.x, col, ev.model === 'document' ? 4.6 : 2.6);

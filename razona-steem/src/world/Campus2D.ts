@@ -14,7 +14,13 @@ export interface Interactable {
   id: string; kind: 'ops' | 'training' | 'archive' | 'nullGate' | 'evidence';
   pos: Vec2; radius: number; label: { es: string; en: string }; sector?: SectorId; enabled: boolean;
 }
-export interface Entity { z: number; x: number; r: number; draw: (ctx: CanvasRenderingContext2D, t: number, v: View) => void; dynamic?: boolean }
+export interface Entity {
+  z: number; x: number; r: number; draw: (ctx: CanvasRenderingContext2D, t: number, v: View) => void;
+  /** Animado: se dibuja cada fotograma. Si no, se rasteriza una vez y se reutiliza (caché). */
+  dynamic?: boolean;
+  /** Árbol: el render aplica balanceo y transparencia cuando el jugador queda detrás. */
+  tree?: { R: number; cz: number; phase: number };
+}
 
 const deg = (d: number) => (d * Math.PI) / 180;
 const SECTOR_COLOR = (s?: SectorId) => (s ? SECTORS.find(x => x.id === s)!.color : C.cyan);
@@ -114,9 +120,13 @@ export class Campus2D {
     this.drawCourt(ctx, t);
     this.drawField(ctx);
     this.drawParkingLines(ctx);
-    // cerca perimetral (base) + barrera de energía
+    // cerca perimetral (base)
     ctx.strokeStyle = C.fence; lw(ctx, 6); ctx.stroke(this.perimPath);
-    ctx.strokeStyle = `rgba(0,229,255,${0.55 + Math.sin(t * 2) * 0.15})`; lw(ctx, 2.5); ctx.setLineDash([0.8, 0.6]); ctx.stroke(this.perimPath); ctx.setLineDash([]);
+  }
+
+  /** Parte animada del suelo (barrera de energía del perímetro). */
+  drawGroundFx(ctx: CanvasRenderingContext2D, t: number) {
+    ctx.strokeStyle = `rgba(0,229,255,${0.55 + Math.sin(t * 2) * 0.15})`; lw(ctx, 2.5); ctx.setLineDash([0.8, 0.6]); ctx.lineDashOffset = -t; ctx.stroke(this.perimPath); ctx.setLineDash([]);
   }
 
   private drawCourt(ctx: CanvasRenderingContext2D, t: number) {
@@ -183,7 +193,7 @@ export class Campus2D {
           const shade = nx > 0.3 * Math.hypot(nx, nz) ? C.wallShade : wall;
           ctx.beginPath(); ctx.moveTo(p1.x, p1.z); ctx.lineTo(p2.x, p2.z); const q2 = up(p2, h), q1 = up(p1, h); ctx.lineTo(q2.x, q2.z); ctx.lineTo(q1.x, q1.z); ctx.closePath();
           const wg = ctx.createLinearGradient(0, (p1.z + p2.z) / 2 - h * K, 0, (p1.z + p2.z) / 2);
-          wg.addColorStop(0, shade); wg.addColorStop(0.75, shade); wg.addColorStop(1, 'rgba(90,85,80,1)');
+          wg.addColorStop(0, shade); wg.addColorStop(0.75, shade); wg.addColorStop(1, 'rgba(196,150,112,1)');
           ink(ctx, wg);
           // ventanas
           const len = Math.hypot(p2.x - p1.x, p2.z - p1.z), n = Math.floor(len / 3.2);
@@ -358,15 +368,11 @@ export class Campus2D {
       const R = 2.2 * sc, hTop = 3.4 * sc;
       const wob = hash(i) * 6;
       this.entities.push({
-        x: w.x, z: w.z, r: R + 2, dynamic: true,
+        x: w.x, z: w.z, r: R + 2, tree: { R, cz: w.z - (hTop + R * 0.5) * K, phase: wob },
         draw: (ctx, t, v) => {
           if (v.P.shadows) shadow(ctx, w.x + 0.8, w.z + 0.2, R * 0.95, R * 0.55);
           ctx.beginPath(); ctx.moveTo(w.x - 0.3 * sc, w.z); ctx.lineTo(w.x + 0.3 * sc, w.z); ctx.lineTo(w.x + 0.22 * sc, w.z - hTop * K); ctx.lineTo(w.x - 0.22 * sc, w.z - hTop * K); ctx.closePath(); ink(ctx, C.trunk);
-          const cz = w.z - (hTop + R * 0.5) * K, sway = Math.sin(t * 0.8 + wob) * 0.08 * sc;
-          // transparencia si el jugador queda detrás de la copa
-          const p = (this as any).playerPos as Vec2 | undefined;
-          const behind = p && Math.abs(p.x - w.x) < R && p.z < w.z && p.z > cz - R;
-          ctx.globalAlpha = behind ? 0.45 : 1;
+          const cz = w.z - (hTop + R * 0.5) * K, sway = 0; void t;
           ctx.beginPath();
           const blob = (bx: number, bz: number, br: number) => { ctx.moveTo(bx + br, bz); ctx.arc(bx, bz, br, 0, Math.PI * 2); };
           blob(w.x - R * 0.45 + sway, cz + R * 0.15, R * 0.62);
@@ -376,7 +382,6 @@ export class Campus2D {
           ctx.fillStyle = i % 3 === 0 ? C.leafDark : C.leaf; ctx.fill();
           ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.beginPath(); ctx.arc(w.x + R * 0.45 + sway, cz + R * 0.3, R * 0.45, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = C.leafLight; ctx.beginPath(); ctx.arc(w.x - R * 0.2 + sway, cz - R * 0.5, R * 0.32, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
         },
       });
     });
@@ -490,5 +495,4 @@ export class Campus2D {
     this.nullUnlocked = v;
     if (v) this.collision.disabledTags.add('nullBarrier'); else this.collision.disabledTags.delete('nullBarrier');
   }
-  setPlayerPos(p: Vec2) { (this as any).playerPos = p; }
 }

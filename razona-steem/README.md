@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.3.0 — 2D ilustrado con más animación e interfaz directa. Primera investigación completamente jugable.**
+> **Versión 0.4.0 — más fluido, más claro y con más color. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
@@ -53,6 +53,9 @@ Nueva partida, Entrenamiento, Modo concurso, Configuración e idioma. Perfil, ex
 personalización están en el menú de pausa (**Esc**) para no estorbar al jugar.
 
 ### Ayudas para jugar sin perderse
+- Pantalla **«Cómo se juega»** (4 pasos) al empezar; se puede volver a ver desde **Esc**.
+- **Lista de pasos** siempre visible con contadores (pistas 3/7, preguntas 2/5) y anuncio al completar cada paso.
+- **Aviso grande** abajo que dice qué tecla pulsar en cada momento.
 - **Flecha naranja** que apunta siempre al siguiente objetivo, con la distancia.
 - Las evidencias **se guardan solas** al examinarlas.
 - El recuadro del objetivo (arriba a la izquierda) **es clicable**: abre el tablero o el desafío cuando toca.

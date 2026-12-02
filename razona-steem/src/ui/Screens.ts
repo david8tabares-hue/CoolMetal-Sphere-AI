@@ -307,7 +307,7 @@ export function openSettings(g: Game) {
   const tabs: [string, () => HTMLElement[]][] = [
     [t('language'), () => [field(t('language'), select([['es', 'Español'], ['en', 'English']], S.lang, v => { g.setLang(v as any); m.close(); g.setModal(openSettings(g)); }))]],
     [t('graphics'), () => [
-      field(t('graphics'), select((['performance', 'balanced', 'cinematic'] as GfxProfile[]).map(p => [p, t(('gfx_' + p) as TKey) + (p === g.recommended.profile ? ' ★' : '')]), S.gfx, v => { S.gfx = v as GfxProfile; g.v.applyProfile(S.gfx); commit(); })),
+      field(t('graphics'), select((['performance', 'balanced', 'cinematic'] as GfxProfile[]).map(p => [p, t(('gfx_' + p) as TKey) + (p === g.recommended.profile ? ' ★' : '')]), S.gfx, v => { S.gfx = v as GfxProfile; g.v.applyProfile(S.gfx); g.cache.clear(); commit(); })),
       h('p', { class: 'muted', style: 'font-size:.82em' }, `★ ${t('recommended')}: ${t(('gfx_' + g.recommended.profile) as TKey)} (${g.recommended.reason})`),
       field(t('showFps'), check(S.showFps, v => { S.showFps = v; commit(); })),
       h('p', { style: 'font-size:.85em' }, `${t('perfReal')}: ${g.perf.fps.toFixed(1)} FPS · p95 ${g.perf.p95Ms.toFixed(1)} ms · ${es() ? 'carga' : 'load'} ${Math.round(g.perf.loadMs)} ms`),
@@ -362,6 +362,7 @@ export function openPause(g: Game) {
   const b = (l: string, fn: () => void, cls = '') => h('button', { class: `btn ${cls}`, on: { click: fn } }, l);
   m.panel.append(h('nav', null,
     b(t('resume'), () => m.close(), 'primary'),
+    b(es() ? 'Cómo se juega' : 'How to play', () => { m.close(); openHowTo(g); }),
     b(t('saveNow'), async () => { const ok = await g.persist(); g.toast(ok ? t('saved') : 'Error', ok ? 'good' : 'warn'); }),
     b(t('unstuck'), () => { g.player.recover(g.campus.collision); m.close(); }),
     b(t('profile'), () => { m.close(); g.setModal(openProfile(g)); }),
@@ -430,4 +431,23 @@ export function openCustomize(g: Game) {
   rerender();
   document.getElementById('ui')!.appendChild(panel);
   (panel.querySelector('input') as HTMLElement)?.focus();
+}
+
+// ————————————————— Cómo se juega —————————————————
+export function openHowTo(g: Game, onClose?: () => void) {
+  const m = new Modal('howto', es() ? 'Cómo se juega' : 'How to play');
+  m.onClose = () => { g.clearModal(); onClose?.(); };
+  const card = (n: string, title: string, text: string, keys: string[]) => h('div', { class: 'how-card' },
+    h('div', { class: 'how-n' }, n), h('div', { class: 'how-t' }, title), h('p', null, text), h('div', { class: 'how-keys' }, ...keys.map(k => h('kbd', null, k))));
+  m.panel.append(
+    h('div', { class: 'how-head' }, h('div', { class: 'how-eyebrow' }, es() ? 'MISIÓN 01 · EL ASENTAMIENTO DESAPARECIDO' : 'MISSION 01 · THE VANISHED SETTLEMENT'),
+      h('h2', null, es() ? 'Eres un investigador. NULL alteró la historia: descubre la verdad.' : 'You are an investigator. NULL altered history: uncover the truth.')),
+    h('div', { class: 'how-grid' },
+      card('1', es() ? 'Ve a la anomalía' : 'Go to the anomaly', es() ? 'Sigue la flecha naranja hasta las canchas del colegio.' : 'Follow the orange arrow to the school courts.', ['W A S D', es() ? 'clic' : 'click']),
+      card('2', es() ? 'Encuentra 7 pistas' : 'Find 7 clues', es() ? 'Acércate a cada objeto y examínalo. Algunas pistas están ocultas: escanea.' : 'Walk up to each object and examine it. Some clues are hidden: scan.', ['E', 'Q']),
+      card('3', es() ? 'Conecta las pistas' : 'Connect the clues', es() ? 'En el tablero, une cada pista con la hipótesis que respalda o contradice.' : 'On the board, link each clue to the hypothesis it supports or contradicts.', ['Tab']),
+      card('4', es() ? 'Demuestra tu razonamiento' : 'Prove your reasoning', es() ? 'Responde 5 preguntas. Si fallas, IRIS te da pistas. ¡Luego verás la historia reconstruida!' : 'Answer 5 questions. If you miss, IRIS gives hints. Then watch history rebuilt!', ['1-4'])),
+    h('button', { class: 'play-btn how-go', on: { click: () => m.close() }, autofocus: true }, h('span', { class: 'play-ico' }, '▶'), h('span', null, h('b', null, es() ? '¡A JUGAR!' : "LET'S PLAY!"))));
+  g.setModal(m); m.focusFirst();
+  return m;
 }

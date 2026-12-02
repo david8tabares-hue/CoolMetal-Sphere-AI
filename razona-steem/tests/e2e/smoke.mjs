@@ -29,6 +29,7 @@ try {
   log('menú cargado');
   await shot('01-menu');
   await p.click('.play-btn'); // JUGAR
+  await p.waitForSelector('.how-go', { timeout: 10000 }); await p.click('.how-go'); // Cómo se juega → ¡A jugar!
   await p.waitForSelector('#dialog', { timeout: 10000 });
   await shot('02-briefing');
   await advanceDialog();

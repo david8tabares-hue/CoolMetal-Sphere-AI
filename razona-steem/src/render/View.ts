@@ -8,8 +8,8 @@ export const HEIGHT_K = 0.62; // cuánto "sube" en pantalla 1 m de altura
 export const BASE_PPM = 16;   // píxeles por metro con zoom 1
 
 export const PROFILES: Record<GfxProfile, { dpr: number; shadows: boolean; particles: boolean; details: boolean; dynamicRes: boolean }> = {
-  performance: { dpr: 1, shadows: false, particles: false, details: false, dynamicRes: true },
-  balanced: { dpr: 1.5, shadows: true, particles: true, details: true, dynamicRes: true },
+  performance: { dpr: 1, shadows: false, particles: false, details: false, dynamicRes: false },
+  balanced: { dpr: 1.5, shadows: true, particles: true, details: true, dynamicRes: false },
   cinematic: { dpr: 2, shadows: true, particles: true, details: true, dynamicRes: false },
 };
 
@@ -88,19 +88,11 @@ export class View {
     this.ctx.fillRect(0, 0, this.W, this.H);
   }
 
-  /** Filtro de ambiente (atardecer en el menú, noche/holograma en el mapa). */
+  /** Filtro de ambiente: capa CSS estática (la compone la GPU; no se repinta cada fotograma). */
   overlay() {
-    const c = this.ctx; this.screenTransform();
-    if (this.tint === 'sunset') {
-      const g = c.createLinearGradient(0, 0, 0, this.H);
-      g.addColorStop(0, 'rgba(255,120,60,0.30)'); g.addColorStop(1, 'rgba(60,20,80,0.35)');
-      c.fillStyle = g; c.fillRect(0, 0, this.W, this.H);
-    } else if (this.tint === 'night' || this.tint === 'holo') {
-      c.fillStyle = this.tint === 'holo' ? 'rgba(8,20,45,0.55)' : 'rgba(10,14,30,0.5)'; c.fillRect(0, 0, this.W, this.H);
-    }
-    // viñeta suave
-    const v = c.createRadialGradient(this.W / 2, this.H / 2, Math.min(this.W, this.H) * 0.45, this.W / 2, this.H / 2, Math.max(this.W, this.H) * 0.75);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,8,30,0.28)');
-    c.fillStyle = v; c.fillRect(0, 0, this.W, this.H);
+    if (this.tint === this.lastTint) return;
+    this.lastTint = this.tint;
+    const el = document.getElementById('tint'); if (el) el.className = this.tint;
   }
+  private lastTint: Tint | '' = '';
 }

@@ -2,19 +2,19 @@ export { HEIGHT_K } from './View';
 
 /** Utilidades de dibujo "caricatura": contornos gruesos, sombras planas, brillos. Coordenadas en metros. */
 
-export const INK = '#2a2536';
+export const INK = '#29213f';
 export const C = {
-  grass: '#84ad5a', grass2: '#77a250', grassDark: '#5e8a40', dirt: '#cdb38a', paved: '#d9d4c7', pavedLine: '#bcb5a3',
-  courtRed: '#b8665c', courtBlue: '#5a7fa8', courtLine: '#f2efe6', field: '#6f9e4c',
-  wall: '#ece6da', wallShade: '#cfc6b6', roof: '#7d8aa3', roofDark: '#5f6b84', roofOrange: '#c4704a', roofOrangeDark: '#9c5438',
-  window: '#2f3b55', glass: '#a9d8e8', trunk: '#6e4f36', leaf: '#4f8a3f', leafLight: '#7aae5a', leafDark: '#3b6e33',
+  grass: '#6ccb4e', grass2: '#5cba42', grassDark: '#3f9a35', dirt: '#f0d39a', paved: '#f1e8d2', pavedLine: '#d8cba8',
+  courtRed: '#e5604a', courtBlue: '#3f8be0', courtLine: '#ffffff', field: '#4fb444',
+  wall: '#fff6e8', wallShade: '#f2d6ae', roof: '#5f86d6', roofDark: '#3f62b0', roofOrange: '#ef7a43', roofOrangeDark: '#c4552a',
+  window: '#28407a', glass: '#bdf0ff', trunk: '#7a4a28', leaf: '#35a845', leafLight: '#86e05f', leafDark: '#24823a',
   cyan: '#00E5FF', electric: '#3478FF', ice: '#F0F6FF', alert: '#FF8A34', alpha: '#F2A33A', beta: '#3478FF', omega: '#9B6BFF', nullRed: '#E2324A',
-  road: '#5d6170', roadLine: '#e8d77a', fence: '#3e4252', shadow: 'rgba(20,24,35,0.25)',
+  road: '#555b78', roadLine: '#ffe27a', fence: '#3a3d5c', shadow: 'rgba(30,40,90,0.22)',
 };
 
 export const DOME_TINT: Record<string, [string, string]> = {
-  blue: ['#7fa6cf', '#4f7299'], yellow: ['#e6d199', '#b89d5e'], black: ['#55596a', '#363946'],
-  pink: ['#d49aa3', '#a86873'], green: ['#9cc3a0', '#6a9470'], white: ['#eeeef2', '#bfc1cc'],
+  blue: ['#5fb0ff', '#2f78d8'], yellow: ['#ffd765', '#eaa52c'], black: ['#4e5370', '#2c2f48'],
+  pink: ['#ff8fae', '#de567c'], green: ['#67de93', '#2fae62'], white: ['#ffffff', '#c9cfe6'],
 };
 
 /** Grosor de línea en píxeles de pantalla convertido a metros (se actualiza cada fotograma). */
@@ -29,7 +29,7 @@ export function ink(ctx: CanvasRenderingContext2D, fill: string | CanvasGradient
 }
 
 export function shadow(ctx: CanvasRenderingContext2D, x: number, z: number, rx: number, rz: number, alpha = 0.22) {
-  ctx.fillStyle = `rgba(20,24,35,${alpha})`;
+  ctx.fillStyle = `rgba(30,40,90,${alpha})`;
   ctx.beginPath(); ctx.ellipse(x, z, rx, rz, 0, 0, Math.PI * 2); ctx.fill();
 }
 

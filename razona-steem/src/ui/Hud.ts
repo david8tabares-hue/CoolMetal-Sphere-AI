@@ -1,6 +1,6 @@
 /** Interfaz de exploración: misión, minimapa, herramientas, interacción, IRIS, avisos y controles táctiles. */
 import type { Game } from '../core/Game';
-import { L, t, i18n, PHASES } from '../systems/I18n';
+import { L, t, i18n } from '../systems/I18n';
 import { keyLabel } from '../systems/Settings';
 import { Minimap, type MapMarker } from './Minimap';
 import { h } from './dom';
@@ -19,6 +19,10 @@ export class Hud {
   private scanEl: HTMLElement;
   private touch: HTMLElement | null = null;
   private lastMissionKey = '';
+  private lastStep: number | undefined;
+  private hintEl!: HTMLElement;
+  private hintKey = '';
+  moved = false;
   private mmT = 0;
 
   constructor(private game: Game) {
@@ -51,7 +55,9 @@ export class Hud {
     this.interactBox.addEventListener('click', () => this.game.nearest && this.game.interact(this.game.nearest));
     this.reticle = h('div', { class: 'reticle hidden' }, h('div', { class: 'ring' }), h('span'));
     this.perfEl = h('div', { class: 'perf' });
-    this.root.append(this.missionBox, mm, tools, this.interactBox, this.reticle, this.perfEl);
+    this.hintEl = h('div', { class: 'hint-prompt hidden', 'aria-live': 'polite' });
+    this.root.append(this.missionBox, mm, tools, this.interactBox, this.reticle, this.perfEl, this.hintEl);
+    this.hintKey = '';
     this.lastMissionKey = '';
     this.scanEl.querySelector('.label')!.textContent = t('scannerOn');
   }
@@ -70,13 +76,22 @@ export class Hud {
         const p = m.prog;
         const ess = m.def.evidences.filter(e => e.essential);
         const visibleEss = ess.filter(e => m.isVisible(e));
-        const obj = this.objective();
+        void visibleEss;
+        // Lista de 4 pasos siempre visible: qué hice, qué toca ahora y cuánto falta.
+        const es = i18n.lang === 'es';
+        const step = p.completed ? 4 : p.phase <= 2 ? 0 : p.phase <= 4 ? 1 : p.phase <= 6 ? 2 : 3;
+        const steps = [
+          es ? 'Llega a la zona de la anomalía' : 'Reach the anomaly zone',
+          es ? `Encuentra las pistas · ${p.collected.length}/${ess.length}` : `Find the clues · ${p.collected.length}/${ess.length}`,
+          es ? 'Conecta las pistas en el tablero' : 'Connect the clues on the board',
+          es ? `Responde el desafío · ${Math.min(p.answers.length, 5)}/5` : `Answer the challenge · ${Math.min(p.answers.length, 5)}/5`,
+        ];
         this.missionBox.append(
-          h('div', { class: 'code' }, `EXPEDIENTE ALPHA · ${m.def.id} · ${t('phase')} ${p.phase}/10`),
-          h('div', { class: 'title' }, L(m.def.title)),
-          h('div', { class: 'obj' }, obj),
-          p.phase >= 3 && p.phase <= 6 ? h('div', { class: 'meta', style: 'margin-top:6px' }, `${t('evidenceLbl')}: ${p.collected.length}/${ess.length}${visibleEss.length < ess.length ? ` · ${ess.length - visibleEss.length} ?` : ''}`) : '',
-          h('div', { class: 'phasebar', 'aria-hidden': 'true' }, ...PHASES.map((_, i) => h('i', { class: i < p.phase ? 'on' : '' }))));
+          h('div', { class: 'code' }, `${es ? 'MISIÓN' : 'MISSION'} 01 · ${L(m.def.title)}`),
+          h('ol', { class: 'steps' }, ...steps.map((s, i) => h('li', { class: i < step ? 'done' : i === step ? 'now' : '' }, h('span', { class: 'dot' }, i < step ? '✓' : String(i + 1)), h('span', null, s)))),
+          step < 4 ? h('div', { class: 'obj' }, this.objective()) : h('div', { class: 'obj' }, es ? '¡Misión completada!' : 'Mission complete!'));
+        if (this.lastStep !== undefined && step > this.lastStep) this.banner(step);
+        this.lastStep = step;
       } else {
         this.missionBox.append(h('div', { class: 'code' }, 'HISTORY PROTOCOL'), h('div', { class: 'title' }, i18n.lang === 'es' ? 'Exploración libre' : 'Free exploration'),
           h('div', { class: 'obj' }, i18n.lang === 'es' ? 'Visita la Central de Operaciones para elegir una investigación.' : 'Visit the Operations Centre to choose an investigation.'));
@@ -85,12 +100,8 @@ export class Hud {
     // Interacción
     const it = g.nearest;
     if (it && !g.modal) {
-      this.interactBox.classList.remove('hidden');
-      this.interactBox.innerHTML = '';
-      this.interactBox.append(h('kbd', null, keyLabel(g.settings.keys.interact)), h('span', null, `${it.kind === 'evidence' ? t('examine') : t('interact')}: ${L(it.label)}`));
-      this.reticle.classList.remove('hidden');
-      (this.reticle.lastChild as HTMLElement).textContent = it.kind === 'evidence' ? it.id : '';
-    } else { this.interactBox.classList.add('hidden'); this.reticle.classList.add('hidden'); }
+      // (la etiqueta de interacción se dibuja en el lienzo; aquí no se toca el DOM cada fotograma)
+    }
     // Minimapa (≈15 Hz)
     this.mmT += dt;
     if (this.mmT > 0.066) {
@@ -157,6 +168,38 @@ export class Hud {
     nextBtn.onclick = advance;
     window.addEventListener('keydown', onKey, true);
     show();
+  }
+
+  /** Aviso contextual grande: dice exactamente qué tecla pulsar ahora. */
+  updateHint() {
+    const g = this.game, m = g.mission, es = i18n.lang === 'es', k = g.settings.keys;
+    let key = '', text = '';
+    if (!this.moved) { key = 'WASD'; text = es ? 'Muévete con W A S D, las flechas o haciendo clic en el suelo' : 'Move with W A S D, the arrows or by clicking the ground'; }
+    else if (g.nearest) { key = keyLabel(k.interact); text = g.nearest.kind === 'evidence' ? (es ? `Examinar: ${L(g.nearest.label)}` : `Examine: ${L(g.nearest.label)}`) : (es ? `Usar: ${L(g.nearest.label)}` : `Use: ${L(g.nearest.label)}`); }
+    else if (m && !m.prog.completed) {
+      const p = m.prog;
+      if (p.phase <= 2) { key = '➜'; text = es ? 'Sigue la flecha naranja hasta las canchas' : 'Follow the orange arrow to the courts'; }
+      else if (p.phase <= 4 && m.def.evidences.some(e => e.hidden && !p.revealed.includes(e.id)) && p.collected.length >= 4) { key = keyLabel(k.scan); text = es ? 'Faltan pistas ocultas: pulsa Q para escanear' : 'Hidden clues remain: press Q to scan'; }
+      else if (p.phase <= 4) { key = '➜'; text = es ? 'Sigue la flecha hasta la siguiente pista' : 'Follow the arrow to the next clue'; }
+      else if (p.phase === 5 || p.phase === 6) { key = keyLabel(k.board); text = es ? 'Abre el tablero y conecta las pistas' : 'Open the board and connect the clues'; }
+      else if (p.phase === 7) { key = '➜'; text = es ? 'Ve al informe ARCH-7 y pulsa E para el desafío' : 'Go to report ARCH-7 and press E for the challenge'; }
+    }
+    const hk = key + text;
+    if (hk === this.hintKey) return;
+    this.hintKey = hk;
+    this.hintEl.classList.toggle('hidden', !text);
+    this.hintEl.innerHTML = '';
+    if (text) { this.hintEl.append(h('kbd', null, key), h('span', null, text)); this.hintEl.classList.remove('pop'); void this.hintEl.offsetWidth; this.hintEl.classList.add('pop'); }
+  }
+
+  /** Anuncio grande al completar un paso. */
+  banner(step: number) {
+    const es = i18n.lang === 'es';
+    const next = [es ? 'Encuentra las pistas' : 'Find the clues', es ? 'Conecta las pistas en el tablero' : 'Connect the clues on the board', es ? 'Responde el desafío' : 'Answer the challenge', es ? 'Recorre la reconstrucción' : 'Explore the reconstruction'][step - 1] ?? '';
+    const el = h('div', { class: 'banner' }, h('div', { class: 'b1' }, step >= 4 ? (es ? '¡MISIÓN COMPLETADA!' : 'MISSION COMPLETE!') : (es ? `¡PASO ${step} COMPLETADO!` : `STEP ${step} COMPLETE!`)), h('div', { class: 'b2' }, (es ? 'Ahora: ' : 'Next: ') + next));
+    document.getElementById('ui')!.appendChild(el);
+    this.game.audio.success();
+    setTimeout(() => el.remove(), 2600);
   }
 
   toast(msg: string, kind: 'info' | 'good' | 'warn') {
