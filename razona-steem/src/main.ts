@@ -16,6 +16,8 @@ async function start() {
   const game = new Game();
   const q = new URLSearchParams(location.search);
   const gfx = q.get('gfx');
+  const mobs = q.get('mobs');
+  if (mobs === 'off' || mobs === 'passive' || mobs === 'normal') game.settings.mobs = mobs;
   const lang = q.get('lang');
   if (lang === 'es' || lang === 'en') game.settings.lang = lang;
   if (gfx === 'performance' || gfx === 'balanced' || gfx === 'cinematic') game.settings.gfx = gfx;

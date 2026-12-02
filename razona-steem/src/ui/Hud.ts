@@ -23,6 +23,10 @@ export class Hud {
   private hintEl!: HTMLElement;
   private hintKey = '';
   moved = false;
+  private integEl!: HTMLElement;
+  private integFill!: HTMLElement;
+  private integVal = -1;
+  private hurtEl!: HTMLElement;
   private mmT = 0;
 
   constructor(private game: Game) {
@@ -55,6 +59,11 @@ export class Hud {
     this.interactBox.addEventListener('click', () => this.game.nearest && this.game.interact(this.game.nearest));
     this.reticle = h('div', { class: 'reticle hidden' }, h('div', { class: 'ring' }), h('span'));
     this.perfEl = h('div', { class: 'perf' });
+    this.integFill = h('i');
+    this.integEl = h('div', { class: 'integrity hidden', role: 'meter', 'aria-label': i18n.lang === 'es' ? 'Integridad' : 'Integrity' }, h('span', null, i18n.lang === 'es' ? 'INTEGRIDAD' : 'INTEGRITY'), h('div', { class: 'ibar' }, this.integFill));
+    this.hurtEl = h('div', { class: 'hurt' });
+    this.root.append(this.integEl, this.hurtEl);
+    this.integVal = -1;
     this.hintEl = h('div', { class: 'hint-prompt hidden', 'aria-live': 'polite' });
     this.root.append(this.missionBox, mm, tools, this.interactBox, this.reticle, this.perfEl, this.hintEl);
     this.hintKey = '';
@@ -170,11 +179,24 @@ export class Hud {
     show();
   }
 
+  setIntegrity(v: number, show: boolean) {
+    this.integEl.classList.toggle('hidden', !show);
+    const r = Math.round(v);
+    if (r === this.integVal) return;
+    this.integVal = r;
+    this.integFill.style.width = r + '%';
+    this.integEl.classList.toggle('low', r < 35);
+  }
+  hurtFlash() { this.hurtEl.classList.remove('on'); void this.hurtEl.offsetWidth; this.hurtEl.classList.add('on'); }
+
   /** Aviso contextual grande: dice exactamente qué tecla pulsar ahora. */
   updateHint() {
     const g = this.game, m = g.mission, es = i18n.lang === 'es', k = g.settings.keys;
     let key = '', text = '';
-    if (!this.moved) { key = 'WASD'; text = es ? 'Muévete con W A S D, las flechas o haciendo clic en el suelo' : 'Move with W A S D, the arrows or by clicking the ground'; }
+    const touch = g.input.usingTouch;
+    const threat = g.mobs.list.some(mb => (mb.state === 'chase' || mb.state === 'alert') && Math.hypot(mb.x - g.player.pos.x, mb.z - g.player.pos.z) < 9);
+    if (!this.moved) { key = touch ? '✋' : 'WASD'; text = touch ? (es ? 'Arrastra el dedo a la izquierda para moverte, o toca el suelo' : 'Drag on the left side to move, or tap the ground') : (es ? 'Muévete con W A S D, las flechas o haciendo clic en el suelo' : 'Move with W A S D, the arrows or by clicking the ground'); }
+    else if (threat) { key = touch ? '◎' : keyLabel(k.scan); text = es ? '¡Criatura NULL! Pulsa Q cerca de ella para purificarla' : 'NULL creature! Press Q near it to purify it'; }
     else if (g.nearest) { key = keyLabel(k.interact); text = g.nearest.kind === 'evidence' ? (es ? `Examinar: ${L(g.nearest.label)}` : `Examine: ${L(g.nearest.label)}`) : (es ? `Usar: ${L(g.nearest.label)}` : `Use: ${L(g.nearest.label)}`); }
     else if (m && !m.prog.completed) {
       const p = m.prog;

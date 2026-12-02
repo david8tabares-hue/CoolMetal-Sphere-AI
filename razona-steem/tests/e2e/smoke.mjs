@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); } catch { ({ chromium } = await import('playwright')); }
 
-const URL = process.env.E2E_URL || 'http://localhost:5173/?skipintro&lang=es';
+const URL = process.env.E2E_URL || 'http://localhost:5173/?skipintro&lang=es&mobs=off';
 const SHOTS = process.env.E2E_SHOTS || null;
 const log = (...a) => console.log('[e2e]', ...a);
 const fail = m => { console.error('[e2e] FAIL:', m); process.exitCode = 1; };
@@ -49,9 +49,9 @@ try {
 
   // Escáner real (tecla Q) cerca de las evidencias ocultas
   await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E7'); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); });
-  await p.keyboard.press('KeyQ'); await p.waitForTimeout(400);
+  await p.keyboard.press('KeyQ'); await p.waitForTimeout(1100);
   await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E5'); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); });
-  await p.keyboard.press('KeyQ'); await p.waitForTimeout(400);
+  await p.keyboard.press('KeyQ'); await p.waitForTimeout(1100);
   await advanceDialog();
   const revealed = await G(() => window.__game.mission.prog.revealed);
   if (revealed.length !== 2) fail('el escáner no reveló E5 y E7: ' + revealed); else log('escáner OK', revealed);

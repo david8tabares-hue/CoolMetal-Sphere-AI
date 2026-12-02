@@ -58,6 +58,7 @@ export class Campus2D {
     this.addTrees();
     this.addProps();
     this.addNeighbours();
+    this.addDetails();
     this.addBushes();
   }
 
@@ -88,7 +89,7 @@ export class Campus2D {
     const pp = new Path2D(); rectCorners(pk.x, pk.z, m(PARKING.w) / 2, m(PARKING.h) / 2, deg(PARKING.rot)).forEach((q, i) => (i ? pp.lineTo(q.x, q.z) : pp.moveTo(q.x, q.z))); pp.closePath();
     add(pp, '#8a84a3', INK, 2);
     // matas de hierba y flores (deterministas)
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 2600; i++) {
       const x = -95 + hash(i) * 190, z = -100 + hash(i + 999) * 200;
       if (this.collision.insidePerimeter(x, z)) this.tufts.push([x, z, hash(i + 77)]);
     }
@@ -110,11 +111,21 @@ export class Campus2D {
         if (g.dash) ctx.setLineDash(g.dash); ctx.stroke(g.path); ctx.setLineDash([]);
       }
     }
-    // mata de hierba
+    // manchas de césped (variación de tono) y matas de hierba
+    for (const [x, z, r] of this.tufts) {
+      if (r > 0.18 || x < vis.x0 - 3 || x > vis.x1 + 3 || z < vis.z0 - 3 || z > vis.z1 + 3) continue;
+      ctx.fillStyle = r < 0.09 ? 'rgba(255,255,200,0.07)' : 'rgba(20,90,30,0.08)';
+      ctx.beginPath(); ctx.ellipse(x, z, 1.6 + r * 14, 1 + r * 9, r * 20, 0, Math.PI * 2); ctx.fill();
+    }
     lw(ctx, 2); ctx.lineCap = 'round';
     for (const [x, z, r] of this.tufts) {
       if (x < vis.x0 || x > vis.x1 || z < vis.z0 || z > vis.z1) continue;
-      if (r > 0.86) { ctx.fillStyle = r > 0.93 ? '#fff6a8' : '#ffb3d1'; ctx.beginPath(); ctx.arc(x, z, 0.18, 0, Math.PI * 2); ctx.fill(); continue; }
+      if (r <= 0.18) continue;
+      if (r > 0.9) { // flores pequeñas en racimos
+        const col = r > 0.97 ? '#ffffff' : r > 0.94 ? '#ffd34d' : '#ff7fae';
+        for (let f = 0; f < 3; f++) { const fx = x + (f - 1) * 0.3, fz = z + (f % 2) * 0.2; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(fx, fz, 0.13, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.arc(fx, fz, 0.05, 0, Math.PI * 2); ctx.fill(); }
+        continue;
+      }
       ctx.strokeStyle = C.grassDark; ctx.beginPath(); ctx.moveTo(x - 0.25, z); ctx.lineTo(x - 0.35, z - 0.45); ctx.moveTo(x, z); ctx.lineTo(x, z - 0.6); ctx.moveTo(x + 0.25, z); ctx.lineTo(x + 0.35, z - 0.45); ctx.stroke();
     }
     this.drawCourt(ctx, t);
@@ -204,6 +215,14 @@ export class Campus2D {
             ink(ctx, C.window, undefined, 2);
             ctx.fillStyle = 'rgba(159,232,255,0.6)'; ctx.beginPath(); ctx.moveTo(a0.x + 0.15, a0.z - (h - 1.6) * K); ctx.lineTo(a0.x + 0.5, a0.z - (h - 1.6) * K); ctx.lineTo(a0.x + 0.15, a0.z - 1.8 * K); ctx.closePath(); ctx.fill();
           }
+          // puerta con marquesina en paredes largas
+          if (len > 9 && Math.abs(nz) > Math.abs(nx)) {
+            const dm = { x: (p1.x + p2.x) / 2, z: (p1.z + p2.z) / 2 };
+            ctx.beginPath(); ctx.roundRect(dm.x - 0.75, dm.z - 2.3 * K, 1.5, 2.3 * K, [0.15, 0.15, 0, 0]); ink(ctx, '#2c3d6e', undefined, 2);
+            ctx.fillStyle = 'rgba(189,240,255,0.55)'; ctx.fillRect(dm.x - 0.62, dm.z - 2.15 * K, 0.55, 2.0 * K); ctx.fillRect(dm.x + 0.07, dm.z - 2.15 * K, 0.55, 2.0 * K);
+            ctx.beginPath(); ctx.moveTo(dm.x - 1.2, dm.z - 2.5 * K); ctx.lineTo(dm.x + 1.2, dm.z - 2.5 * K); ctx.lineTo(dm.x + 1.0, dm.z - 2.85 * K); ctx.lineTo(dm.x - 1.0, dm.z - 2.85 * K); ctx.closePath(); ink(ctx, led === '#ffffff00' ? '#c4552a' : led, undefined, 2);
+            ctx.fillStyle = 'rgba(30,40,90,0.25)'; ctx.beginPath(); ctx.ellipse(dm.x, dm.z + 0.25, 1.1, 0.25, 0, 0, Math.PI * 2); ctx.fill();
+          }
           // franja LED 2045
           ctx.strokeStyle = led; lw(ctx, 3); ctx.beginPath(); ctx.moveTo(p1.x, p1.z - (h - 0.4) * K); ctx.lineTo(p2.x, p2.z - (h - 0.4) * K); ctx.stroke();
         }
@@ -229,6 +248,16 @@ export class Campus2D {
           // tejas (líneas)
           ctx.strokeStyle = 'rgba(35,29,58,0.18)'; lw(ctx, 1.5);
           for (let k = 1; k < 6; k++) { const t2 = k / 6; for (const hp of halves) { const a0 = { x: hp[0].x + (hp[3].x - hp[0].x) * t2, z: hp[0].z + (hp[3].z - hp[0].z) * t2 }, a1 = { x: hp[1].x + (hp[2].x - hp[1].x) * t2, z: hp[1].z + (hp[2].z - hp[1].z) * t2 }; ctx.beginPath(); ctx.moveTo(a0.x, a0.z); ctx.lineTo(a1.x, a1.z); ctx.stroke(); } }
+          // rejillas de ventilación y aire acondicionado en el techo
+          if (Math.max(W, D) > 10) {
+            const hp0 = halves[longX ? 1 : 0];
+            const c0 = { x: (hp0[0].x + hp0[1].x + hp0[2].x + hp0[3].x) / 4, z: (hp0[0].z + hp0[1].z + hp0[2].z + hp0[3].z) / 4 };
+            for (const off of [-0.25, 0.25]) {
+              const vx = c0.x + (longX ? Math.cos(a) : -Math.sin(a)) * Math.max(W, D) * off, vz = c0.z + (longX ? Math.sin(a) : Math.cos(a)) * Math.max(W, D) * off;
+              ctx.beginPath(); ctx.roundRect(vx - 0.6, vz - 0.5, 1.2, 0.8, 0.12); ink(ctx, '#d9dde8', undefined, 1.6);
+              ctx.strokeStyle = '#8a92a8'; lw(ctx, 1); for (let g2 = -0.4; g2 <= 0.4; g2 += 0.2) { ctx.beginPath(); ctx.moveTo(vx + g2, vz - 0.4); ctx.lineTo(vx + g2, vz + 0.2); ctx.stroke(); }
+            }
+          }
           // panel solar
           if (Math.max(W, D) > 12) {
             const s0 = halves[longX ? 0 : 1];
@@ -472,6 +501,80 @@ export class Campus2D {
     const houses: [number, number, number, number][] = [[200, 240, 90, 80], [330, 270, 80, 60], [100, 360, 80, 70], [210, 370, 80, 80], [330, 380, 80, 80], [70, 540, 70, 80], [50, 690, 70, 70], [330, 500, 90, 70]];
     for (const [x, y, w, h] of houses) { const c = toWorld(x, y); this.boxEntity(c.x, c.z, m(w), m(h), 0, 3.6, 'gable', '#ffffff00', '#fffaf0', C.roofOrange, C.roofOrangeDark); }
     for (const [x, y, w, h] of [[860, 60, 150, 90], [1100, 60, 140, 120], [500, 60, 260, 80]] as const) { const c = toWorld(x, y); this.boxEntity(c.x, c.z, m(w), m(h), 0, 5, 'flat', '#ffffff00', '#e9e4f2'); }
+  }
+
+  /** Mobiliario escolar: bancas junto a caminos, maceteros, bicicletero, papeleras y letrero del colegio. */
+  private addDetails() {
+    const bench = (x: number, z: number, rot: number) => {
+      this.collision.add({ type: 'circle', x, z, r: 0.7 });
+      this.entities.push({ x, z, r: 2, draw: ctx => {
+        ctx.save(); ctx.translate(x, z); ctx.rotate(rot);
+        ctx.fillStyle = 'rgba(30,40,90,0.22)'; ctx.beginPath(); ctx.ellipse(0.2, 0.25, 1.1, 0.35, 0, 0, Math.PI * 2); ctx.fill();
+        for (const lx of [-0.8, 0.8]) { ctx.beginPath(); ctx.rect(lx - 0.07, -0.55, 0.14, 0.55); ink(ctx, '#3a3f5c', undefined, 1.5); }
+        ctx.beginPath(); ctx.roundRect(-1, -0.75, 2, 0.3, 0.08); ink(ctx, '#c98a4b', undefined, 1.8);
+        ctx.beginPath(); ctx.roundRect(-1, -1.25, 2, 0.28, 0.08); ink(ctx, '#b57a3e', undefined, 1.8);
+        ctx.restore();
+      } });
+    };
+    const planter = (x: number, z: number, col: string) => {
+      this.collision.add({ type: 'circle', x, z, r: 0.8 });
+      this.entities.push({ x, z, r: 2, draw: ctx => {
+        ctx.fillStyle = 'rgba(30,40,90,0.22)'; ctx.beginPath(); ctx.ellipse(x + 0.3, z + 0.2, 1, 0.35, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x - 0.85, z - 0.7, 1.7, 0.7, 0.12); ink(ctx, '#e8e2d6', undefined, 1.8);
+        ctx.beginPath(); ctx.ellipse(x, z - 0.7, 0.85, 0.35, 0, 0, Math.PI * 2); ink(ctx, '#7a5a3a', undefined, 1.5);
+        for (let i = 0; i < 7; i++) { const fx = x - 0.6 + i * 0.2, fz = z - 0.85 - (i % 2) * 0.25; ctx.fillStyle = '#2f9a45'; ctx.beginPath(); ctx.arc(fx, fz + 0.1, 0.18, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(fx, fz - 0.05, 0.11, 0, Math.PI * 2); ctx.fill(); }
+      } });
+    };
+    const bin = (x: number, z: number) => {
+      this.collision.add({ type: 'circle', x, z, r: 0.35 });
+      this.entities.push({ x, z, r: 1.5, draw: ctx => {
+        ctx.beginPath(); ctx.roundRect(x - 0.3, z - 0.9, 0.6, 0.9, 0.1); ink(ctx, '#2f8d86', undefined, 1.6);
+        ctx.beginPath(); ctx.roundRect(x - 0.35, z - 1.0, 0.7, 0.16, 0.06); ink(ctx, '#246e69', undefined, 1.4);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 0.12, z - 0.6, 0.24, 0.06);
+      } });
+    };
+    // bancas cada ~18 m a lo largo de los caminos pavimentados
+    let n = 0;
+    for (const p of PATHS) {
+      for (let i = 0; i < p.pts.length - 1; i++) {
+        const a = toWorld(...p.pts[i]), b = toWorld(...p.pts[i + 1]);
+        const L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(b.z - a.z, b.x - a.x);
+        const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L, off = m(p.width) / 2 + 1.3;
+        for (let d = 7; d < L - 4; d += 18) {
+          const x = a.x + (b.x - a.x) * (d / L) + nx * off, z = a.z + (b.z - a.z) * (d / L) + nz * off;
+          if (!this.collision.isFree(x, z, 1.3)) continue;
+          n++;
+          if (n % 3 === 0) planter(x, z, ['#ff7fae', '#ffd34d', '#ffffff'][n % 3]);
+          else if (n % 5 === 0) bin(x, z);
+          else bench(x, z, ang);
+        }
+      }
+    }
+    // bicicletero junto al estacionamiento
+    const bk = toWorld(980, 1200);
+    if (this.collision.isFree(bk.x, bk.z, 2)) {
+      this.collision.add({ type: 'box', x: bk.x, z: bk.z, hw: 2.4, hd: 0.5, rot: 0 });
+      this.entities.push({ x: bk.x, z: bk.z, r: 4, draw: ctx => {
+        for (let i = 0; i < 5; i++) {
+          const x = bk.x - 2 + i, z = bk.z;
+          ctx.strokeStyle = '#3a3f5c'; lw(ctx, 2); ctx.beginPath(); ctx.arc(x, z - 0.55, 0.35, Math.PI, 0); ctx.stroke();
+          if (i % 2 === 0) { ctx.strokeStyle = ['#e5604a', '#3f8be0', '#3ddc97'][i / 2]; lw(ctx, 2.2); ctx.beginPath(); ctx.arc(x - 0.35, z - 0.25, 0.3, 0, Math.PI * 2); ctx.arc(x + 0.45, z - 0.25, 0.3, 0, Math.PI * 2); ctx.moveTo(x - 0.35, z - 0.25); ctx.lineTo(x, z - 0.75); ctx.lineTo(x + 0.45, z - 0.25); ctx.stroke(); }
+        }
+      } });
+    }
+    // letrero del colegio junto al acceso
+    const sg = toWorld(470, 690);
+    if (this.collision.isFree(sg.x, sg.z, 1)) {
+      this.collision.add({ type: 'box', x: sg.x, z: sg.z, hw: 2.2, hd: 0.3, rot: 0 });
+      this.entities.push({ x: sg.x, z: sg.z, r: 4, draw: ctx => {
+        ctx.fillStyle = 'rgba(30,40,90,0.22)'; ctx.beginPath(); ctx.ellipse(sg.x + 0.4, sg.z + 0.2, 2.6, 0.45, 0, 0, Math.PI * 2); ctx.fill();
+        for (const lx of [-1.7, 1.7]) { ctx.beginPath(); ctx.rect(sg.x + lx - 0.1, sg.z - 1.2, 0.2, 1.2); ink(ctx, '#3a3f5c', undefined, 1.5); }
+        ctx.beginPath(); ctx.roundRect(sg.x - 2.3, sg.z - 2.4, 4.6, 1.3, 0.2); ink(ctx, '#1d2f66', undefined, 2);
+        ctx.fillStyle = '#ffffff'; ctx.font = '700 0.55px "Sora", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('COLEGIO EDUCAR 2000', sg.x, sg.z - 1.9);
+        ctx.fillStyle = '#00E5FF'; ctx.fillRect(sg.x - 2.1, sg.z - 1.35, 4.2, 0.08);
+      } });
+    }
   }
 
   private addBushes() {

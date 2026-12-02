@@ -94,3 +94,21 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
   anuncio animado al completar cada paso.
 - **Color:** paleta viva y luminosa con sombras frías.
 - **Animación:** pistas que flotan con halo pulsante, árboles que se mecen, transiciones.
+
+## Cambio de versión 0.4 → 0.5
+
+- **Criaturas NULL (mobs):** distorsiones que patrullan la zona de la anomalía, detectan al jugador
+  (aviso «!»), lo persiguen (más lentas que él al caminar) y le restan **integridad**. Se purifican con
+  la onda del escáner (Q, recarga 0,9 s); el «coloso» necesita tres impactos. Si la integridad llega a
+  cero, el jugador vuelve a un punto seguro sin perder pistas. Desaparecen al resolver el tablero.
+  Accesibilidad: Configuración → Criaturas NULL (normales / pasivas / desactivadas).
+- **Modo concurso rehecho:** cada paso abre una tarjeta con «Qué demuestra» (para el jurado) y
+  «Qué hacer»; un panel fijo muestra paso n/6, instrucción, progreso en vivo, «Hacerlo por mí» y
+  «Siguiente paso»; termina con un resumen de los diferenciadores del proyecto.
+- **Personaje ilustrado:** extremidades curvas, manos, sudadera con capucha, bolsillo y cordones,
+  zapatillas, pelo con mechones, ojos con iris, sombreado suave y contornos de color.
+- **Escenario:** textura de césped y flores, bancas, maceteros, papeleras, bicicletero, letrero del
+  colegio, puertas con marquesina y rejillas en los techos.
+- **Fallas corregidas:** en móvil los controles táctiles tapaban la barra, el aviso y los diálogos;
+  los botones superiores se encimaban con la lista de pasos; el aviso pedía «WASD» en pantallas
+  táctiles; el indicador de FPS se estiraba en el modo concurso; huecos en el suelo al cargar zonas.

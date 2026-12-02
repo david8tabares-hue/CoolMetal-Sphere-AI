@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.4.0 — más fluido, más claro y con más color. Primera investigación completamente jugable.**
+> **Versión 0.5.0 — criaturas NULL, modo concurso guiado y personaje ilustrado. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
@@ -51,6 +51,11 @@ Parámetros de URL útiles: `?skipintro` (omite la introducción), `?lang=es|en`
 Un solo botón grande **JUGAR** (empieza o continúa la investigación) y accesos pequeños a
 Nueva partida, Entrenamiento, Modo concurso, Configuración e idioma. Perfil, expedientes, archivo y
 personalización están en el menú de pausa (**Esc**) para no estorbar al jugar.
+
+### Criaturas NULL
+Distorsiones que representan información falsa: patrullan la zona de la anomalía, te persiguen y te
+restan **integridad**. Purifícalas con el escáner (**Q**). Si tu integridad llega a cero vuelves a un
+punto seguro sin perder pistas. Pueden ponerse en modo pasivo o desactivarse en Configuración.
 
 ### Ayudas para jugar sin perderse
 - Pantalla **«Cómo se juega»** (4 pasos) al empezar; se puede volver a ver desde **Esc**.

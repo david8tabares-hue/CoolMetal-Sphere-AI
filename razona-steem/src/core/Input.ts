@@ -104,7 +104,7 @@ export class Input {
   private setupTouch() {
     const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     if (!isTouch) return;
-    this.usingTouch = true;
+    this.usingTouch = true; document.body.classList.add('touch');
     const el = this.canvas;
     el.addEventListener('touchstart', e => {
       for (const t of Array.from(e.changedTouches)) {

@@ -28,10 +28,11 @@ export class DrawCache {
 
   /** Escala de caché cuantizada; solo cambia cuando el zoom se estabiliza (evita re-rasterizar en animaciones). */
   private builds = 0;
+  private groundBuilds = 0;
   /** Máximo de rasterizaciones nuevas por fotograma (reparte el trabajo y evita tirones). */
   maxBuilds = 3;
   updateScale(v: View, now: number) {
-    this.frame++; this.builds = 0;
+    this.frame++; this.builds = 0; this.groundBuilds = 0;
     const raw = Math.min(MAX_SCALE, v.ppm * v.dpr);
     const q = Math.pow(2, Math.round(Math.log2(raw) * 3) / 3);
     if (!this.activeScale) { this.activeScale = q; return; }
@@ -59,12 +60,10 @@ export class DrawCache {
       const key = `g:${i}:${j}:${s}`;
       let it = this.items.get(key);
       const visible = inView(i, j);
-      if (!it && (this.builds >= this.maxBuilds || (!visible && this.builds >= 1))) {
-        if (visible) { ctx.fillStyle = '#5cba42'; ctx.fillRect(i * TILE, j * TILE, TILE, TILE); }
-        continue;
-      }
+      // las baldosas visibles se construyen siempre (si no, se vería un hueco); la precarga, de a una
+      if (!it && !visible && this.groundBuilds >= 1) continue;
       if (!it) {
-        this.builds++;
+        this.groundBuilds++;
         const x0 = i * TILE, z0 = j * TILE, n = Math.ceil(TILE * s) + 2;
         const c = document.createElement('canvas'); c.width = c.height = n;
         const g = c.getContext('2d')!;

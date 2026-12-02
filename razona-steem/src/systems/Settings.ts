@@ -21,6 +21,7 @@ export interface Settings {
   camSensitivity: number;  // 0.2 … 2
   invertY: boolean;
   flexibleTime: boolean;   // sin límites de tiempo en desafíos (siempre activo por defecto)
+  mobs: 'normal' | 'passive' | 'off'; // criaturas NULL (accesibilidad)
   showFps: boolean;
   keys: Record<Action, string>;
 }
@@ -31,7 +32,7 @@ export function defaultSettings(): Settings {
     lang: nav.startsWith('en') ? 'en' : 'es', gfx: 'balanced',
     volume: { master: 0.8, music: 0.5, voice: 0.8, ambient: 0.6, sfx: 0.8 },
     ttsVoice: false, subtitles: true, textScale: 1, highContrast: false, reduceMotion: false, reduceFlashes: false,
-    camSensitivity: 1, invertY: false, flexibleTime: true, showFps: true, keys: { ...DEFAULT_KEYS },
+    camSensitivity: 1, invertY: false, flexibleTime: true, mobs: 'normal', showFps: true, keys: { ...DEFAULT_KEYS },
   };
 }
 

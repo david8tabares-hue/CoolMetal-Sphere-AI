@@ -320,6 +320,7 @@ export function openSettings(g: Game) {
       field(t('highContrast'), check(S.highContrast, v => { S.highContrast = v; commit(); })),
       field(t('reduceMotion'), check(S.reduceMotion, v => { S.reduceMotion = v; commit(); })),
       field(t('reduceFlashes'), check(S.reduceFlashes, v => { S.reduceFlashes = v; commit(); })),
+      field(es() ? 'Criaturas NULL' : 'NULL creatures', select([['normal', es() ? 'Normales (persiguen y restan integridad)' : 'Normal (chase and drain integrity)'], ['passive', es() ? 'Pasivas (no atacan)' : 'Passive (do not attack)'], ['off', es() ? 'Desactivadas' : 'Off']], S.mobs, v => { S.mobs = v as any; commit(); })),
       field(t('camSensitivity'), range(S.camSensitivity, 0.2, 2, 0.1, v => { S.camSensitivity = v; commit(); })),
       field(t('invertY'), check(S.invertY, v => { S.invertY = v; commit(); })),
       h('p', { class: 'muted', style: 'font-size:.82em' }, es() ? 'Los desafíos académicos no tienen límite de tiempo y no exigen habilidades motrices: todo puede completarse con teclado, ratón o pantalla táctil.' : 'Academic challenges have no time limit and require no motor skills: everything can be completed with keyboard, mouse or touch.'),

@@ -259,7 +259,7 @@ button { font: inherit; color: inherit; }
 }
 
 body.showcase-on #hud .mission, body.showcase-on #hud .minimap { top: 92px; }
-body.showcase-on #hud .perf { top: 78px; }
+body.showcase-on #hud .perf { top: auto; }
 @media (max-width: 900px) { #showcase { flex-wrap: wrap; width: calc(100% - 24px); justify-content: center; } #showcase .steps { flex-wrap: wrap; } body.showcase-on #hud .mission, body.showcase-on #hud .minimap { top: 150px; } }
 .modal > .panel:focus { outline: none; }
 
@@ -464,3 +464,71 @@ body.showcase-on #hud .mission, body.showcase-on #hud .minimap { top: 92px; }
 .how-keys { display: flex; gap: 6px; flex-wrap: wrap; }
 .how-keys kbd { font-family: var(--mono); font-size: .8em; padding: 4px 9px; border-radius: 6px; background: rgba(0,229,255,.12); color: var(--cyan); border: 1px solid rgba(0,229,255,.3); }
 .how-go { margin-top: 20px; width: 100%; justify-content: center; }
+
+/* ═══ v0.5 — integridad, daño, móvil ═══ */
+.integrity { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 999px; background: rgba(12,16,28,.88); border: 1px solid var(--line); font-family: var(--mono); font-size: .7em; letter-spacing: .18em; color: var(--muted); }
+.integrity .ibar { width: 160px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.integrity .ibar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #00E5FF, #3ddc97); transition: width .25s ease; }
+.integrity.low .ibar i { background: linear-gradient(90deg, #ff2d55, #FF8A34); animation: lowPulse .8s infinite; }
+.integrity.low { color: #ff8a9a; border-color: rgba(255,45,85,.6); }
+@keyframes lowPulse { 50% { opacity: .55; } }
+.hurt { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(255,30,70,.55) 100%); }
+.hurt.on { animation: hurt .5s ease-out; }
+@keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
+.reduce-flashes .hurt.on { animation-duration: .9s; }
+body.showcase-on .integrity { top: 92px; }
+
+/* Móvil / táctil: nada debe taparse */
+body.touch #hud .tools { display: none; }
+body.touch .hint-prompt { left: 12px; right: 212px; bottom: 16px; transform: none; white-space: normal; border-radius: 16px; font-size: .85em; }
+body.touch .hint-prompt.pop { animation: none; }
+body.touch #touch .tbtns { bottom: 16px; right: 12px; }
+body.touch #touch .ttop { left: auto; right: 12px; top: 136px; transform: none; flex-direction: column; }
+body.touch #dialog { top: auto; bottom: 96px; left: 12px; right: 212px; width: auto; transform: none; font-size: .88em; }
+body.touch #hud .perf { display: none; }
+body.touch .integrity { top: auto; bottom: calc(16px + 56px + 70px); left: 12px; transform: none; }
+@media (max-width: 700px) {
+  #hud .mission { max-width: calc(100% - 150px); min-width: 0; }
+  #hud .mission .steps li:not(.now) { display: none; }
+  #hud .mission .obj { display: none; }
+  #hud .minimap { width: 118px; }
+  body.touch .hint-prompt, body.touch #dialog { right: 210px; }
+}
+@media (max-width: 480px) {
+  body.touch .hint-prompt { right: 12px; bottom: 214px; }
+  body.touch #dialog { right: 12px; bottom: 270px; }
+  body.touch .integrity { bottom: auto; top: 96px; left: 12px; }
+}
+
+/* ═══ Modo concurso v2 ═══ */
+#showcase { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 25; width: min(560px, calc(100% - 24px)); padding: 10px 14px 12px; border-radius: 16px; display: block; border: 1px solid rgba(0,229,255,.35); }
+.sc-top { display: flex; align-items: center; gap: 10px; }
+.sc-tag { font-family: var(--mono); font-size: .66em; letter-spacing: .25em; color: var(--cyan); flex: 1; }
+.sc-clock { font-family: var(--mono); font-size: .85em; color: #fff; }
+.sc-clock.late { color: var(--bad); }
+.sc-mini { min-height: 28px; padding: 2px 9px; }
+.sc-progress { display: flex; gap: 4px; margin: 8px 0 6px; }
+.sc-progress i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); }
+.sc-progress i.done { background: var(--ok); } .sc-progress i.on { background: var(--cyan); }
+.sc-title { font-family: var(--display); font-weight: 600; font-size: 1.02em; }
+.sc-title b { color: var(--cyan); font-weight: 700; }
+.sc-todo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: .9em; color: #e6eefc; }
+.sc-todo kbd, .sc-card .sc-todo kbd { font-family: var(--mono); font-size: .8em; padding: 3px 8px; border-radius: 6px; background: #FF8A34; color: #06121a; font-weight: 700; }
+.sc-checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: .82em; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.sc-checks li.done { color: var(--ok); }
+.sc-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.sc-actions .btn { min-height: 32px; padding: 5px 12px; font-size: .85em; }
+.modal.sc-card > .panel { width: min(620px, 100%); border: 1px solid rgba(0,229,255,.4); background: linear-gradient(160deg, rgba(20,32,64,.97), rgba(10,14,26,.97)); }
+.sc-card-n { font-family: var(--mono); font-size: .72em; letter-spacing: .3em; color: #FF8A34; }
+.modal.sc-card h2 { font-size: 1.6em; margin: 6px 0 14px; text-wrap: balance; }
+.sc-card-label { font-family: var(--mono); font-size: .68em; letter-spacing: .25em; color: var(--cyan); margin-top: 12px; }
+.modal.sc-card p { margin: 6px 0 0; line-height: 1.55; color: #dfe8f7; }
+.sc-todo.big { font-size: 1.02em; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(255,138,52,.1); border: 1px solid rgba(255,138,52,.35); }
+.sc-final { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.sc-final li { padding: 9px 12px; border-radius: 10px; background: rgba(61,220,151,.08); color: #e6fff3; }
+body.showcase-on #hud .mission, body.showcase-on #hud .minimap { top: 168px; }
+body.showcase-on .integrity { top: 168px; }
+@media (max-width: 700px) { body.showcase-on #hud .mission, body.showcase-on #hud .minimap, body.showcase-on .integrity { top: 200px; } }
+
+body.showcase-on #hud .mission, body.showcase-on #hud .minimap, body.showcase-on .integrity { top: 196px; }
+body.showcase-on #hud .perf { top: auto !important; }

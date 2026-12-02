@@ -7,6 +7,7 @@ import { Input } from './Input';
 import { Campus2D, type Entity, type Interactable } from '../world/Campus2D';
 import { SECTORS, SPAWN_PX, TREES, toWorld, type SectorId } from '../world/CampusLayout';
 import { Ambient } from '../world/Ambient';
+import { Mobs } from '../world/Mobs';
 import { DrawCache } from '../render/Cache';
 import { Player2D } from '../player/Player2D';
 import { drawIris } from '../world/Sprites';
@@ -66,10 +67,16 @@ export class Game {
   private seenQuestions = new Set<string>();
   userZoom = 1.9;
   private moveTime = 0;
+  mobs!: Mobs;
+  integrity = 100;
+  private invuln = 0;
+  private lastHit = -99;
+  private scanCd = 0;
+  private noticeT = 0;
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.4.0';
+  version = '0.5.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -82,6 +89,16 @@ export class Game {
     onProgress(0.25, 'Campus');
     this.campus = new Campus2D();
     for (const e of this.campus.entities) if (!e.dynamic) this.staticSet.add(e);
+    this.mobs = new Mobs(this.campus.collision);
+    this.mobs.onHit = (dmg, from) => this.hurt(dmg, from);
+    this.mobs.onKill = (m, msg) => {
+      const pts = m.kind === 'brute' ? 30 : 10;
+      this.state.rewards.points += pts;
+      this.ambient.sparks(m.x, m.z, 1.4, '#ff2d55', 18); this.ambient.sparks(m.x, m.z, 1.4, '#00E5FF', 14);
+      this.ambient.floatText(m.x, m.z, 0.5, `+${pts} · ${L(msg)}`, '#7ff3ff');
+      this.audio.reveal();
+    };
+    this.mobs.onNotice = () => { if (this.elapsed - this.noticeT > 4) { this.noticeT = this.elapsed; this.audio.glitch(); } };
     this.ambient = new Ambient(TREES.map(([x, y]) => toWorld(x, y)), () => this.v.P.details || this.v.profile === 'performance');
     this.input = new Input(canvas, this.settings);
     this.audio = new AudioSystem(this.settings);
@@ -157,6 +174,7 @@ export class Game {
     const pushVis = (list: Entity[]) => { for (const e of list) if (e.x + e.r > vis.x0 && e.x - e.r < vis.x1 && e.z + e.r > vis.z0 && e.z - e.r < vis.z1) ents.push(e); };
     pushVis(this.campus.entities);
     pushVis(this.ambient.entities());
+    if (this.mode === 'play' || this.mode === 'map') pushVis(this.mobs.entities());
     if (this.mission) pushVis(this.mission.allEntities());
     if (this.intro) pushVis(this.intro.entities());
     const showPlayer = this.mode !== 'menu';
@@ -240,11 +258,44 @@ export class Game {
     } else this.input.clearPressed();
     if (!this.hud.moved && Math.hypot(this.player.vel.x, this.player.vel.z) > 1) this.moveTime += dt;
     if (this.moveTime > 0.8) this.hud.moved = true;
+    this.updateMobs(dt, blocked);
     this.missionTick();
     this.hud.update(dt);
     this.hud.updateHint();
     this.autosaveT += dt;
     if (this.autosaveT > 45) { this.autosaveT = 0; this.persist(); }
+  }
+
+  // ——————————————————— Criaturas NULL ———————————————————
+  private updateMobs(dt: number, blocked: boolean) {
+    this.invuln = Math.max(0, this.invuln - dt); this.scanCd = Math.max(0, this.scanCd - dt);
+    const m = this.mission, p = m?.prog;
+    this.mobs.mode = this.settings.mobs;
+    this.mobs.active = !!(m && p && !p.completed && !p.boardSolved && p.phase >= 2);
+    this.mobs.home = m ? m.anomalyPos : null;
+    if (!blocked) this.mobs.update(dt, { x: this.player.pos.x, z: this.player.pos.z, y: this.player.y }, this.invuln > 0 || this.player.dodgeT > 0);
+    if (this.elapsed - this.lastHit > 3 && this.integrity < 100) this.integrity = Math.min(100, this.integrity + 8 * dt);
+    this.hud.setIntegrity(this.integrity, this.mobs.active && this.settings.mobs !== 'off');
+  }
+
+  private hurt(dmg: number, from: { x: number; z: number }) {
+    if (this.showcase) dmg = Math.round(dmg / 2);
+    this.integrity = Math.max(this.showcase ? 15 : 0, this.integrity - dmg);
+    this.lastHit = this.elapsed; this.invuln = 1.2;
+    const dx = this.player.pos.x - from.x, dz = this.player.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
+    this.player.vel.x = dx / d * 9; this.player.vel.z = dz / d * 9;
+    this.v.shake = this.settings.reduceMotion ? 0 : 0.35;
+    this.audio.error(); this.hud.hurtFlash();
+    this.ambient.floatText(this.player.pos.x, this.player.pos.z, 0.5, `−${dmg}`, '#ff5a7a');
+    if (this.integrity <= 0) {
+      const es = i18n.lang === 'es';
+      this.fadeIn();
+      const safe = toWorld(560, 640); // borde del Laboratorio Alpha
+      const free = this.campus.collision.nearestFree(safe.x, safe.z, 0.5, 20) ?? safe;
+      this.player.setPosition(free.x, free.z, Math.PI);
+      this.mobs.reset(); this.integrity = 100; this.invuln = 2;
+      this.say([es ? 'Tu integridad llegó a cero y te devolví a un punto seguro. No perdiste ninguna pista. Usa Q para purificar a las criaturas NULL antes de que te alcancen.' : 'Your integrity hit zero, so I brought you back to a safe point. You lost no clues. Use Q to purify NULL creatures before they reach you.']);
+    }
   }
 
   /** Punto al que debe ir el jugador ahora mismo (o null si la siguiente acción no es caminar). */
@@ -354,7 +405,10 @@ export class Game {
   }
 
   useScanner() {
+    if (this.scanCd > 0) return;
+    this.scanCd = 0.9;
     this.player.play('scan', 1.1);
+    if (this.mobs.pulse(this.player.pos.x, this.player.pos.z, 7) > 0) this.v.shake = this.settings.reduceMotion ? 0 : 0.15;
     this.ambient.ring(this.player.pos.x, this.player.pos.z, '#00E5FF'); this.ambient.sparks(this.player.pos.x, this.player.pos.z, 1.6, '#00E5FF', 10);
     this.audio.scan();
     this.hud.scanFx();
