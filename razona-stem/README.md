@@ -15,6 +15,15 @@ Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwar
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.6 — primeros planos de los personajes secundarios
+
+- Al entrar en cada sala, la cámara se acerca al guardián con franjas de cine, rayos y su nombre en grande; el personaje habla y hace su movimiento propio:
+  Dumbledore levanta la varita entre estrellas doradas; McGonagall aparece en una nube mágica y gira el sombrero entre números;
+  Snape entra barriendo la pantalla con la capa, humo verde y relámpago; Hagrid cae de arriba y su pisotón sacude la pantalla;
+  Flitwick levita dando botes entre engranajes; Luna flota entre mariposas y colores; Voldemort surge de la oscuridad con relámpagos verdes.
+- En la escena, cada guardián repite su gesto propio cada pocos segundos (pisotón de Hagrid, capa de Snape, sombrero de McGonagall, varita de Dumbledore…).
+- Si aparece un desafío, el primer plano se retira para no tapar la pregunta.
+
 ## Novedades de la versión 2.5 — todos los personajes cobran vida
 
 - Expresiones en todos los personajes (jugador, guardianes, Dumbledore, Voldemort, menú, retratos): feliz (ojos ^^ y boca abierta), triste (cejas caídas y mirada baja), sorprendido (boca en O) y hablando (la boca se mueve mientras habla).
