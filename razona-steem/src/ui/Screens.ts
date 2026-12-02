@@ -16,32 +16,26 @@ const es = () => i18n.lang === 'es';
 // ————————————————— Menú principal —————————————————
 export function mainMenu(g: Game) {
   const hasSave = Object.keys(g.state.missions).length > 0;
-  const item = (label: string, sub: string, fn: () => void, disabled = false) => {
-    const b = h('button', { class: 'menu-item', disabled, on: { click: () => { g.audio.unlock(); g.audio.click(); fn(); }, mouseenter: () => g.audio.hover() } }, label, sub ? h('small', null, sub) : null);
-    return b;
-  };
-  const nav = h('nav', { 'aria-label': 'Menú' },
-    item(t('start'), es() ? 'Campaña · Expediente Alpha' : 'Campaign · Alpha file', () => g.newGame()),
-    item(t('continue'), hasSave ? `${g.state.alias || (es() ? 'Investigador' : 'Investigator')} · ${new Date(g.state.updatedAt).toLocaleString(i18n.lang)}` : t('noSave'), () => g.continueGame(), !hasSave),
-    item(t('selectCourse'), es() ? 'Modo académico · 1.º, 2.º, 3.º BGU' : 'Academic mode · 1st–3rd BGU', () => g.setModal(openCourses(g))),
-    item(t('archive'), es() ? 'Documentos y evidencias recuperadas' : 'Recovered documents and evidence', () => g.setModal(openArchive(g))),
-    item(t('training'), es() ? 'Práctica adaptativa por habilidad' : 'Adaptive skill practice', () => g.setModal(openTraining(g))),
-    item(t('showcase'), 'INTERNATIONAL SHOWCASE · 5 min', () => Showcase.start(g)),
-    item(t('profile'), RANKS[rankIndex(g.state)][i18n.lang], () => g.setModal(openProfile(g))),
-    item(t('settings'), '', () => g.setModal(openSettings(g))),
-  );
-  const langSw = h('div', { class: 'lang-switch', role: 'group', 'aria-label': t('language') },
-    h('button', { class: i18n.lang === 'es' ? 'on' : '', on: { click: () => g.setLang('es') } }, 'ES'),
-    h('button', { class: i18n.lang === 'en' ? 'on' : '', on: { click: () => g.setLang('en') } }, 'EN'));
+  const go = (fn: () => void) => () => { g.audio.unlock(); g.audio.click(); fn(); };
+  const play = h('button', { class: 'play-btn', on: { click: go(() => (hasSave ? g.continueGame() : g.newGame())) } },
+    h('span', { class: 'play-ico', 'aria-hidden': 'true' }, '▶'),
+    h('span', null, h('b', null, es() ? 'JUGAR' : 'PLAY'),
+      h('small', null, hasSave ? (es() ? 'Continuar investigación' : 'Continue investigation') : (es() ? 'Investigación 01 · El asentamiento desaparecido' : 'Investigation 01 · The Vanished Settlement'))));
+  const small = (label: string, fn: () => void) => h('button', { class: 'chip', on: { click: go(fn) } }, label);
+  const chips = h('div', { class: 'chips' },
+    hasSave ? small(es() ? 'Nueva partida' : 'New game', () => g.newGame()) : null,
+    small(t('training'), () => g.setModal(openTraining(g))),
+    small(t('showcase'), () => Showcase.start(g)),
+    small(t('settings'), () => g.setModal(openSettings(g))),
+    small(i18n.lang === 'es' ? 'EN' : 'ES', () => g.setLang(i18n.lang === 'es' ? 'en' : 'es')));
   const el = h('div', { id: 'menu', class: 'layer' },
-    h('div', { class: 'top' }, h('div', null,
-      h('div', { class: 'logo' }, h('div', { class: 'l1' }, 'RAZONA ', h('span', null, 'STEEM')), h('div', { class: 'bar' }), h('div', { class: 'l2' }, 'HISTORY PROTOCOL')),
-      h('div', { class: 'tagline' }, t('tagline'))),
-      h('button', { class: 'btn ghost', on: { click: () => g.playIntro() } }, es() ? '▶ Ver introducción' : '▶ Watch intro')),
-    nav,
-    h('div', { class: 'bottom' }, h('span', null, `${t('version')} ${g.version} · Colegio Educar 2000 · ${es() ? 'Prototipo jugable: Investigación 01' : 'Playable prototype: Investigation 01'}`), langSw));
+    h('div', { class: 'menu-card' },
+      h('div', { class: 'logo' }, h('div', { class: 'l1' }, 'RAZONA ', h('span', null, 'STEEM')), h('div', { class: 'l2' }, 'HISTORY PROTOCOL')),
+      h('p', { class: 'tagline' }, t('tagline')),
+      play, chips),
+    h('div', { class: 'bottom' }, h('span', null, `v${g.version} · Colegio Educar 2000`), h('button', { class: 'chip ghost', on: { click: go(() => g.playIntro()) } }, es() ? 'Ver introducción' : 'Watch intro')));
   document.getElementById('ui')!.appendChild(el);
-  setTimeout(() => (nav.querySelector('button:not([disabled])') as HTMLElement)?.focus(), 50);
+  setTimeout(() => play.focus(), 50);
   return el;
 }
 
@@ -371,6 +365,9 @@ export function openPause(g: Game) {
     b(t('saveNow'), async () => { const ok = await g.persist(); g.toast(ok ? t('saved') : 'Error', ok ? 'good' : 'warn'); }),
     b(t('unstuck'), () => { g.player.recover(g.campus.collision); m.close(); }),
     b(t('profile'), () => { m.close(); g.setModal(openProfile(g)); }),
+    b(t('selectCourse'), () => { m.close(); g.openCourses(); }),
+    b(t('archive'), () => { m.close(); g.setModal(openArchive(g)); }),
+    b(t('customize'), () => { m.close(); openCustomize(g); }),
     b(t('settings'), () => { m.close(); g.setModal(openSettings(g)); }),
     b(t('mainMenu'), async () => { await g.persist(); m.close(); g.showMenu(); })));
   m.focusFirst();

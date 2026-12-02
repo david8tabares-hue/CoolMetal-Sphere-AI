@@ -3,7 +3,7 @@
 **El pasado esconde la verdad. Tu razonamiento puede descubrirla.**
 *History hides the truth. Reasoning reveals it.*
 
-Videojuego educativo **2D de estilo caricatura** (vista cenital 3/4) de investigación histórica para
+Videojuego educativo **2D ilustrado** (vista cenital 3/4, estilo moderno) de investigación histórica para
 Bachillerato (BGU), ambientado en una reconstrucción del **Colegio Educar 2000** (Ecuador) en el año 2045. El estudiante no responde
 cuestionarios: recorre el colegio, escanea evidencias, detecta manipulaciones de la anomalía NULL,
 conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamiento adaptativos.
@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.2.0 — 2D caricatura. Primera investigación completamente jugable (vertical slice).**
+> **Versión 0.3.0 — 2D ilustrado con más animación e interfaz directa. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
@@ -48,8 +48,15 @@ Parámetros de URL útiles: `?skipintro` (omite la introducción), `?lang=es|en`
 ## Manual de usuario
 
 ### Menú principal
-Iniciar investigación · Continuar expediente · Seleccionar curso · Archivo histórico ·
-Entrenamiento · Modo concurso · Perfil · Configuración · selector ES/EN.
+Un solo botón grande **JUGAR** (empieza o continúa la investigación) y accesos pequeños a
+Nueva partida, Entrenamiento, Modo concurso, Configuración e idioma. Perfil, expedientes, archivo y
+personalización están en el menú de pausa (**Esc**) para no estorbar al jugar.
+
+### Ayudas para jugar sin perderse
+- **Flecha naranja** que apunta siempre al siguiente objetivo, con la distancia.
+- Las evidencias **se guardan solas** al examinarlas.
+- El recuadro del objetivo (arriba a la izquierda) **es clicable**: abre el tablero o el desafío cuando toca.
+- Los diálogos de IRIS **avanzan solos** y no bloquean el movimiento (Enter los adelanta).
 
 ### Controles (PC, reasignables en Configuración → Controles)
 

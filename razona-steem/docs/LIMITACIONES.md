@@ -71,3 +71,13 @@ conservaron sin cambios la misión, el tablero, las preguntas, el motor adaptati
 idiomas y la accesibilidad. Mejoras derivadas: ya no hay captura del puntero (los diálogos se pueden
 pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el paquete pasó de 206 KB a
 66 KB.
+
+## Cambio de versión 0.2 → 0.3
+
+- Arte menos infantil: paleta natural, contornos finos, sombreado en paredes y techos, personaje con
+  proporciones juveniles (no chibi) y animación de respiración, parpadeo, inclinación al correr.
+- Más animación: 9 estudiantes que caminan por los caminos y saludan, aves, hojas que caen, sombras de
+  nubes, polvo al correr y saltar, chispas al recoger y revelar evidencias, textos flotantes de puntos,
+  onda del escáner, transiciones de pantalla y plano de cámara al aparecer la reconstrucción.
+- Interfaz directa: botón JUGAR, flecha al objetivo, evidencias que se guardan solas, diálogos que
+  avanzan solos, barra de acciones mínima y menú de pausa con el resto de opciones.

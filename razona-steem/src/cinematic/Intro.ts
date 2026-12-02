@@ -25,6 +25,7 @@ export class Intro {
   private speed: number;
   private done = false;
   private keyHandler: (e: KeyboardEvent) => void;
+  private clickHandler: () => void = () => {};
 
   constructor(private game: Game, short: boolean, private onEnd: () => void) {
     this.speed = short ? 1.45 : 1;
@@ -47,6 +48,8 @@ export class Intro {
     document.getElementById('ui')!.appendChild(this.el);
     this.keyHandler = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.finish(); } };
     window.addEventListener('keydown', this.keyHandler);
+    this.clickHandler = () => { if (this.time > 1) this.finish(); };
+    game.v.canvas.addEventListener('pointerdown', this.clickHandler);
     skip.focus();
   }
 
@@ -115,6 +118,7 @@ export class Intro {
     if (this.done) return;
     this.done = true;
     window.removeEventListener('keydown', this.keyHandler);
+    this.game.v.canvas.removeEventListener('pointerdown', this.clickHandler);
     this.el.remove();
     this.recon.clear(); this.showAnomaly = false;
     this.onEnd();

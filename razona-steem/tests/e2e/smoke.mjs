@@ -28,7 +28,7 @@ try {
   await p.waitForSelector('#menu', { timeout: 90000 });
   log('menú cargado');
   await shot('01-menu');
-  await p.click('.menu-item'); // Iniciar investigación
+  await p.click('.play-btn'); // JUGAR
   await p.waitForSelector('#dialog', { timeout: 10000 });
   await shot('02-briefing');
   await advanceDialog();
@@ -70,8 +70,7 @@ try {
       for (let i = 0; i < n; i++) if (kinds[i] === 'manipulated') { await p.locator('.modal .fragment').nth(i).click(); await p.click('.modal .btn.danger'); }
       await shot('04-evidence-null');
     }
-    const store = p.locator('.modal .btn.primary');
-    if (await store.isEnabled()) await store.click(); else log('ya guardada:', id);
+    await p.waitForTimeout(400); // la evidencia se guarda sola al examinarla
     await p.keyboard.press('Escape');
     await p.waitForTimeout(150);
   }
@@ -151,7 +150,7 @@ try {
   if (!persisted.done) fail('el progreso no persistió'); else log('guardado OK', JSON.stringify(persisted));
 
   // Mapa y perfil
-  await p.click('.menu-item >> nth=1'); await p.waitForTimeout(800);
+  await p.click('.play-btn'); await p.waitForTimeout(800);
   await advanceDialog();
   await p.keyboard.press('KeyM'); await p.waitForTimeout(800); await shot('09-map');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);

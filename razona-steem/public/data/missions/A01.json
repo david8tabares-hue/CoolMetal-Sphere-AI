@@ -2,131 +2,549 @@
   "id": "A01",
   "course": "alpha",
   "sector": "S02",
-  "title": { "es": "El asentamiento desaparecido", "en": "The Vanished Settlement" },
-  "mechanics": ["Documento alterado", "Evidencia perdida", "Red de acontecimientos", "Hipótesis en conflicto"],
+  "title": {
+    "es": "El asentamiento desaparecido",
+    "en": "The Vanished Settlement"
+  },
+  "mechanics": [
+    "Documento alterado",
+    "Evidencia perdida",
+    "Red de acontecimientos",
+    "Hipótesis en conflicto"
+  ],
   "curriculum": {
     "status": "pending_validation",
-    "proposedTopic": { "es": "Revolución neolítica: de la caza-recolección a la producción de alimentos", "en": "Neolithic Revolution: from hunting-gathering to food production" },
+    "proposedTopic": {
+      "es": "Revolución neolítica: de la caza-recolección a la producción de alimentos",
+      "en": "Neolithic Revolution: from hunting-gathering to food production"
+    },
     "officialCode": null
   },
   "briefing": {
     "es": [
-      "Investigador, NULL ha corrompido la reconstrucción del Laboratorio Alpha, en la explanada de las canchas.",
-      "Allí había dos yacimientos simulados: el Sitio A y el Sitio B. Ahora el archivo afirma que el Sitio A fue la capital de un imperio.",
-      "Tu misión: recoger evidencias, separar lo observado de lo inventado y reconstruir lo que realmente muestran los datos.",
-      "Activa el STEEM SCANNER con Q para revelar objetos ocultos. Yo no te daré las respuestas, pero te haré buenas preguntas."
+      "NULL alteró la reconstrucción del Laboratorio Alpha, en las canchas. Sigue la flecha naranja.",
+      "Examina los objetos con E y usa el escáner (Q) para encontrar lo oculto. Yo te haré preguntas, no te daré respuestas."
     ],
     "en": [
-      "Investigator, NULL has corrupted the reconstruction in Laboratory Alpha, on the sports courts.",
-      "Two simulated sites were there: Site A and Site B. Now the archive claims Site A was the capital of an empire.",
-      "Your mission: collect evidence, separate what was observed from what was invented, and rebuild what the data really show.",
-      "Activate the STEEM SCANNER with Q to reveal hidden objects. I won't give you the answers, but I will ask you good questions."
+      "NULL altered the reconstruction in Laboratory Alpha, on the courts. Follow the orange arrow.",
+      "Examine objects with E and use the scanner (Q) to find what is hidden. I will ask you questions, not give you answers."
     ]
   },
-  "anomaly": { "px": [652, 448] },
+  "anomaly": {
+    "px": [
+      652,
+      448
+    ]
+  },
   "fictionNotice": {
     "es": "Los Sitios A y B son yacimientos ficticios con fines didácticos. Los tipos de evidencia y métodos de análisis son reales.",
     "en": "Sites A and B are fictional sites created for teaching. The kinds of evidence and analysis methods are real."
   },
   "evidences": [
-    { "id": "E1", "model": "sickle", "px": [598, 318], "site": "A", "hidden": false, "essential": true,
-      "title": { "es": "Hoja de sílex con lustre", "en": "Flint blade with gloss" },
+    {
+      "id": "E1",
+      "model": "sickle",
+      "px": [
+        598,
+        318
+      ],
+      "site": "A",
+      "hidden": false,
+      "essential": true,
+      "title": {
+        "es": "Hoja de sílex con lustre",
+        "en": "Flint blade with gloss"
+      },
       "fragments": [
-        { "id": "E1a", "kind": "observation", "es": "El filo presenta un brillo que se forma al cortar repetidamente tallos de gramíneas ricos en sílice.", "en": "The edge shows a gloss formed by repeatedly cutting silica-rich grass stems." },
-        { "id": "E1b", "kind": "observation", "es": "Se hallaron 14 hojas similares en el mismo estrato.", "en": "14 similar blades were found in the same layer." },
-        { "id": "E1c", "kind": "observation", "es": "Las hojas estaban encajadas en un mango curvo de madera.", "en": "The blades were set into a curved wooden handle." }
-      ] },
-    { "id": "E2", "model": "jar", "px": [706, 338], "site": "A", "hidden": false, "essential": true,
-      "title": { "es": "Vasija de almacenamiento", "en": "Storage jar" },
+        {
+          "id": "E1a",
+          "kind": "observation",
+          "es": "El filo presenta un brillo que se forma al cortar repetidamente tallos de gramíneas ricos en sílice.",
+          "en": "The edge shows a gloss formed by repeatedly cutting silica-rich grass stems."
+        },
+        {
+          "id": "E1b",
+          "kind": "observation",
+          "es": "Se hallaron 14 hojas similares en el mismo estrato.",
+          "en": "14 similar blades were found in the same layer."
+        },
+        {
+          "id": "E1c",
+          "kind": "observation",
+          "es": "Las hojas estaban encajadas en un mango curvo de madera.",
+          "en": "The blades were set into a curved wooden handle."
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "model": "jar",
+      "px": [
+        706,
+        338
+      ],
+      "site": "A",
+      "hidden": false,
+      "essential": true,
+      "title": {
+        "es": "Vasija de almacenamiento",
+        "en": "Storage jar"
+      },
       "fragments": [
-        { "id": "E2a", "kind": "observation", "es": "Recipiente cerámico de unos 60 litros, demasiado pesado para trasladarlo lleno.", "en": "A ceramic vessel of about 60 litres, too heavy to move when full." },
-        { "id": "E2b", "kind": "observation", "es": "Contiene semillas carbonizadas de una sola especie de cereal, en cantidades superiores al consumo diario.", "en": "It holds charred seeds of a single cereal species, in quantities greater than daily consumption." },
-        { "id": "E2c", "kind": "observation", "es": "Se registraron vasijas similares en varias viviendas.", "en": "Similar jars were recorded in several dwellings." }
-      ] },
-    { "id": "E3", "model": "postholes", "px": [652, 392], "site": "A", "hidden": false, "essential": true,
-      "title": { "es": "Huellas de postes de viviendas", "en": "Dwelling postholes" },
+        {
+          "id": "E2a",
+          "kind": "observation",
+          "es": "Recipiente cerámico de unos 60 litros, demasiado pesado para trasladarlo lleno.",
+          "en": "A ceramic vessel of about 60 litres, too heavy to move when full."
+        },
+        {
+          "id": "E2b",
+          "kind": "observation",
+          "es": "Contiene semillas carbonizadas de una sola especie de cereal, en cantidades superiores al consumo diario.",
+          "en": "It holds charred seeds of a single cereal species, in quantities greater than daily consumption."
+        },
+        {
+          "id": "E2c",
+          "kind": "observation",
+          "es": "Se registraron vasijas similares en varias viviendas.",
+          "en": "Similar jars were recorded in several dwellings."
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "model": "postholes",
+      "px": [
+        652,
+        392
+      ],
+      "site": "A",
+      "hidden": false,
+      "essential": true,
+      "title": {
+        "es": "Huellas de postes de viviendas",
+        "en": "Dwelling postholes"
+      },
       "fragments": [
-        { "id": "E3a", "kind": "observation", "es": "Huellas de postes de nueve viviendas circulares de tamaño similar.", "en": "Postholes for nine circular dwellings of similar size." },
-        { "id": "E3b", "kind": "observation", "es": "Cada vivienda muestra varias fases de reconstrucción en el mismo lugar.", "en": "Each dwelling shows several rebuilding phases in the same spot." },
-        { "id": "E3c", "kind": "observation", "es": "La excavación completa no registró ningún edificio de mayor escala.", "en": "The full excavation recorded no larger-scale building." }
-      ] },
-    { "id": "E7", "model": "pollen", "px": [738, 296], "site": "A", "hidden": true, "essential": true,
-      "title": { "es": "Columna de polen (evidencia perdida)", "en": "Pollen core (lost evidence)" },
+        {
+          "id": "E3a",
+          "kind": "observation",
+          "es": "Huellas de postes de nueve viviendas circulares de tamaño similar.",
+          "en": "Postholes for nine circular dwellings of similar size."
+        },
+        {
+          "id": "E3b",
+          "kind": "observation",
+          "es": "Cada vivienda muestra varias fases de reconstrucción en el mismo lugar.",
+          "en": "Each dwelling shows several rebuilding phases in the same spot."
+        },
+        {
+          "id": "E3c",
+          "kind": "observation",
+          "es": "La excavación completa no registró ningún edificio de mayor escala.",
+          "en": "The full excavation recorded no larger-scale building."
+        }
+      ]
+    },
+    {
+      "id": "E7",
+      "model": "pollen",
+      "px": [
+        738,
+        296
+      ],
+      "site": "A",
+      "hidden": true,
+      "essential": true,
+      "title": {
+        "es": "Columna de polen (evidencia perdida)",
+        "en": "Pollen core (lost evidence)"
+      },
       "fragments": [
-        { "id": "E7a", "kind": "observation", "es": "En los estratos recientes aumenta el polen de cereales.", "en": "Cereal pollen increases in the recent layers." },
-        { "id": "E7b", "kind": "observation", "es": "Al mismo tiempo disminuye el polen de árboles.", "en": "At the same time, tree pollen decreases." }
-      ] },
-    { "id": "E4", "model": "points", "px": [598, 528], "site": "B", "hidden": false, "essential": true,
-      "title": { "es": "Puntas de proyectil y fogones", "en": "Projectile points and hearths" },
+        {
+          "id": "E7a",
+          "kind": "observation",
+          "es": "En los estratos recientes aumenta el polen de cereales.",
+          "en": "Cereal pollen increases in the recent layers."
+        },
+        {
+          "id": "E7b",
+          "kind": "observation",
+          "es": "Al mismo tiempo disminuye el polen de árboles.",
+          "en": "At the same time, tree pollen decreases."
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "model": "points",
+      "px": [
+        598,
+        528
+      ],
+      "site": "B",
+      "hidden": false,
+      "essential": true,
+      "title": {
+        "es": "Puntas de proyectil y fogones",
+        "en": "Projectile points and hearths"
+      },
       "fragments": [
-        { "id": "E4a", "kind": "observation", "es": "Puntas de proyectil, raspadores y fogones sin estructuras permanentes.", "en": "Projectile points, scrapers and hearths without permanent structures." },
-        { "id": "E4b", "kind": "observation", "es": "Capas de ocupación delgadas, separadas por capas estériles.", "en": "Thin occupation layers separated by sterile layers." }
-      ] },
-    { "id": "E5", "model": "bones", "px": [708, 566], "site": "B", "hidden": true, "essential": true,
-      "title": { "es": "Restos de fauna del Sitio B", "en": "Faunal remains from Site B" },
+        {
+          "id": "E4a",
+          "kind": "observation",
+          "es": "Puntas de proyectil, raspadores y fogones sin estructuras permanentes.",
+          "en": "Projectile points, scrapers and hearths without permanent structures."
+        },
+        {
+          "id": "E4b",
+          "kind": "observation",
+          "es": "Capas de ocupación delgadas, separadas por capas estériles.",
+          "en": "Thin occupation layers separated by sterile layers."
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "model": "bones",
+      "px": [
+        708,
+        566
+      ],
+      "site": "B",
+      "hidden": true,
+      "essential": true,
+      "title": {
+        "es": "Restos de fauna del Sitio B",
+        "en": "Faunal remains from Site B"
+      },
       "fragments": [
-        { "id": "E5a", "kind": "observation", "es": "Huesos de ciervos de edades y sexos variados, y espinas de pescado.", "en": "Deer bones of varied ages and sexes, and fish bones." },
-        { "id": "E5b", "kind": "observation", "es": "No se encontraron semillas de cereal ni recipientes de almacenamiento.", "en": "No cereal seeds or storage containers were found." }
-      ] },
-    { "id": "E6", "model": "document", "px": [652, 452], "site": "NULL", "hidden": false, "essential": true, "manipulated": true,
-      "title": { "es": "Informe ARCH-7 (alterado por NULL)", "en": "Report ARCH-7 (altered by NULL)" },
+        {
+          "id": "E5a",
+          "kind": "observation",
+          "es": "Huesos de ciervos de edades y sexos variados, y espinas de pescado.",
+          "en": "Deer bones of varied ages and sexes, and fish bones."
+        },
+        {
+          "id": "E5b",
+          "kind": "observation",
+          "es": "No se encontraron semillas de cereal ni recipientes de almacenamiento.",
+          "en": "No cereal seeds or storage containers were found."
+        }
+      ]
+    },
+    {
+      "id": "E6",
+      "model": "document",
+      "px": [
+        652,
+        452
+      ],
+      "site": "NULL",
+      "hidden": false,
+      "essential": true,
+      "manipulated": true,
+      "title": {
+        "es": "Informe ARCH-7 (alterado por NULL)",
+        "en": "Report ARCH-7 (altered by NULL)"
+      },
       "fragments": [
-        { "id": "E6a", "kind": "observation", "es": "Excavación del Sitio A, temporada 3.", "en": "Excavation of Site A, season 3." },
-        { "id": "E6b", "kind": "observation", "es": "Se registraron viviendas circulares con fogón interior.", "en": "Circular dwellings with interior hearths were recorded." },
-        { "id": "E6c", "kind": "manipulated", "es": "Un palacio monumental dominaba el Sitio A y albergaba a su rey.", "en": "A monumental palace dominated Site A and housed its king.",
-          "correction": { "es": "Alteración: la excavación completa (E3) no registró ningún edificio de mayor escala.", "en": "Alteration: the full excavation (E3) recorded no larger-scale building." } },
-        { "id": "E6d", "kind": "manipulated", "es": "El Sitio A era la capital de un imperio con ejército permanente.", "en": "Site A was the capital of an empire with a standing army.",
-          "correction": { "es": "Alteración: no hay armas, fortificaciones ni registros administrativos que respalden esta afirmación.", "en": "Alteration: no weapons, fortifications or administrative records support this claim." } },
-        { "id": "E6e", "kind": "manipulated", "es": "Los habitantes del Sitio B desconocían por completo la cooperación.", "en": "The inhabitants of Site B knew nothing of cooperation.",
-          "correction": { "es": "Alteración: es una generalización sin evidencia; la caza de ciervos suele requerir coordinación.", "en": "Alteration: an unsupported generalization; deer hunting usually requires coordination." } }
-      ] }
+        {
+          "id": "E6a",
+          "kind": "observation",
+          "es": "Excavación del Sitio A, temporada 3.",
+          "en": "Excavation of Site A, season 3."
+        },
+        {
+          "id": "E6b",
+          "kind": "observation",
+          "es": "Se registraron viviendas circulares con fogón interior.",
+          "en": "Circular dwellings with interior hearths were recorded."
+        },
+        {
+          "id": "E6c",
+          "kind": "manipulated",
+          "es": "Un palacio monumental dominaba el Sitio A y albergaba a su rey.",
+          "en": "A monumental palace dominated Site A and housed its king.",
+          "correction": {
+            "es": "Alteración: la excavación completa (E3) no registró ningún edificio de mayor escala.",
+            "en": "Alteration: the full excavation (E3) recorded no larger-scale building."
+          }
+        },
+        {
+          "id": "E6d",
+          "kind": "manipulated",
+          "es": "El Sitio A era la capital de un imperio con ejército permanente.",
+          "en": "Site A was the capital of an empire with a standing army.",
+          "correction": {
+            "es": "Alteración: no hay armas, fortificaciones ni registros administrativos que respalden esta afirmación.",
+            "en": "Alteration: no weapons, fortifications or administrative records support this claim."
+          }
+        },
+        {
+          "id": "E6e",
+          "kind": "manipulated",
+          "es": "Los habitantes del Sitio B desconocían por completo la cooperación.",
+          "en": "The inhabitants of Site B knew nothing of cooperation.",
+          "correction": {
+            "es": "Alteración: es una generalización sin evidencia; la caza de ciervos suele requerir coordinación.",
+            "en": "Alteration: an unsupported generalization; deer hunting usually requires coordination."
+          }
+        }
+      ]
+    }
   ],
   "board": {
     "nodes": [
-      { "id": "H1", "kind": "hypothesis", "es": "El Sitio A producía alimentos de forma estable y estaba ocupado de manera permanente.", "en": "Site A produced food steadily and was permanently occupied." },
-      { "id": "H2", "kind": "hypothesis", "es": "El Sitio B corresponde a un grupo móvil que cazaba, pescaba y recolectaba.", "en": "Site B belongs to a mobile group that hunted, fished and gathered." },
-      { "id": "H3", "kind": "null", "es": "[NULL] El Sitio A era la capital de un Estado imperial.", "en": "[NULL] Site A was the capital of an imperial State." },
-      { "id": "P1", "kind": "process", "es": "Producción y almacenamiento de excedentes", "en": "Production and storage of surplus" },
-      { "id": "P2", "kind": "process", "es": "Asentamiento permanente (sedentarismo)", "en": "Permanent settlement (sedentism)" }
+      {
+        "id": "H1",
+        "kind": "hypothesis",
+        "es": "El Sitio A producía alimentos de forma estable y estaba ocupado de manera permanente.",
+        "en": "Site A produced food steadily and was permanently occupied."
+      },
+      {
+        "id": "H2",
+        "kind": "hypothesis",
+        "es": "El Sitio B corresponde a un grupo móvil que cazaba, pescaba y recolectaba.",
+        "en": "Site B belongs to a mobile group that hunted, fished and gathered."
+      },
+      {
+        "id": "H3",
+        "kind": "null",
+        "es": "[NULL] El Sitio A era la capital de un Estado imperial.",
+        "en": "[NULL] Site A was the capital of an imperial State."
+      },
+      {
+        "id": "P1",
+        "kind": "process",
+        "es": "Producción y almacenamiento de excedentes",
+        "en": "Production and storage of surplus"
+      },
+      {
+        "id": "P2",
+        "kind": "process",
+        "es": "Asentamiento permanente (sedentarismo)",
+        "en": "Permanent settlement (sedentism)"
+      }
     ],
     "validLinks": [
-      { "from": "E1", "to": "H1", "type": "evidence" },
-      { "from": "E2", "to": "H1", "type": "evidence" },
-      { "from": "E3", "to": "H1", "type": "evidence" },
-      { "from": "E7", "to": "H1", "type": "evidence" },
-      { "from": "E4", "to": "H2", "type": "evidence" },
-      { "from": "E5", "to": "H2", "type": "evidence" },
-      { "from": "E3", "to": "H3", "type": "contradiction" },
-      { "from": "E2", "to": "P1", "type": "evidence" },
-      { "from": "E1", "to": "P1", "type": "evidence" },
-      { "from": "E7", "to": "P1", "type": "evidence" },
-      { "from": "E3", "to": "P2", "type": "evidence" },
-      { "from": "P1", "to": "P2", "type": "cause", "note": { "es": "Disponer de alimento almacenado favorece permanecer en un lugar.", "en": "Having stored food favours staying in one place." } },
-      { "from": "P2", "to": "P1", "type": "consequence", "note": { "es": "Equivale a decir que el sedentarismo es consecuencia del excedente.", "en": "Equivalent to saying sedentism is a consequence of surplus." } },
-      { "from": "P2", "to": "P1", "type": "cause", "note": { "es": "Explicación alternativa igualmente defendible: vivir en un lugar fijo también facilita almacenar. Ambos procesos se refuerzan mutuamente.", "en": "An equally defensible alternative: living in one place also makes storage easier. Both processes reinforce each other." } },
-      { "from": "P1", "to": "P2", "type": "consequence", "note": { "es": "Explicación alternativa: el almacenamiento como consecuencia del sedentarismo.", "en": "Alternative: storage as a consequence of sedentism." } }
+      {
+        "from": "E1",
+        "to": "H1",
+        "type": "evidence"
+      },
+      {
+        "from": "E2",
+        "to": "H1",
+        "type": "evidence"
+      },
+      {
+        "from": "E3",
+        "to": "H1",
+        "type": "evidence"
+      },
+      {
+        "from": "E7",
+        "to": "H1",
+        "type": "evidence"
+      },
+      {
+        "from": "E4",
+        "to": "H2",
+        "type": "evidence"
+      },
+      {
+        "from": "E5",
+        "to": "H2",
+        "type": "evidence"
+      },
+      {
+        "from": "E3",
+        "to": "H3",
+        "type": "contradiction"
+      },
+      {
+        "from": "E2",
+        "to": "P1",
+        "type": "evidence"
+      },
+      {
+        "from": "E1",
+        "to": "P1",
+        "type": "evidence"
+      },
+      {
+        "from": "E7",
+        "to": "P1",
+        "type": "evidence"
+      },
+      {
+        "from": "E3",
+        "to": "P2",
+        "type": "evidence"
+      },
+      {
+        "from": "P1",
+        "to": "P2",
+        "type": "cause",
+        "note": {
+          "es": "Disponer de alimento almacenado favorece permanecer en un lugar.",
+          "en": "Having stored food favours staying in one place."
+        }
+      },
+      {
+        "from": "P2",
+        "to": "P1",
+        "type": "consequence",
+        "note": {
+          "es": "Equivale a decir que el sedentarismo es consecuencia del excedente.",
+          "en": "Equivalent to saying sedentism is a consequence of surplus."
+        }
+      },
+      {
+        "from": "P2",
+        "to": "P1",
+        "type": "cause",
+        "note": {
+          "es": "Explicación alternativa igualmente defendible: vivir en un lugar fijo también facilita almacenar. Ambos procesos se refuerzan mutuamente.",
+          "en": "An equally defensible alternative: living in one place also makes storage easier. Both processes reinforce each other."
+        }
+      },
+      {
+        "from": "P1",
+        "to": "P2",
+        "type": "consequence",
+        "note": {
+          "es": "Explicación alternativa: el almacenamiento como consecuencia del sedentarismo.",
+          "en": "Alternative: storage as a consequence of sedentism."
+        }
+      }
     ],
     "misconceptions": [
-      { "from": "E6", "to": "H3", "type": "*", "es": "ARCH-7 afirma H3, pero ¿qué evidencia material aporta? Una afirmación no es una prueba. Examina sus fragmentos y compáralos con las huellas de postes.", "en": "ARCH-7 asserts H3, but what material evidence does it provide? A claim is not proof. Examine its fragments and compare them with the postholes." },
-      { "from": "E4", "to": "H1", "type": "contradiction", "es": "El Sitio B es otro asentamiento. ¿Puede lo que ocurrió en B contradecir lo que ocurrió en A?", "en": "Site B is another settlement. Can what happened at B contradict what happened at A?" },
-      { "from": "E5", "to": "H1", "type": "contradiction", "es": "El Sitio B es otro asentamiento. ¿Puede lo que ocurrió en B contradecir lo que ocurrió en A?", "en": "Site B is another settlement. Can what happened at B contradict what happened at A?" },
-      { "from": "E1", "to": "H2", "type": "contradiction", "es": "Las evidencias del Sitio A no describen al Sitio B. ¿Qué sitio estás evaluando?", "en": "Site A's evidence does not describe Site B. Which site are you evaluating?" },
-      { "from": "E2", "to": "H2", "type": "contradiction", "es": "Las evidencias del Sitio A no describen al Sitio B. ¿Qué sitio estás evaluando?", "en": "Site A's evidence does not describe Site B. Which site are you evaluating?" },
-      { "from": "E3", "to": "H2", "type": "contradiction", "es": "Las evidencias del Sitio A no describen al Sitio B. ¿Qué sitio estás evaluando?", "en": "Site A's evidence does not describe Site B. Which site are you evaluating?" },
-      { "from": "E2", "to": "H3", "type": "evidence", "es": "Almacenar alimentos no requiere un Estado. ¿La vasija prueba la existencia de un gobierno central?", "en": "Storing food does not require a State. Does the jar prove a central government existed?" },
-      { "from": "E3", "to": "H3", "type": "evidence", "es": "Mira de nuevo: ¿nueve viviendas de tamaño similar respaldan o contradicen la idea de un palacio real?", "en": "Look again: do nine dwellings of similar size support or contradict the idea of a royal palace?" },
-      { "from": "H1", "to": "H3", "type": "contradiction", "es": "Una aldea agrícola no excluye lógicamente un Estado. Lo que refuta a H3 es la evidencia material, no otra hipótesis.", "en": "A farming village does not logically exclude a State. What refutes H3 is material evidence, not another hypothesis." }
+      {
+        "from": "E6",
+        "to": "H3",
+        "type": "*",
+        "es": "ARCH-7 afirma H3, pero ¿qué evidencia material aporta? Una afirmación no es una prueba. Examina sus fragmentos y compáralos con las huellas de postes.",
+        "en": "ARCH-7 asserts H3, but what material evidence does it provide? A claim is not proof. Examine its fragments and compare them with the postholes."
+      },
+      {
+        "from": "E4",
+        "to": "H1",
+        "type": "contradiction",
+        "es": "El Sitio B es otro asentamiento. ¿Puede lo que ocurrió en B contradecir lo que ocurrió en A?",
+        "en": "Site B is another settlement. Can what happened at B contradict what happened at A?"
+      },
+      {
+        "from": "E5",
+        "to": "H1",
+        "type": "contradiction",
+        "es": "El Sitio B es otro asentamiento. ¿Puede lo que ocurrió en B contradecir lo que ocurrió en A?",
+        "en": "Site B is another settlement. Can what happened at B contradict what happened at A?"
+      },
+      {
+        "from": "E1",
+        "to": "H2",
+        "type": "contradiction",
+        "es": "Las evidencias del Sitio A no describen al Sitio B. ¿Qué sitio estás evaluando?",
+        "en": "Site A's evidence does not describe Site B. Which site are you evaluating?"
+      },
+      {
+        "from": "E2",
+        "to": "H2",
+        "type": "contradiction",
+        "es": "Las evidencias del Sitio A no describen al Sitio B. ¿Qué sitio estás evaluando?",
+        "en": "Site A's evidence does not describe Site B. Which site are you evaluating?"
+      },
+      {
+        "from": "E3",
+        "to": "H2",
+        "type": "contradiction",
+        "es": "Las evidencias del Sitio A no describen al Sitio B. ¿Qué sitio estás evaluando?",
+        "en": "Site A's evidence does not describe Site B. Which site are you evaluating?"
+      },
+      {
+        "from": "E2",
+        "to": "H3",
+        "type": "evidence",
+        "es": "Almacenar alimentos no requiere un Estado. ¿La vasija prueba la existencia de un gobierno central?",
+        "en": "Storing food does not require a State. Does the jar prove a central government existed?"
+      },
+      {
+        "from": "E3",
+        "to": "H3",
+        "type": "evidence",
+        "es": "Mira de nuevo: ¿nueve viviendas de tamaño similar respaldan o contradicen la idea de un palacio real?",
+        "en": "Look again: do nine dwellings of similar size support or contradict the idea of a royal palace?"
+      },
+      {
+        "from": "H1",
+        "to": "H3",
+        "type": "contradiction",
+        "es": "Una aldea agrícola no excluye lógicamente un Estado. Lo que refuta a H3 es la evidencia material, no otra hipótesis.",
+        "en": "A farming village does not logically exclude a State. What refutes H3 is material evidence, not another hypothesis."
+      }
     ],
     "requirements": [
-      { "id": "R1", "kind": "support", "node": "H1", "type": "evidence", "min": 2, "es": "Sustenta H1 con al menos 2 evidencias independientes.", "en": "Support H1 with at least 2 independent pieces of evidence." },
-      { "id": "R2", "kind": "support", "node": "H2", "type": "evidence", "min": 1, "es": "Sustenta H2 con al menos 1 evidencia.", "en": "Support H2 with at least 1 piece of evidence." },
-      { "id": "R3", "kind": "support", "node": "H3", "type": "contradiction", "min": 1, "es": "Refuta la afirmación de NULL (H3) con evidencia material.", "en": "Refute NULL's claim (H3) with material evidence." },
-      { "id": "R4", "kind": "pair", "a": "P1", "b": "P2", "types": ["cause", "consequence"], "es": "Explica la relación causal entre excedente y sedentarismo.", "en": "Explain the causal relationship between surplus and sedentism." },
-      { "id": "R5", "kind": "fragments", "evidence": "E6", "es": "Marca las 3 alteraciones del informe ARCH-7.", "en": "Flag the 3 alterations in report ARCH-7." },
-      { "id": "R6", "kind": "noInvalid", "es": "No dejes conexiones sin sustento en el tablero.", "en": "Leave no unsupported connections on the board." }
+      {
+        "id": "R1",
+        "kind": "support",
+        "node": "H1",
+        "type": "evidence",
+        "min": 2,
+        "es": "Sustenta H1 con al menos 2 evidencias independientes.",
+        "en": "Support H1 with at least 2 independent pieces of evidence."
+      },
+      {
+        "id": "R2",
+        "kind": "support",
+        "node": "H2",
+        "type": "evidence",
+        "min": 1,
+        "es": "Sustenta H2 con al menos 1 evidencia.",
+        "en": "Support H2 with at least 1 piece of evidence."
+      },
+      {
+        "id": "R3",
+        "kind": "support",
+        "node": "H3",
+        "type": "contradiction",
+        "min": 1,
+        "es": "Refuta la afirmación de NULL (H3) con evidencia material.",
+        "en": "Refute NULL's claim (H3) with material evidence."
+      },
+      {
+        "id": "R4",
+        "kind": "pair",
+        "a": "P1",
+        "b": "P2",
+        "types": [
+          "cause",
+          "consequence"
+        ],
+        "es": "Explica la relación causal entre excedente y sedentarismo.",
+        "en": "Explain the causal relationship between surplus and sedentism."
+      },
+      {
+        "id": "R5",
+        "kind": "fragments",
+        "evidence": "E6",
+        "es": "Marca las 3 alteraciones del informe ARCH-7.",
+        "en": "Flag the 3 alterations in report ARCH-7."
+      },
+      {
+        "id": "R6",
+        "kind": "noInvalid",
+        "es": "No dejes conexiones sin sustento en el tablero.",
+        "en": "Leave no unsupported connections on the board."
+      }
     ]
   },
-  "challenge": { "bank": "alpha-a01", "count": 5, "passAccuracy": 0.6 },
+  "challenge": {
+    "bank": "alpha-a01",
+    "count": 5,
+    "passAccuracy": 0.6
+  },
   "reconstruction": {
     "type": "neolithicVillage",
     "disclaimer": {
@@ -134,5 +552,10 @@
       "en": "INTERPRETIVE RECREATION · Not direct evidence. Dwelling shapes, activities and landscape are a proposal based on the case-file clues."
     }
   },
-  "rewards": { "points": 500, "credits": 120, "badge": "first-reconstruction", "fragment": "ALPHA-1" }
+  "rewards": {
+    "points": 500,
+    "credits": 120,
+    "badge": "first-reconstruction",
+    "fragment": "ALPHA-1"
+  }
 }

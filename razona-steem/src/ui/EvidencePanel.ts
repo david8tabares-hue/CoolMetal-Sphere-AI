@@ -89,8 +89,9 @@ export function openEvidencePanel(m: MissionDef, ev: EvidenceDef, prog: MissionP
   };
   renderFrags();
 
-  const collectBtn = h('button', { class: 'btn primary', disabled: collected }, collected ? '✔ ' + t('collected') : t('collect'));
-  collectBtn.onclick = () => { cb.onCollect(ev.id); collectBtn.textContent = '✔ ' + t('collected'); collectBtn.setAttribute('disabled', ''); };
+  // La evidencia se guarda sola al examinarla: menos clics, más investigación.
+  if (!collected) setTimeout(() => cb.onCollect(ev.id), 250);
+  const collectBtn = h('span', { class: 'saved-chip' }, '✔ ' + t('collected'));
 
   // Comparar con otra evidencia recogida
   const others = m.evidences.filter(e => e.id !== ev.id && prog.collected.includes(e.id));
@@ -117,7 +118,7 @@ export function openEvidencePanel(m: MissionDef, ev: EvidenceDef, prog: MissionP
       h('div', null,
         h('p', { class: 'muted', style: 'margin-top:0;font-size:.85em' }, t('fragmentsHelp')),
         fragList, status,
-        h('div', { class: 'row', style: 'margin-top:12px' }, collectBtn, others.length ? compareSel : null),
+        h('div', { class: 'row', style: 'margin-top:12px' }, collectBtn, others.length ? compareSel : null, h('button', { class: 'btn primary', style: 'margin-left:auto', on: { click: () => modal.close() } }, i18n.lang === 'es' ? 'Seguir investigando' : 'Keep investigating')),
         compareBox)),
     h('p', { class: 'muted', style: 'font-size:.78em;margin-bottom:0' }, L(m.fictionNotice)),
   );

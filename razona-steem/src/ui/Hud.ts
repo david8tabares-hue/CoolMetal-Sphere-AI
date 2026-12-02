@@ -34,14 +34,19 @@ export class Hud {
     const k = this.game.settings.keys;
     this.root.innerHTML = '';
     this.missionBox = h('div', { class: 'mission panel', role: 'status' });
+    this.missionBox.addEventListener('click', () => {
+      const m = this.game.mission; if (!m) return;
+      if (m.prog.phase === 5 || m.prog.phase === 6) this.game.openBoard();
+      else if (m.prog.phase === 7 && !m.prog.completed) this.game.startChallenge();
+    });
     const mm = h('div', { class: 'minimap', title: t('map') + ` (${keyLabel(k.map)})`, on: { click: () => this.game.openMap() } }, this.minimap.canvas);
-    const tool = (ico: string, label: string, key: string, fn: () => void) => h('button', { class: 'tool panel', on: { click: fn }, 'aria-label': `${label} (${keyLabel(key)})` }, h('span', { class: 'ico' }, ico), label, h('br'), h('kbd', null, keyLabel(key)));
+    // Barra mínima: solo las acciones del juego, con su tecla
+    const tool = (label: string, key: string, fn: () => void) => h('button', { class: 'tool', on: { click: fn }, 'aria-label': `${label} (${keyLabel(key)})` }, h('kbd', null, keyLabel(key).replace('␣ Espacio', '␣')), h('span', null, label));
     const tools = h('div', { class: 'tools' },
-      tool('◎', t('scan'), k.scan, () => this.game.useScanner()),
-      tool('⌗', t('board'), k.board, () => this.game.openBoard()),
-      tool('⌖', t('map'), k.map, () => this.game.openMap()),
-      tool('▤', t('files'), k.files, () => this.game.openCourses()),
-      tool('◫', t('inventory'), k.inventory, () => this.game.openInventory()));
+      tool(t('scan'), k.scan, () => this.game.useScanner()),
+      tool(t('board'), k.board, () => this.game.openBoard()),
+      tool(t('map'), k.map, () => this.game.openMap()),
+      tool(i18n.lang === 'es' ? 'Menú' : 'Menu', k.pause, () => this.game.openPause()));
     this.interactBox = h('div', { class: 'interact panel hidden' });
     this.interactBox.addEventListener('click', () => this.game.nearest && this.game.interact(this.game.nearest));
     this.reticle = h('div', { class: 'reticle hidden' }, h('div', { class: 'ring' }), h('span'));
@@ -104,11 +109,11 @@ export class Hud {
     const m = this.game.mission!; const p = m.prog; const es = i18n.lang === 'es';
     switch (p.phase) {
       case 1: return es ? 'Escucha el informe de IRIS.' : 'Listen to IRIS\'s briefing.';
-      case 2: return es ? 'Localiza la anomalía en el Laboratorio Alpha (marcador naranja).' : 'Locate the anomaly in Laboratory Alpha (orange marker).';
-      case 3: case 4: return es ? 'Examina y guarda las evidencias. Usa el escáner para revelar lo oculto.' : 'Examine and store the evidence. Use the scanner to reveal what is hidden.';
-      case 5: return es ? 'Analiza: abre el tablero de hipótesis (Tab).' : 'Analyse: open the hypothesis board (Tab).';
-      case 6: return es ? 'Conecta evidencias e hipótesis hasta cumplir los criterios.' : 'Connect evidence and hypotheses until the criteria are met.';
-      case 7: return es ? 'Resuelve el desafío de razonamiento (E en el informe ARCH-7).' : 'Solve the reasoning challenge (E at report ARCH-7).';
+      case 2: return es ? 'Sigue la flecha hasta la anomalía' : 'Follow the arrow to the anomaly';
+      case 3: case 4: return es ? 'Examina las evidencias (E) · escanea con Q' : 'Examine the evidence (E) · scan with Q';
+      case 5: return es ? 'Abre el tablero de hipótesis (Tab o clic aquí ▸)' : 'Open the hypothesis board (Tab or click here ▸)';
+      case 6: return es ? 'Conecta evidencias e hipótesis (Tab o clic aquí ▸)' : 'Connect evidence and hypotheses (Tab or click here ▸)';
+      case 7: return es ? 'Resuelve el desafío de razonamiento (clic aquí ▸)' : 'Solve the reasoning challenge (click here ▸)';
       case 8: return es ? 'Observa la reconstrucción.' : 'Watch the reconstruction.';
       case 9: return es ? 'Recupera la información del archivo.' : 'Recover the archive information.';
       default: return es ? 'Investigación completada. Recorre la reconstrucción o vuelve a la Central.' : 'Investigation complete. Walk the reconstruction or return to Ops.';
@@ -128,15 +133,22 @@ export class Hud {
     let i = 0;
     const txt = h('div', { class: 'txt' });
     const nextBtn = h('button', { class: 'btn' }, t('next') + ' ▸');
-    const el = h('div', { id: 'dialog', class: 'panel', role: 'dialog', 'aria-live': 'polite' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }), h('div', { class: 'who' }, 'IRIS'), txt, h('div', { class: 'nav' }, h('span', { class: 'muted mono', style: 'align-self:center' }, 'Enter ▸'), nextBtn));
+    const bar = h('i', { class: 'timebar' });
+    const el = h('div', { id: 'dialog', class: 'panel', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }), h('div', { class: 'who' }, 'IRIS'), txt, h('div', { class: 'nav' }, nextBtn), bar);
+    let timer = 0;
     this.dialogEl = el;
     document.getElementById('ui')!.appendChild(el);
+    // Los diálogos avanzan solos (tiempo de lectura) y no bloquean el movimiento; Enter o clic los adelanta.
     const show = () => {
       if (!this.game.settings.subtitles) el.style.opacity = '0.0';
       txt.textContent = lines[i];
       this.game.speak(lines[i]);
+      const ms = Math.max(3200, lines[i].length * 55);
+      clearTimeout(timer); timer = window.setTimeout(() => { if (el.isConnected) advance(); }, ms);
+      bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = `width ${ms}ms linear`; bar.style.width = '100%';
     };
     const advance = () => {
+      clearTimeout(timer);
       i++;
       if (i >= lines.length) { el.remove(); window.removeEventListener('keydown', onKey, true); if (this.dialogEl === el) this.dialogEl = null; done?.(); return; }
       show();
@@ -145,7 +157,6 @@ export class Hud {
     nextBtn.onclick = advance;
     window.addEventListener('keydown', onKey, true);
     show();
-    if (!this.game.settings.subtitles) setTimeout(() => { if (el.isConnected) advance(); }, Math.max(2500, lines[i].length * 60));
   }
 
   toast(msg: string, kind: 'info' | 'good' | 'warn') {

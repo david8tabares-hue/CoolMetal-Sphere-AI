@@ -1,0 +1,153 @@
+/**
+ * Vida ambiental y efectos: estudiantes que caminan por el campus, aves, sombras de nubes,
+ * hojas que caen y un sistema de partículas (polvo, chispas, textos flotantes).
+ */
+import { PATHS, toWorld, type Vec2 } from './CampusLayout';
+import type { Entity } from './Campus2D';
+import { drawCharacter } from '../player/Player2D';
+import { hash, lw } from '../render/Toon';
+import type { View } from '../render/View';
+import type { Appearance } from '../systems/GameState';
+
+interface Walker { route: Vec2[]; seg: number; t: number; dir: 1 | -1; speed: number; ap: Appearance; pause: number; phase: number; pos: Vec2; facing: number; chat: number }
+interface Particle { x: number; z: number; h: number; vx: number; vz: number; vh: number; life: number; max: number; kind: 'dust' | 'spark' | 'leaf' | 'text' | 'ring'; color: string; size: number; text?: string; rot?: number }
+
+export class Ambient {
+  walkers: Walker[] = [];
+  particles: Particle[] = [];
+  private birds: { x: number; z: number; vx: number; vz: number; phase: number; n: number }[] = [];
+  private clouds: { x: number; z: number; r: number; s: number }[] = [];
+  private leafT = 0;
+  private birdT = 4;
+
+  constructor(private trees: Vec2[], private enabled: () => boolean) {
+    const routes = PATHS.filter(p => p.pts.length >= 2).map(p => p.pts.map(([x, y]) => toWorld(x, y)));
+    for (let i = 0; i < 9; i++) {
+      const route = routes[i % routes.length];
+      this.walkers.push({
+        route, seg: Math.floor(hash(i) * (route.length - 1)), t: hash(i + 3), dir: hash(i + 5) > 0.5 ? 1 : -1, speed: 1.1 + hash(i + 7) * 0.6,
+        ap: { skin: Math.floor(hash(i + 11) * 5), hair: Math.floor(hash(i + 13) * 4), hairColor: Math.floor(hash(i + 17) * 4), jacket: 1 + Math.floor(hash(i + 19) * 5), accent: Math.floor(hash(i + 23) * 5), accessory: hash(i + 29) > 0.7 ? 2 : 0 },
+        pause: 0, phase: hash(i) * 6, pos: { x: 0, z: 0 }, facing: 0, chat: 0,
+      });
+    }
+    for (let i = 0; i < 6; i++) this.clouds.push({ x: -150 + hash(i + 40) * 300, z: -120 + hash(i + 41) * 240, r: 18 + hash(i + 42) * 22, s: 1.5 + hash(i + 43) });
+  }
+
+  /** Entidades ordenables (estudiantes). */
+  entities(): Entity[] {
+    if (!this.enabled()) return [];
+    return this.walkers.map(w => ({
+      x: w.pos.x, z: w.pos.z, r: 2, draw: (ctx: CanvasRenderingContext2D, t: number) => {
+        drawCharacter(ctx, w.pos.x, w.pos.z, { ap: w.ap, dir: dirOf(w.facing), phase: w.phase, speed: w.pause > 0 ? 0 : w.speed, y: 0, crouch: false, dodge: 0, action: w.chat > 0 ? 'talk' : 'none', actionT: w.chat, t: t + w.phase, scale: 1.35, grounded: true, student: true });
+      },
+    }));
+  }
+
+  update(dt: number, player: Vec2) {
+    for (const w of this.walkers) {
+      if (w.pause > 0) { w.pause -= dt; w.chat = Math.max(0, w.chat - dt); }
+      else {
+        const a = w.route[w.seg], b = w.route[w.seg + 1];
+        const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        w.t += (w.dir * w.speed * dt) / len;
+        if (w.t > 1 || w.t < 0) {
+          w.seg += w.dir; w.t = w.dir > 0 ? 0 : 1;
+          if (w.seg < 0 || w.seg >= w.route.length - 1) { w.dir = (w.dir * -1) as 1 | -1; w.seg = Math.max(0, Math.min(w.route.length - 2, w.seg)); w.t = w.dir > 0 ? 0 : 1; w.pause = 1 + hash(w.phase) * 3; }
+        }
+        w.phase += dt * 8 * (w.speed / 3.8);
+        const p = { x: a.x + (b.x - a.x) * w.t, z: a.z + (b.z - a.z) * w.t };
+        const side = 1.2 * w.dir; // caminan por su lado del camino
+        const nx = -(b.z - a.z) / len, nz = (b.x - a.x) / len;
+        w.pos = { x: p.x + nx * side, z: p.z + nz * side };
+        w.facing = Math.atan2((b.x - a.x) * w.dir, (b.z - a.z) * w.dir);
+        // saludan si el jugador pasa cerca
+        if (Math.hypot(player.x - w.pos.x, player.z - w.pos.z) < 2.2 && hash(w.phase) > 0.5) { w.pause = 1.5; w.chat = 1.5; w.facing = Math.atan2(player.x - w.pos.x, player.z - w.pos.z); }
+      }
+    }
+    // partículas
+    for (const p of this.particles) {
+      p.life += dt; p.x += p.vx * dt; p.z += p.vz * dt; p.h += p.vh * dt;
+      if (p.kind === 'leaf') { p.vh = -0.9; p.vx = Math.sin(p.life * 3 + p.size * 9) * 0.8; p.rot = (p.rot ?? 0) + dt * 3; if (p.h <= 0) { p.h = 0; p.vh = 0; p.vx = 0; } }
+      else if (p.kind === 'spark') { p.vh -= 6 * dt; }
+      else if (p.kind === 'text') { p.vh = 1.2; }
+    }
+    this.particles = this.particles.filter(p => p.life < p.max);
+    if (!this.enabled()) return;
+    // hojas que caen de los árboles cercanos al jugador
+    this.leafT -= dt;
+    if (this.leafT <= 0 && this.trees.length) {
+      this.leafT = 0.35;
+      const near = this.trees.filter(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 26);
+      if (near.length) { const tr = near[Math.floor(Math.random() * near.length)]; this.add({ kind: 'leaf', x: tr.x + (Math.random() - 0.5) * 3, z: tr.z, h: 5 + Math.random() * 2, vx: 0, vz: 0.3, vh: -1, max: 9, color: Math.random() > 0.5 ? '#7fae4c' : '#c9a24a', size: Math.random() }); }
+    }
+    // bandadas de aves
+    this.birdT -= dt;
+    if (this.birdT <= 0) { this.birdT = 12 + Math.random() * 14; const fromLeft = Math.random() > 0.5; this.birds.push({ x: player.x + (fromLeft ? -45 : 45), z: player.z - 20 + Math.random() * 25, vx: fromLeft ? 7 : -7, vz: (Math.random() - 0.5) * 2, phase: 0, n: 3 + Math.floor(Math.random() * 4) }); }
+    for (const b of this.birds) { b.x += b.vx * dt; b.z += b.vz * dt; b.phase += dt * 9; }
+    this.birds = this.birds.filter(b => Math.abs(b.x - player.x) < 70);
+    for (const c of this.clouds) { c.x += c.s * dt; if (c.x > 170) c.x = -170; }
+  }
+
+  add(p: Omit<Particle, 'life'>) { if (this.particles.length < 260) this.particles.push({ ...p, life: 0 }); }
+
+  dust(x: number, z: number, n = 4, color = 'rgba(214,196,160,0.9)') {
+    for (let i = 0; i < n; i++) this.add({ kind: 'dust', x: x + (Math.random() - 0.5) * 0.4, z: z + (Math.random() - 0.5) * 0.2, h: 0.1, vx: (Math.random() - 0.5) * 1.6, vz: (Math.random() - 0.5) * 0.6, vh: 0.6 + Math.random() * 0.6, max: 0.5 + Math.random() * 0.3, color, size: 0.18 + Math.random() * 0.15 });
+  }
+  sparks(x: number, z: number, h: number, color: string, n = 14) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 3; this.add({ kind: 'spark', x, z, h, vx: Math.cos(a) * s, vz: Math.sin(a) * s * 0.6, vh: 2 + Math.random() * 3, max: 0.7 + Math.random() * 0.4, color, size: 0.08 + Math.random() * 0.08 }); }
+  }
+  floatText(x: number, z: number, h: number, text: string, color: string) { this.add({ kind: 'text', x, z, h, vx: 0, vz: 0, vh: 1.2, max: 1.4, color, size: 1, text }); }
+  ring(x: number, z: number, color: string) { this.add({ kind: 'ring', x, z, h: 0, vx: 0, vz: 0, vh: 0, max: 0.6, color, size: 1 }); }
+
+  /** Partículas en unidades de mundo (después de las entidades). */
+  drawParticles(ctx: CanvasRenderingContext2D) {
+    for (const p of this.particles) {
+      const k = p.life / p.max, y = p.z - p.h * 0.62;
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      if (p.kind === 'dust') { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size * (1 + k * 1.5), 0, Math.PI * 2); ctx.fill(); }
+      else if (p.kind === 'spark') { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, Math.PI * 2); ctx.fill(); }
+      else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.save(); ctx.translate(p.x, y); ctx.rotate(p.rot ?? 0); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, 0.16, 0.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      else if (p.kind === 'ring') { ctx.strokeStyle = p.color; lw(ctx, 3 * (1 - k) + 0.5); ctx.beginPath(); ctx.ellipse(p.x, p.z, 0.4 + k * 2.2, (0.4 + k * 2.2) * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Textos flotantes, aves y sombras de nubes (en pantalla). */
+  drawOverlay(ctx: CanvasRenderingContext2D, v: View, t: number) {
+    if (v.P.details) {
+      // sombras de nubes sobre todo el escenario
+      for (const c of this.clouds) {
+        const s = v.toScreen(c.x, c.z), r = c.r * v.ppm;
+        if (s.x + r < 0 || s.x - r > v.W || s.y + r < 0 || s.y - r > v.H) continue;
+        const g = ctx.createRadialGradient(s.x, s.y, r * 0.2, s.x, s.y, r);
+        g.addColorStop(0, 'rgba(20,30,50,0.13)'); g.addColorStop(1, 'rgba(20,30,50,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(s.x, s.y, r * 1.3, r * 0.8, 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (const b of this.birds) {
+      for (let i = 0; i < b.n; i++) {
+        const s = v.toScreen(b.x - Math.sign(b.vx) * i * 1.4, b.z + (i % 2 ? 1 : -1) * i * 0.7, 14);
+        const f = Math.sin(b.phase + i) * 6, w = 9;
+        ctx.strokeStyle = 'rgba(30,30,45,0.75)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(s.x - w, s.y - f); ctx.quadraticCurveTo(s.x - w / 2, s.y - 4, s.x, s.y); ctx.quadraticCurveTo(s.x + w / 2, s.y - 4, s.x + w, s.y - f); ctx.stroke();
+      }
+    }
+    for (const p of this.particles) {
+      if (p.kind !== 'text') continue;
+      const k = p.life / p.max, s = v.toScreen(p.x, p.z, p.h + 3.4);
+      ctx.globalAlpha = Math.max(0, 1 - k * k);
+      ctx.font = '700 18px "Sora", "Inter", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,14,25,0.85)'; ctx.strokeText(p.text!, s.x, s.y);
+      ctx.fillStyle = p.color; ctx.fillText(p.text!, s.x, s.y);
+    }
+    ctx.globalAlpha = 1;
+    void t;
+  }
+}
+
+function dirOf(f: number): 'down' | 'up' | 'left' | 'right' {
+  const a = Math.atan2(Math.sin(f), Math.cos(f));
+  if (Math.abs(a) < Math.PI / 4) return 'down';
+  if (Math.abs(a) > (3 * Math.PI) / 4) return 'up';
+  return a > 0 ? 'right' : 'left';
+}

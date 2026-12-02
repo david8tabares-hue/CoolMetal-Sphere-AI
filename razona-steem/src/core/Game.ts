@@ -2,10 +2,11 @@
  * Game Engine — bucle principal, estados y orquestación de todos los sistemas (versión 2D caricatura).
  */
 import { View, recommendProfile } from '../render/View';
-import { T, outlinedText, INK } from '../render/Toon';
+import { T, INK } from '../render/Toon';
 import { Input } from './Input';
 import { Campus2D, type Entity, type Interactable } from '../world/Campus2D';
-import { SECTORS, SPAWN_PX, toWorld, type SectorId } from '../world/CampusLayout';
+import { SECTORS, SPAWN_PX, TREES, toWorld, type SectorId } from '../world/CampusLayout';
+import { Ambient } from '../world/Ambient';
 import { Player2D } from '../player/Player2D';
 import { drawIris } from '../world/Sprites';
 import { AudioSystem } from '../systems/Audio';
@@ -35,6 +36,7 @@ export class Game {
   v!: View;
   input!: Input;
   campus!: Campus2D;
+  ambient!: Ambient;
   player!: Player2D;
   iris = { x: 0, z: 0, h: 2.4 };
   audio!: AudioSystem;
@@ -59,9 +61,11 @@ export class Game {
   private menuCamT = 0;
   private autosaveT = 0;
   private seenQuestions = new Set<string>();
+  userZoom = 1.9;
+  private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.2.0';
+  version = '0.3.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -73,6 +77,7 @@ export class Game {
     this.recommended = recommendProfile();
     onProgress(0.25, 'Campus');
     this.campus = new Campus2D();
+    this.ambient = new Ambient(TREES.map(([x, y]) => toWorld(x, y)), () => this.v.P.details || this.v.profile === 'performance');
     this.input = new Input(canvas, this.settings);
     this.audio = new AudioSystem(this.settings);
     onProgress(0.45, 'Data');
@@ -87,7 +92,7 @@ export class Game {
     this.state.lang = this.settings.lang;
     onProgress(0.8, 'Player');
     this.player = new Player2D(this.state.appearance);
-    this.player.onFootstep = run => this.audio.footstep(run);
+    this.player.onFootstep = run => { this.audio.footstep(run); if (run || !this.player.grounded) this.ambient.dust(this.player.pos.x, this.player.pos.z + 0.1, run ? 3 : 6); };
     this.player.onRecover = () => this.toast(i18n.lang === 'es' ? 'Posición recuperada' : 'Position recovered');
     const sp = toWorld(SPAWN_PX.x, SPAWN_PX.y);
     this.player.setPosition(sp.x, sp.z, Math.PI);
@@ -119,6 +124,7 @@ export class Game {
       case 'map': this.mapView.update(dt); break;
       case 'custom': this.updateCustomCamera(dt); break;
     }
+    if (this.mode !== 'loading') this.ambient.update(dt, this.player.pos);
     this.updateIris(dt);
     this.v.shake = Math.max(0, this.v.shake - dt);
     this.render();
@@ -145,6 +151,7 @@ export class Game {
     const ents: Entity[] = [];
     const pushVis = (list: Entity[]) => { for (const e of list) if (e.x + e.r > vis.x0 && e.x - e.r < vis.x1 && e.z + e.r > vis.z0 && e.z - e.r < vis.z1) ents.push(e); };
     pushVis(this.campus.entities);
+    pushVis(this.ambient.entities());
     if (this.mission) pushVis(this.mission.allEntities());
     if (this.intro) pushVis(this.intro.entities());
     const showPlayer = this.mode !== 'menu';
@@ -153,9 +160,12 @@ export class Game {
     ents.sort((a, b) => a.z - b.z);
     for (const e of ents) e.draw(ctx, tt, v);
     v.drawn = ents.length;
+    this.ambient.drawParticles(ctx);
     if (this.mode === 'map') this.mapView.drawWorld(ctx);
     // etiqueta de la reconstrucción (pantalla)
     v.screenTransform();
+    this.ambient.drawOverlay(ctx, v, tt);
+    if (this.mode === 'play' && !this.modal) this.drawWaypoint(ctx);
     const rc = this.mission?.recon;
     if (rc?.active && this.mode !== 'map') {
       const p = rc.labelPos(), s = v.toScreen(p.x, p.z, 4);
@@ -171,8 +181,15 @@ export class Game {
     }
     if (this.mode === 'menu') { /* el logotipo lo pinta el DOM */ }
     if (this.mode === 'play' && this.nearest && !this.modal) {
-      const s = v.toScreen(this.nearest.pos.x, this.nearest.pos.z, this.nearest.kind === 'evidence' ? 4.2 : 5.2);
-      outlinedText(ctx, `E · ${L(this.nearest.label)}`, s.x, s.y - 10, 15, '#fff');
+      const s = v.toScreen(this.nearest.pos.x, this.nearest.pos.z, this.nearest.kind === 'evidence' ? 4.4 : 5.4);
+      const label = L(this.nearest.label);
+      ctx.font = '600 14px "Inter", system-ui, sans-serif';
+      const w = ctx.measureText(label).width + 46, y = s.y - 14 + Math.sin(tt * 3) * 2;
+      ctx.fillStyle = 'rgba(12,16,28,0.88)'; ctx.beginPath(); ctx.roundRect(s.x - w / 2, y - 15, w, 30, 15); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,229,255,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#00E5FF'; ctx.beginPath(); ctx.roundRect(s.x - w / 2 + 6, y - 10, 22, 20, 5); ctx.fill();
+      ctx.fillStyle = '#0b1020'; ctx.font = '700 13px "Inter", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('E', s.x - w / 2 + 17, y + 1);
+      ctx.fillStyle = '#F0F6FF'; ctx.font = '600 14px "Inter", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(label, s.x - w / 2 + 36, y + 1);
     }
     v.overlay();
   }
@@ -180,7 +197,7 @@ export class Game {
   private updatePlay(dt: number) {
     const blocked = !!this.modal;
     const look = this.input.consumeLook();
-    if (!blocked && look.wheel) this.v.cam.zoom = Math.max(0.9, Math.min(2.8, this.v.cam.zoom * (1 - look.wheel * 0.1)));
+    if (!blocked && look.wheel) this.userZoom = Math.max(0.9, Math.min(2.8, this.userZoom * (1 - look.wheel * 0.1)));
     const click = this.input.consumeClick();
     if (click && !blocked) {
       const w = this.v.toWorld(click.x, click.y);
@@ -193,7 +210,7 @@ export class Game {
     const jump = !blocked && this.input.pressed('jump');
     const crouchTap = !blocked && this.input.pressed('crouch');
     this.player.update(dt, mv, run, jump, this.input.held('crouch'), crouchTap, this.campus.collision, blocked);
-    if (jump) this.audio.jump();
+    if (jump) { this.audio.jump(); this.ambient.dust(this.player.pos.x, this.player.pos.z + 0.1, 5); }
     this.followCamera(dt);
     this.state.stats.playTimeMs += dt * 1000;
     if (this.mission && !this.mission.prog.completed) this.mission.prog.timeMs += dt * 1000;
@@ -214,11 +231,52 @@ export class Game {
     if (this.autosaveT > 45) { this.autosaveT = 0; this.persist(); }
   }
 
+  /** Punto al que debe ir el jugador ahora mismo (o null si la siguiente acción no es caminar). */
+  objectiveTarget(): { x: number; z: number } | null {
+    const m = this.mission;
+    const ops = this.campus.interactables.find(i => i.kind === 'ops')!.pos;
+    if (!m) return ops;
+    const p = m.prog;
+    if (p.completed) return p.phase >= 10 ? ops : null;
+    if (p.phase <= 3) return m.anomalyPos;
+    if (p.phase === 4) {
+      let best: { x: number; z: number } | null = null, bd = Infinity;
+      for (const e of m.evidences) if (e.visible && !p.collected.includes(e.def.id)) { const d = dist(e.pos, this.player.pos); if (d < bd) { bd = d; best = e.pos; } }
+      return best ?? m.anomalyPos;
+    }
+    if (p.phase === 7) return m.evidences.find(e => e.def.id === 'E6')!.pos;
+    return null;
+  }
+
+  private drawWaypoint(ctx: CanvasRenderingContext2D) {
+    const tg = this.objectiveTarget(); if (!tg) return;
+    const v = this.v, s = v.toScreen(tg.x, tg.z, 1), tt = this.elapsed;
+    const d = Math.round(dist(tg, this.player.pos));
+    if (d < 3) return;
+    const m = 70, inside = s.x > m && s.x < v.W - m && s.y > m && s.y < v.H - m;
+    let x = s.x, y = s.y, ang = Math.PI / 2;
+    if (!inside) {
+      const cx = v.W / 2, cy = v.H / 2, dx = s.x - cx, dy = s.y - cy;
+      const k = Math.min((v.W / 2 - m) / Math.abs(dx || 1), (v.H / 2 - m) / Math.abs(dy || 1));
+      x = cx + dx * k; y = cy + dy * k; ang = Math.atan2(dy, dx);
+    } else { y -= 54 + Math.sin(tt * 4) * 5; }
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(12,16,28,0.85)'; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FF8A34'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.rotate(ang); ctx.fillStyle = '#FF8A34'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.font = '600 12px "Inter", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#F0F6FF'; ctx.fillText(`${d} m`, x, y + 33);
+  }
+
   private followCamera(dt: number) {
     const c = this.v.cam, p = this.player.pos;
-    const tx = p.x + this.player.vel.x * 0.35, tz = p.z + this.player.vel.z * 0.35 - 1;
-    const k = 1 - Math.exp(-(this.settings.reduceMotion ? 12 : 5) * dt);
-    c.x += (tx - c.x) * k; c.z += (tz - c.z) * k;
+    let tx = p.x + this.player.vel.x * 0.35, tz = p.z + this.player.vel.z * 0.35 - 1, tzoom = this.userZoom;
+    // plano cinematográfico breve (p. ej. al aparecer la reconstrucción)
+    if (this.camFocus && this.elapsed < this.camFocus.until && Math.hypot(this.player.vel.x, this.player.vel.z) < 0.5) { tx = this.camFocus.x; tz = this.camFocus.z; tzoom = this.camFocus.zoom; }
+    else if (this.camFocus && this.elapsed >= this.camFocus.until) this.camFocus = null;
+    const k = 1 - Math.exp(-(this.settings.reduceMotion ? 12 : 3.5) * dt);
+    c.x += (tx - c.x) * k; c.z += (tz - c.z) * k; c.zoom += (tzoom - c.zoom) * k;
   }
 
   private updateIris(dt: number) {
@@ -281,13 +339,14 @@ export class Game {
 
   useScanner() {
     this.player.play('scan', 1.1);
+    this.ambient.ring(this.player.pos.x, this.player.pos.z, '#00E5FF'); this.ambient.sparks(this.player.pos.x, this.player.pos.z, 1.6, '#00E5FF', 10);
     this.audio.scan();
     this.hud.scanFx();
     if (!this.mission) { this.toast(i18n.lang === 'es' ? 'Sin anomalías activas en el rango del escáner' : 'No active anomalies in scanner range'); return; }
     const res = this.mission.scan(this.player.pos);
     if (res.revealed.length) {
       this.audio.reveal();
-      res.revealed.forEach(e => this.toast(`${t('hiddenRevealed')}: ${L(e.title)}`, 'good'));
+      res.revealed.forEach(e => { this.toast(`${t('hiddenRevealed')}: ${L(e.title)}`, 'good'); const o = this.mission!.evidences.find(x => x.def.id === e.id)!; this.ambient.sparks(o.pos.x, o.pos.z, 1, '#00E5FF', 24); this.ambient.ring(o.pos.x, o.pos.z, '#00E5FF'); });
       this.say([i18n.lang === 'es' ? 'El escáner reveló algo que no se veía a simple vista. ¿Qué podría aportar a tu hipótesis?' : 'The scanner revealed something invisible to the naked eye. What could it add to your hypothesis?']);
       this.persist();
     } else if (res.nearby.length) {
@@ -305,7 +364,11 @@ export class Game {
     if (!prog.examined.includes(id)) { prog.examined.push(id); this.state.stats.evidencesAnalyzed++; }
     this.setModal(openEvidencePanel(def, ev, prog, {
       onCollect: eid => {
-        if (!prog.collected.includes(eid)) { prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.toast(`${t('collected')}: ${eid}`, 'good'); this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist(); }
+        if (!prog.collected.includes(eid)) {
+          prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist();
+          const e = this.mission!.evidences.find(x => x.def.id === eid)!;
+          this.ambient.sparks(e.pos.x, e.pos.z, 1, '#F2A33A'); this.ambient.floatText(this.player.pos.x, this.player.pos.z, 0, `+20 · ${eid}`, '#F2A33A');
+        }
       },
       onFlag: (fid, mark) => { if (mark) prog.flagged[fid] = mark; else delete prog.flagged[fid]; this.persist(); },
       onMisflag: () => this.say([i18n.lang === 'es' ? '¿Esa afirmación contradice alguna evidencia material? Que no te guste un dato no lo convierte en una contradicción.' : 'Does that statement contradict any material evidence? Disliking a fact does not make it a contradiction.']),
@@ -327,6 +390,7 @@ export class Game {
       },
       onSolved: () => {
         prog.boardSolved = true; this.state.stats.hypothesesCorrect += 2; this.state.rewards.points += 150;
+        this.ambient.sparks(this.mission!.anomalyPos.x, this.mission!.anomalyPos.z, 2, '#3ddc97', 30); this.ambient.floatText(this.player.pos.x, this.player.pos.z, 0, '+150', '#3ddc97');
         this.audio.success(); this.persist();
         prog.phase = 7;
         if (this.showcase) { this.showcase.goStep(4); return; }
@@ -369,6 +433,8 @@ export class Game {
     prog.phase = 8; prog.reconstruction = q;
     this.audio.build();
     this.mission.recon.build(q);
+    const rc = this.mission.recon.center; this.ambient.sparks(rc.x, rc.z, 2, q === 'full' ? '#F2A33A' : '#FF8A34', 40);
+    this.camFocus = { x: rc.x, z: rc.z - 6, zoom: 1.05, until: this.elapsed + 6 };
     this.mission.syncVisibility();
     this.v.shake = this.settings.reduceMotion ? 0 : 0.4;
     if (q === 'partial') {
@@ -432,7 +498,14 @@ export class Game {
     this.persist();
   }
 
+  /** Transición: aparece desde negro. */
+  fadeIn() {
+    const el = document.getElementById('fade'); if (!el) return;
+    el.style.transition = 'none'; el.classList.add('on'); void el.offsetWidth; el.style.transition = ''; el.classList.remove('on');
+  }
+
   enterPlay() {
+    this.fadeIn();
     this.closeMenu();
     this.mode = 'play';
     this.v.tint = 'day'; this.v.cam.zoom = 1.9;
@@ -473,8 +546,11 @@ export class Game {
     const w = toWorld(s.cx, s.cy);
     const p = this.campus.collision.nearestFree(w.x, w.z, 0.5, 30);
     if (!p) return false;
+    this.fadeIn();
     this.player.setPosition(p.x, p.z, this.player.facing);
+    this.v.cam.x = p.x; this.v.cam.z = p.z;
     this.audio.build();
+    this.ambient.ring(p.x, p.z, '#00E5FF'); this.ambient.sparks(p.x, p.z, 1, '#00E5FF', 16);
     return true;
   }
 
@@ -492,6 +568,7 @@ export class Game {
   openPause() { this.setModal(Screens.openPause(this)); }
 
   showMenu() {
+    this.fadeIn();
     this.mode = 'menu';
     this.hud.show(false);
     this.v.tint = 'sunset';

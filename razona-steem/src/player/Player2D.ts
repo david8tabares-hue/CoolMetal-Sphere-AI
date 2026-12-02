@@ -4,7 +4,7 @@
  */
 import type { CollisionWorld } from '../world/Collision';
 import type { Appearance } from '../systems/GameState';
-import { C, INK, ink, lw, shadow } from '../render/Toon';
+import { C, ink, lw, shadow } from '../render/Toon';
 
 export const SKIN_TONES = ['#ffe0c7', '#f2c29b', '#d39a6a', '#a8693f', '#6e4126'];
 export const HAIR_COLORS = ['#2b1d16', '#6b3b1f', '#b0743a', '#f0c75e', '#3554b5', '#c2447a'];
@@ -114,107 +114,120 @@ export class Player2D {
 
 export interface CharOpts {
   ap: Appearance; dir: 'down' | 'up' | 'left' | 'right'; phase: number; speed: number; y: number; crouch: boolean;
-  dodge: number; action: Action | string; actionT: number; t: number; scale?: number; grounded?: boolean;
+  dodge: number; action: Action | string; actionT: number; t: number; scale?: number; grounded?: boolean; student?: boolean;
 }
 
-/** Dibuja al protagonista caricatura en (x, z) — también se usa en la personalización y la intro. */
+function shade(hex: string, k: number) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const r = Math.max(0, Math.min(255, ((n >> 16) & 255) * k)), g = Math.max(0, Math.min(255, ((n >> 8) & 255) * k)), b = Math.max(0, Math.min(255, (n & 255) * k));
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+/** Personaje con proporciones juveniles (no chibi), sombreado lateral y animación procedural. */
 export function drawCharacter(ctx: CanvasRenderingContext2D, x: number, z: number, o: CharOpts) {
-  const s = (o.scale ?? 1) * 1.0;
+  const s = o.scale ?? 1;
   const skin = SKIN_TONES[o.ap.skin % SKIN_TONES.length], hair = HAIR_COLORS[o.ap.hairColor % HAIR_COLORS.length];
-  const jacket = JACKETS[o.ap.jacket % JACKETS.length], accent = ACCENTS[o.ap.accent % ACCENTS.length];
-  const moving = o.speed > 0.3 && o.grounded !== false;
+  const jacket = o.student ? ['#4c5a7a', '#6b4f7a', '#2f6d6a', '#7a5a3a', '#5a6a3a', '#3a3f55'][o.ap.jacket % 6] : JACKETS[o.ap.jacket % JACKETS.length];
+  const accent = ACCENTS[o.ap.accent % ACCENTS.length];
+  const grounded = o.grounded !== false;
+  const moving = o.speed > 0.3 && grounded;
   const run = o.speed > 4.6;
-  const amp = Math.min(1, o.speed / 3.8) * (run ? 1.2 : 0.85);
-  const sw = Math.sin(o.phase) * amp;
-  const bob = moving ? Math.abs(Math.cos(o.phase)) * 0.08 * amp : Math.sin(o.t * 2) * 0.02;
-  shadow(ctx, x, z, 0.55 * s * (1 - Math.min(0.4, o.y * 0.15)), 0.28 * s);
+  const amp = Math.min(1, o.speed / 3.8) * (run ? 1.15 : 0.8);
+  const sw = moving ? Math.sin(o.phase) * amp : 0;
+  const bob = moving ? Math.abs(Math.cos(o.phase)) * 0.07 * amp : 0;
+  const breathe = moving ? 0 : Math.sin(o.t * 2.2) * 0.018;
+  shadow(ctx, x, z, 0.42 * s * (1 - Math.min(0.4, o.y * 0.15)), 0.17 * s, 0.28);
   ctx.save();
-  ctx.translate(x, z - o.y * 0.62 - bob);
+  ctx.translate(x, z - o.y * 0.62 * s - bob * s);
   ctx.scale(s, s);
-  if (o.dodge > 0) { ctx.translate(0, -0.6); ctx.rotate(o.dodge * Math.PI * 2 * (o.dir === 'left' ? -1 : 1)); ctx.translate(0, 0.6); }
-  const squash = o.crouch ? 0.78 : 1;
-  ctx.scale(1, squash);
-  const k = (a: string) => o.action === a ? Math.min(1, Math.min(o.actionT, 0.9 - o.actionT + 0.3) * 4) : 0;
-  const scanK = k('scan'), pickK = k('pickup'), termK = k('terminal'), exK = k('examine'), talkK = k('talk');
   const side = o.dir === 'left' || o.dir === 'right';
   const flip = o.dir === 'left' ? -1 : 1;
-  ctx.scale(flip, 1);
-  const crouchLift = pickK * 0.25;
+  if (o.dodge > 0) { ctx.translate(0, -1.1); ctx.rotate(o.dodge * Math.PI * 2 * flip); ctx.translate(0, 1.1); }
+  if (side && run) { ctx.translate(0, 0); ctx.transform(1, 0, 0.12 * flip, 1, 0, 0); } // inclinación al correr
+  ctx.scale(flip, o.crouch ? 0.8 : 1);
+  const k = (a: string) => (o.action === a ? Math.min(1, Math.min(o.actionT, 0.9 - o.actionT + 0.3) * 4) : 0);
+  const scanK = k('scan'), pickK = k('pickup'), termK = k('terminal'), exK = k('examine'), talkK = k('talk');
+  const dark = shade(jacket.startsWith('#') ? jacket : '#445566', 0.72);
+  const pants = '#2e3346', pantsDark = '#232738';
 
   // —— piernas ——
-  const leg = (lx: number, swing: number) => {
-    const lift = Math.max(0, swing) * 0.18;
-    const ox = side ? swing * 0.28 : 0;
-    ctx.beginPath(); ctx.roundRect(lx - 0.11 + ox, -0.62 + crouchLift, 0.22, 0.5 - lift - crouchLift, 0.08); ink(ctx, '#2b2a44', undefined, 2.5);
-    ctx.beginPath(); ctx.roundRect(lx - 0.15 + ox + (side ? 0.05 : 0), -0.16 - lift, side ? 0.34 : 0.3, 0.18, 0.08); ink(ctx, '#ffffff', undefined, 2.5);
-    ctx.fillStyle = accent; ctx.fillRect(lx - 0.13 + ox + (side ? 0.05 : 0), -0.02 - lift, side ? 0.3 : 0.26, 0.04);
+  const leg = (lx: number, swing: number, back: boolean) => {
+    const lift = Math.max(0, swing) * 0.16, ox = side ? swing * 0.32 : 0, len = 0.82 - lift - pickK * 0.25;
+    ctx.beginPath(); ctx.roundRect(lx - 0.1 + ox, -0.9 + pickK * 0.25, 0.2, len, 0.07); ink(ctx, back ? pantsDark : pants, undefined, 1.6);
+    ctx.beginPath(); ctx.roundRect(lx - 0.13 + ox + (side ? 0.04 : 0), -0.13 - lift, side ? 0.32 : 0.26, 0.15, [0.04, 0.08, 0.06, 0.06]); ink(ctx, back ? '#cfd3dc' : '#eef1f6', undefined, 1.6);
+    if (!o.student) { ctx.fillStyle = accent; ctx.fillRect(lx - 0.12 + ox + (side ? 0.04 : 0), -0.02 - lift, side ? 0.3 : 0.24, 0.03); }
   };
-  if (!o.grounded && o.grounded !== undefined) { leg(-0.13, 0.6); leg(0.13, -0.2); }
-  else { leg(side ? 0.0 : -0.13, sw); leg(side ? 0.0 : 0.13, -sw); }
+  if (!grounded) { leg(-0.12, 0.7, true); leg(0.12, -0.1, false); }
+  else if (side) { leg(0, -sw, true); leg(0, sw, false); }
+  else { leg(-0.12, sw, false); leg(0.12, -sw, false); }
 
-  // —— mochila (detrás / lateral) ——
-  const pack = () => { ctx.beginPath(); ctx.roundRect(-0.3, -1.38, 0.6, 0.62, 0.14); ink(ctx, '#4b4570'); ctx.fillStyle = accent; ctx.fillRect(-0.18, -1.2, 0.36, 0.05); };
-  if (o.dir === 'up') { /* se dibuja después del cuerpo */ } else if (side) { ctx.beginPath(); ctx.roundRect(-0.52, -1.36, 0.26, 0.58, 0.1); ink(ctx, '#4b4570'); }
-
-  // —— brazo trasero ——
-  const arm = (ax: number, rot: number, front: boolean, scanner: boolean) => {
-    ctx.save(); ctx.translate(ax, -1.38); ctx.rotate(rot);
-    ctx.beginPath(); ctx.roundRect(-0.09, 0, 0.18, 0.55, 0.09); ink(ctx, jacket, undefined, 2.5);
-    ctx.beginPath(); ctx.arc(0, 0.6, 0.1, 0, Math.PI * 2); ink(ctx, skin, undefined, 2);
-    if (scanner) {
-      ctx.beginPath(); ctx.roundRect(-0.12, 0.38, 0.24, 0.12, 0.04); ink(ctx, '#2b2a44', undefined, 2);
-      ctx.fillStyle = accent; ctx.fillRect(-0.09, 0.41, 0.18, 0.05);
-      if (scanK > 0) { ctx.strokeStyle = accent; lw(ctx, 3); ctx.globalAlpha = scanK; ctx.beginPath(); ctx.arc(0, 0.45, 0.25 + (1 - scanK) * 0.6 + Math.sin(o.t * 20) * 0.03, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+  // —— brazos ——
+  const arm = (ax: number, rot: number, back: boolean, scanner: boolean) => {
+    ctx.save(); ctx.translate(ax, -1.78 + breathe); ctx.rotate(rot);
+    ctx.beginPath(); ctx.roundRect(-0.08, 0, 0.16, 0.48, 0.07); ink(ctx, back ? dark : jacket, undefined, 1.6);
+    ctx.beginPath(); ctx.roundRect(-0.07, 0.42, 0.14, 0.32, 0.06); ink(ctx, back ? dark : jacket, undefined, 1.6);
+    ctx.beginPath(); ctx.arc(0, 0.8, 0.075, 0, Math.PI * 2); ink(ctx, skin, undefined, 1.4);
+    if (scanner && !o.student) {
+      ctx.beginPath(); ctx.roundRect(-0.1, 0.6, 0.2, 0.1, 0.03); ink(ctx, '#20242f', undefined, 1.2);
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.6 + Math.sin(o.t * 4) * 0.3; ctx.fillRect(-0.08, 0.625, 0.16, 0.04); ctx.globalAlpha = 1;
+      if (scanK > 0) { ctx.strokeStyle = accent; lw(ctx, 2.5); ctx.globalAlpha = scanK; for (let r = 0; r < 2; r++) { ctx.beginPath(); ctx.arc(0, 0.65, 0.2 + ((o.t * 1.5 + r * 0.5) % 1) * 0.8, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = 1; }
     }
     ctx.restore();
-    void front;
   };
-  const armSwing = sw * 0.7;
-  const lArm = -armSwing - scanK * 2.2 - termK * 1.2 - talkK * 0.5;
-  const rArm = armSwing - pickK * 0.6 - termK * 1.1 - exK * 0.8;
-  if (side) arm(-0.05, -armSwing, false, false);
+  const aSw = sw * 0.75;
+  if (side) arm(-0.02, -aSw * 0.9 - termK * 1.1, true, false);
+  // —— mochila ——
+  if (o.dir === 'up' || side) {
+    const bx = side ? -0.42 : -0.3, bw = side ? 0.22 : 0.6;
+    ctx.beginPath(); ctx.roundRect(bx, -1.8 + breathe, bw, 0.68, 0.1); ink(ctx, o.student ? '#5a4a3a' : '#2b3040', undefined, 1.6);
+    if (!o.student && o.dir === 'up') { ctx.fillStyle = accent; ctx.fillRect(-0.18, -1.55, 0.36, 0.035); }
+  }
+  // —— torso (chaqueta con sombreado) ——
+  const g = ctx.createLinearGradient(-0.32, 0, 0.32, 0); g.addColorStop(0, jacket); g.addColorStop(1, dark);
+  ctx.beginPath(); ctx.moveTo(-0.3, -1.88 + breathe); ctx.lineTo(0.3, -1.88 + breathe); ctx.quadraticCurveTo(0.35, -1.3, 0.3, -0.86); ctx.lineTo(-0.3, -0.86); ctx.quadraticCurveTo(-0.35, -1.3, -0.3, -1.88 + breathe); ctx.closePath();
+  ink(ctx, side ? jacket : g, undefined, 1.6);
+  if (o.dir === 'down') {
+    ctx.strokeStyle = o.student ? 'rgba(255,255,255,0.35)' : accent; lw(ctx, 1.8); ctx.beginPath(); ctx.moveTo(0, -1.82); ctx.lineTo(0, -0.9); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.moveTo(-0.12, -1.88); ctx.lineTo(0, -1.72); ctx.lineTo(0.12, -1.88); ctx.closePath(); ctx.fill(); // cuello de camiseta
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(-0.3, -0.98, 0.6, 0.1); // cinturón/sombra
+  if (!side) {
+    const lRot = (o.dir === 'up' ? aSw : -aSw) * 0.6 + 0.08 - scanK * 1.9 - termK * 0.9 - talkK * 0.4;
+    const rRot = (o.dir === 'up' ? -aSw : aSw) * 0.6 - 0.08 + pickK * 0.4 + termK * 0.9 + exK * 0.6;
+    arm(-0.36, lRot, false, o.dir === 'down'); arm(0.36, rRot, false, o.dir === 'up');
+  } else arm(0.02, aSw * 0.9 - scanK * 1.8 - termK * 1.2 - pickK * 0.7 - exK * 0.5, false, true);
 
-  // —— torso ——
-  ctx.beginPath(); ctx.roundRect(-0.33, -1.5, 0.66, 0.92, 0.22); ink(ctx, jacket);
-  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.roundRect(-0.25, -1.44, 0.18, 0.7, 0.08); ctx.fill();
-  if (o.dir === 'down') { ctx.strokeStyle = accent; lw(ctx, 3); ctx.beginPath(); ctx.moveTo(0, -1.42); ctx.lineTo(0, -0.66); ctx.stroke(); }
-  if (o.dir === 'up') pack();
-  // brazos
-  if (!side) { arm(-0.4, lArm * (o.dir === 'up' ? -1 : 1) * 0.6 + 0.12, true, o.dir === 'down'); arm(0.4, rArm * 0.6 - 0.12, true, o.dir === 'up'); }
-  else arm(0.05, armSwing - scanK * 2.0 - termK * 1.3 - pickK * 0.8, true, true);
-
-  // —— cabeza (grande, estilo chibi) ——
-  const hy = -1.95 - (exK + pickK) * -0.12;
-  ctx.save(); ctx.translate(side ? 0.04 : 0, hy); if (exK) ctx.rotate(0.15 * exK);
-  ctx.beginPath(); ctx.ellipse(0, 0, 0.5, 0.47, 0, 0, Math.PI * 2); ink(ctx, skin);
+  // —— cabeza ——
+  const look = moving ? 0 : Math.sin(o.t * 0.5) * 0.04;
+  ctx.save(); ctx.translate((side ? 0.05 : 0) + look, -2.22 + breathe + pickK * 0.2 + exK * 0.06); if (exK) ctx.rotate(0.12 * exK);
+  ctx.beginPath(); ctx.roundRect(-0.07, 0.22, 0.14, 0.16, 0.04); ink(ctx, shade(skin, 0.85), undefined, 1.3); // cuello
+  ctx.beginPath(); ctx.ellipse(0, 0, 0.32, 0.36, 0, 0, Math.PI * 2); ink(ctx, skin, undefined, 1.6);
+  ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.beginPath(); ctx.ellipse(0.12, 0.05, 0.2, 0.3, 0, 0, Math.PI * 2); ctx.fill();
   if (o.dir !== 'up') {
-    // mejillas y ojos
-    ctx.fillStyle = 'rgba(255,120,120,0.35)';
-    if (!side) { ctx.beginPath(); ctx.ellipse(-0.28, 0.12, 0.09, 0.06, 0, 0, Math.PI * 2); ctx.ellipse(0.28, 0.12, 0.09, 0.06, 0, 0, Math.PI * 2); ctx.fill(); }
-    const blink = Math.sin(o.t * 1.7) > 0.985 ? 0.15 : 1;
-    const eye = (ex: number) => { ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex, 0.0, 0.075, 0.11 * blink, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + 0.025, -0.04, 0.025, 0, Math.PI * 2); ctx.fill(); };
-    if (side) eye(0.27); else { eye(-0.17); eye(0.17); }
-    // boca
-    ctx.strokeStyle = INK; lw(ctx, 2); ctx.beginPath();
-    if (talkK > 0 && Math.sin(o.t * 18) > 0) ctx.ellipse(side ? 0.3 : 0, 0.2, 0.06, 0.05, 0, 0, Math.PI * 2);
-    else ctx.arc(side ? 0.3 : 0, 0.15, 0.07, 0.2, Math.PI - 0.2);
+    const blink = (Math.sin(o.t * 1.9 + x) > 0.985) ? 0.15 : 1;
+    const eye = (ex: number) => { ctx.fillStyle = '#1d1a26'; ctx.beginPath(); ctx.ellipse(ex, 0.02, 0.04, 0.055 * blink, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex + 0.012, 0.0, 0.012, 0, Math.PI * 2); ctx.fill(); };
+    if (side) eye(0.19); else { eye(-0.11); eye(0.11); }
+    ctx.strokeStyle = shade(hair, 0.9); lw(ctx, 1.4); ctx.beginPath(); if (side) { ctx.moveTo(0.12, -0.07); ctx.lineTo(0.24, -0.08); } else { ctx.moveTo(-0.16, -0.07); ctx.lineTo(-0.06, -0.08); ctx.moveTo(0.06, -0.08); ctx.lineTo(0.16, -0.07); } ctx.stroke();
+    ctx.strokeStyle = '#7a3f35'; lw(ctx, 1.3); ctx.beginPath();
+    if (talkK > 0 && Math.sin(o.t * 18) > 0) ctx.ellipse(side ? 0.2 : 0, 0.17, 0.04, 0.03, 0, 0, Math.PI * 2);
+    else { ctx.moveTo(side ? 0.14 : -0.05, 0.16); ctx.quadraticCurveTo(side ? 0.2 : 0, 0.19, side ? 0.26 : 0.05, 0.16); }
     ctx.stroke();
   }
   // peinados
-  ctx.fillStyle = hair; ctx.strokeStyle = INK; lw(ctx, 2.5);
+  ctx.fillStyle = hair; ctx.strokeStyle = '#1d1a26'; lw(ctx, 1.6);
   const style = o.ap.hair % HAIR_STYLES;
   ctx.beginPath();
-  if (style === 0) { ctx.ellipse(0, -0.18, 0.52, 0.34, 0, Math.PI, 0); ctx.quadraticCurveTo(0.35, -0.1, 0.1, -0.05); ctx.quadraticCurveTo(-0.1, -0.2, -0.52, -0.1); }
-  else if (style === 1) { ctx.ellipse(0, -0.16, 0.53, 0.37, 0, Math.PI, 0); ctx.lineTo(0.5, 0); ctx.quadraticCurveTo(0, -0.22, -0.5, 0); }
-  else if (style === 2) { for (let i = 0; i < 7; i++) { const a = Math.PI + (i / 6) * Math.PI; ctx.moveTo(Math.cos(a) * 0.45 + 0.16, Math.sin(a) * 0.4 - 0.12); ctx.arc(Math.cos(a) * 0.45, Math.sin(a) * 0.4 - 0.12, 0.16, 0, Math.PI * 2); } }
-  else { ctx.ellipse(0, -0.24, 0.47, 0.25, 0, Math.PI, 0); }
-  if (o.dir === 'up') { ctx.moveTo(0.5, 0); ctx.ellipse(0, 0, 0.5, 0.46, 0, 0, Math.PI * 2); }
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  if (style === 1) { ctx.beginPath(); ctx.ellipse(side ? -0.5 : 0, side ? -0.05 : (o.dir === 'up' ? 0.2 : -0.55), 0.14, 0.22, side ? 0.6 : 0, 0, Math.PI * 2); ink(ctx, hair, undefined, 2.5); }
-  // accesorios
+  if (o.dir === 'up') { ctx.ellipse(0, -0.02, 0.33, 0.36, 0, 0, Math.PI * 2); }
+  else if (style === 0) { ctx.moveTo(-0.33, 0.02); ctx.quadraticCurveTo(-0.38, -0.42, 0, -0.42); ctx.quadraticCurveTo(0.38, -0.42, 0.34, 0.0); ctx.quadraticCurveTo(0.18, -0.2, -0.05, -0.16); ctx.quadraticCurveTo(-0.2, -0.12, -0.33, 0.02); }
+  else if (style === 1) { ctx.moveTo(-0.34, 0.12); ctx.quadraticCurveTo(-0.4, -0.44, 0, -0.42); ctx.quadraticCurveTo(0.4, -0.44, 0.34, 0.12); ctx.quadraticCurveTo(0.24, -0.16, 0, -0.18); ctx.quadraticCurveTo(-0.24, -0.16, -0.34, 0.12); }
+  else if (style === 2) { for (let i = 0; i < 9; i++) { const a = Math.PI * 1.02 + (i / 8) * Math.PI * 0.96; const cx = Math.cos(a) * 0.3, cz = Math.sin(a) * 0.32 - 0.05; ctx.moveTo(cx + 0.11, cz); ctx.arc(cx, cz, 0.11, 0, Math.PI * 2); } }
+  else { ctx.moveTo(-0.31, -0.08); ctx.quadraticCurveTo(-0.3, -0.38, 0, -0.38); ctx.quadraticCurveTo(0.3, -0.38, 0.31, -0.08); ctx.quadraticCurveTo(0, -0.22, -0.31, -0.08); }
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.ellipse(-0.1, -0.3, 0.12, 0.04, -0.3, 0, Math.PI * 2); ctx.fill();
+  if (style === 1) { ctx.beginPath(); ctx.ellipse(side ? -0.36 : 0, side ? 0.05 : (o.dir === 'up' ? 0.25 : -0.4), 0.09, 0.17, side ? 0.5 : 0, 0, Math.PI * 2); ink(ctx, hair, undefined, 1.6); }
   const acc = o.ap.accessory % ACCESSORIES;
-  if (acc === 1 && o.dir !== 'up') { ctx.beginPath(); ctx.roundRect(side ? 0.05 : -0.36, -0.1, side ? 0.4 : 0.72, 0.17, 0.08); ink(ctx, accent + 'bb', undefined, 2); }
-  if (acc === 2) { ctx.strokeStyle = '#4b4570'; lw(ctx, 4); ctx.beginPath(); ctx.arc(0, -0.05, 0.53, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); if (!side) { ctx.beginPath(); ctx.roundRect(-0.62, -0.1, 0.16, 0.26, 0.06); ink(ctx, accent, undefined, 2); ctx.beginPath(); ctx.roundRect(0.46, -0.1, 0.16, 0.26, 0.06); ink(ctx, accent, undefined, 2); } else { ctx.beginPath(); ctx.roundRect(-0.1, -0.1, 0.18, 0.26, 0.06); ink(ctx, accent, undefined, 2); } }
+  if (acc === 1 && o.dir !== 'up') { ctx.fillStyle = accent; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.roundRect(side ? 0.06 : -0.24, -0.04, side ? 0.26 : 0.48, 0.1, 0.05); ctx.fill(); ctx.globalAlpha = 1; }
+  if (acc === 2) { ctx.strokeStyle = '#2b3040'; lw(ctx, 2.6); ctx.beginPath(); ctx.arc(0, -0.02, 0.35, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); ctx.beginPath(); if (!side) { ctx.roundRect(-0.4, -0.06, 0.1, 0.18, 0.04); ctx.roundRect(0.3, -0.06, 0.1, 0.18, 0.04); } else ctx.roundRect(-0.06, -0.06, 0.12, 0.18, 0.04); ink(ctx, o.student ? '#e0e0e0' : accent, undefined, 1.2); }
   ctx.restore();
   ctx.restore();
 }

@@ -2,25 +2,25 @@ export { HEIGHT_K } from './View';
 
 /** Utilidades de dibujo "caricatura": contornos gruesos, sombras planas, brillos. Coordenadas en metros. */
 
-export const INK = '#231d3a';
+export const INK = '#2a2536';
 export const C = {
-  grass: '#7fd15b', grass2: '#6cc04c', grassDark: '#55a63d', dirt: '#e9c98f', paved: '#ece6d6', pavedLine: '#cfc6ad',
-  courtRed: '#e0705e', courtBlue: '#5d93dc', courtLine: '#fffaf0', field: '#5fbf4a',
-  wall: '#fff4e2', wallShade: '#efd9b8', roof: '#8aa2d6', roofDark: '#6c84bd', roofOrange: '#f08a4b', roofOrangeDark: '#cf6a33',
-  window: '#3b4f86', glass: '#9fe8ff', trunk: '#9a6234', leaf: '#3fae4f', leafLight: '#76d86a', leafDark: '#2b8a3e',
+  grass: '#84ad5a', grass2: '#77a250', grassDark: '#5e8a40', dirt: '#cdb38a', paved: '#d9d4c7', pavedLine: '#bcb5a3',
+  courtRed: '#b8665c', courtBlue: '#5a7fa8', courtLine: '#f2efe6', field: '#6f9e4c',
+  wall: '#ece6da', wallShade: '#cfc6b6', roof: '#7d8aa3', roofDark: '#5f6b84', roofOrange: '#c4704a', roofOrangeDark: '#9c5438',
+  window: '#2f3b55', glass: '#a9d8e8', trunk: '#6e4f36', leaf: '#4f8a3f', leafLight: '#7aae5a', leafDark: '#3b6e33',
   cyan: '#00E5FF', electric: '#3478FF', ice: '#F0F6FF', alert: '#FF8A34', alpha: '#F2A33A', beta: '#3478FF', omega: '#9B6BFF', nullRed: '#E2324A',
-  road: '#6f6a86', roadLine: '#f5e27a', fence: '#4b4570', shadow: 'rgba(35,29,58,0.22)',
+  road: '#5d6170', roadLine: '#e8d77a', fence: '#3e4252', shadow: 'rgba(20,24,35,0.25)',
 };
 
 export const DOME_TINT: Record<string, [string, string]> = {
-  blue: ['#6fb0ff', '#4d8be0'], yellow: ['#ffe08a', '#f2c14e'], black: ['#5a5878', '#3f3d5c'],
-  pink: ['#ff9fb6', '#ea7895'], green: ['#8fe0a0', '#5fc27a'], white: ['#f7f6ff', '#d9d6f0'],
+  blue: ['#7fa6cf', '#4f7299'], yellow: ['#e6d199', '#b89d5e'], black: ['#55596a', '#363946'],
+  pink: ['#d49aa3', '#a86873'], green: ['#9cc3a0', '#6a9470'], white: ['#eeeef2', '#bfc1cc'],
 };
 
 /** Grosor de línea en píxeles de pantalla convertido a metros (se actualiza cada fotograma). */
 export const T = { px: 1 / 24, t: 0 };
 
-export function lw(ctx: CanvasRenderingContext2D, pxWidth: number) { ctx.lineWidth = pxWidth * T.px; }
+export function lw(ctx: CanvasRenderingContext2D, pxWidth: number) { ctx.lineWidth = pxWidth * T.px * 0.6; }
 
 export function ink(ctx: CanvasRenderingContext2D, fill: string | CanvasGradient | null, path?: Path2D, width = 3) {
   if (fill) { ctx.fillStyle = fill; path ? ctx.fill(path) : ctx.fill(); }
@@ -29,7 +29,7 @@ export function ink(ctx: CanvasRenderingContext2D, fill: string | CanvasGradient
 }
 
 export function shadow(ctx: CanvasRenderingContext2D, x: number, z: number, rx: number, rz: number, alpha = 0.22) {
-  ctx.fillStyle = `rgba(35,29,58,${alpha})`;
+  ctx.fillStyle = `rgba(20,24,35,${alpha})`;
   ctx.beginPath(); ctx.ellipse(x, z, rx, rz, 0, 0, Math.PI * 2); ctx.fill();
 }
 

@@ -182,7 +182,9 @@ export class Campus2D {
           if (nz <= 0.01) continue;
           const shade = nx > 0.3 * Math.hypot(nx, nz) ? C.wallShade : wall;
           ctx.beginPath(); ctx.moveTo(p1.x, p1.z); ctx.lineTo(p2.x, p2.z); const q2 = up(p2, h), q1 = up(p1, h); ctx.lineTo(q2.x, q2.z); ctx.lineTo(q1.x, q1.z); ctx.closePath();
-          ink(ctx, shade);
+          const wg = ctx.createLinearGradient(0, (p1.z + p2.z) / 2 - h * K, 0, (p1.z + p2.z) / 2);
+          wg.addColorStop(0, shade); wg.addColorStop(0.75, shade); wg.addColorStop(1, 'rgba(90,85,80,1)');
+          ink(ctx, wg);
           // ventanas
           const len = Math.hypot(p2.x - p1.x, p2.z - p1.z), n = Math.floor(len / 3.2);
           for (let k = 0; k < n; k++) {
@@ -207,7 +209,13 @@ export class Campus2D {
           let r1: Vec2, r2: Vec2, halves: Vec2[][];
           if (longX) { r1 = mid(A, D2); r2 = mid(B, Cc); halves = [[A, B, r2, r1], [r1, r2, Cc, D2]]; }
           else { r1 = mid(A, B); r2 = mid(D2, Cc); halves = [[A, r1, r2, D2], [r1, B, Cc, r2]]; }
-          halves.forEach((hp, i) => { ctx.beginPath(); hp.forEach((p, j) => (j ? ctx.lineTo(p.x, p.z) : ctx.moveTo(p.x, p.z))); ctx.closePath(); ink(ctx, i === (longX ? 1 : 0) ? roofCol : roofDark); });
+          halves.forEach((hp, i) => {
+            ctx.beginPath(); hp.forEach((p, j) => (j ? ctx.lineTo(p.x, p.z) : ctx.moveTo(p.x, p.z))); ctx.closePath();
+            const lit = i === (longX ? 1 : 0);
+            const rg = ctx.createLinearGradient(hp[0].x, hp[0].z, hp[2].x, hp[2].z);
+            rg.addColorStop(0, lit ? roofCol : roofDark); rg.addColorStop(1, lit ? roofDark : roofCol);
+            ink(ctx, lit ? rg : roofDark);
+          });
           // tejas (líneas)
           ctx.strokeStyle = 'rgba(35,29,58,0.18)'; lw(ctx, 1.5);
           for (let k = 1; k < 6; k++) { const t2 = k / 6; for (const hp of halves) { const a0 = { x: hp[0].x + (hp[3].x - hp[0].x) * t2, z: hp[0].z + (hp[3].z - hp[0].z) * t2 }, a1 = { x: hp[1].x + (hp[2].x - hp[1].x) * t2, z: hp[1].z + (hp[2].z - hp[1].z) * t2 }; ctx.beginPath(); ctx.moveTo(a0.x, a0.z); ctx.lineTo(a1.x, a1.z); ctx.stroke(); } }
