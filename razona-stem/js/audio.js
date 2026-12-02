@@ -216,6 +216,12 @@
     },
     isReady: function () { return !!ctx; },
     setPrefs: function (p) { prefs = p; applyPrefs(); },
+    /* v2.0: arpegio que sube de tono con cada acierto seguido (combo) */
+    combo: function (n) {
+      if (!running() || !prefs || prefs.muted || !prefs.sfxOn) return;
+      var base = 72 + Math.min(12, Math.max(0, (n || 1) - 1) * 2);
+      [0, 4, 7, 12].forEach(function (s, i) { tone({ freq: hz(base + s), dur: 0.22, vol: 0.06, delay: i * 0.05, type: 'triangle' }); });
+    },
     play: function (name) {
       if (!running() || !prefs || prefs.muted || !prefs.sfxOn) return;
       var fn = SFX[name];

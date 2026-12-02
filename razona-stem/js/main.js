@@ -808,6 +808,7 @@
       if (bolt.parentNode) bolt.parentNode.removeChild(bolt);
       RS.FX.shockwave(target, '#C4B5FD');
       RS.Audio.play('impact');
+      if (RS.Epic) RS.Epic.hitstop(90);
       react(target, 'fx-zap', 500);
       done();
     }, 380);
@@ -1495,9 +1496,11 @@
       feedback
     ]);
     if (play) {
+      if (play.kind === 'bubbles') play.tip = '🌀 ¡Arrastra la burbuja correcta al portal… o tócala!';
       article.classList.add('play-' + play.kind);
       var ans = article.querySelector('.ch-answer');
       if (ans) ans.insertBefore(h('p', { className: 'play-tip', 'aria-hidden': 'true', text: play.tip }), ans.firstChild);
+      if (play.kind === 'bubbles' && RS.Epic) RS.Epic.portal(article);
     }
     center.appendChild(article);
     confirm.addEventListener('click', onConfirm);
@@ -1657,7 +1660,8 @@
     fb.appendChild(cont);
     var cq = G.currentQuestion();
     // fallo: tiempo para ver cada paso de la solución; acierto: lo justo para leer la idea clave
-    autoAdvance(cont, /is-failed/.test(fb.className) ? Math.min(10, 3 + (cq ? shortSteps(cq).length : 2) * 1.8) : 3.6);
+    var duelExtra = cq && cq.category === 'final' && RS.Epic ? RS.Epic.duelMs() / 1000 : 0;   // v2.0: tiempo para ver el duelo de rayos
+    autoAdvance(cont, duelExtra + (/is-failed/.test(fb.className) ? Math.min(10, 3 + (cq ? shortSteps(cq).length : 2) * 1.8) : 3.6));
     ui.busy = false;
     setTimeout(function () { cont.focus({ preventScroll: true }); cont.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 120);
   }
@@ -1768,7 +1772,15 @@
       announce(cr.name + ' recuperado, ' + (st === 'active' ? 'activo' : 'inactivo') + '.');
     }
     setTimeout(function () { btn.focus({ preventScroll: true }); }, 60);
-    autoAdvance(btn, st === 'inactive' ? 8 : 3.5);
+    var heroCard = st === 'active' && RS.Epic ? RS.Epic.card(cat) : null;
+    if (heroCard) {   // v2.0: carta coleccionable de una figura real de STEAM
+      heroCard.classList.add('reveal');
+      var art = center.querySelector('.crystal-award');
+      art.insertBefore(h('p', { className: 'hc-unlock', text: '¡Nueva carta para tu colección!' }), btn);
+      art.insertBefore(heroCard, btn);
+      setTimeout(function () { RS.Audio.play('star'); RS.FX.shockwave(heroCard, cr.color); }, 900);
+    }
+    autoAdvance(btn, st === 'inactive' ? 8 : (heroCard ? 6.5 : 3.5));
   }
 
   function showRoomComplete() {

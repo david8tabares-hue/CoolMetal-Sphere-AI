@@ -248,6 +248,19 @@
       for (var ss = 0; ss < stars; ss++) (function (k) { setTimeout(function () { RS.Audio.play('star'); }, 700 + k * 350); })(ss);
       for (var tk = 0; tk < 14; tk++) (function (k) { setTimeout(function () { if (num.isConnected) RS.Audio.play('tick'); }, k * 110); })(tk);
       setTimeout(function () { RS.Audio.play('victory'); }, 1700);
+      // v2.0: álbum de cartas coleccionadas
+      if (RS.Epic) {
+        var album = h('div', { className: 'rh-album', 'aria-label': 'Cartas coleccionadas' });
+        var got = C.crystalOrder.filter(function (c) { return t.crystalStates ? t.crystalStates[c] === 'active' : false; });
+        if (t.outcome === 'victory') got.push('final');
+        C.crystalOrder.concat(['final']).forEach(function (c, i) {
+          var card = got.indexOf(c) !== -1 ? RS.Epic.card(c, { small: true }) : h('div', { className: 'hero-card small locked', 'aria-label': 'Carta bloqueada' }, h('div', { className: 'hc-inner' }, h('div', { className: 'hc-back' }, h('span', { text: '?' }))));
+          card.style.animationDelay = (2.2 + i * 0.18) + 's';
+          album.appendChild(card);
+        });
+        container.lastChild.appendChild(h('p', { className: 'rh-album-title', text: 'Tu colección: ' + got.length + ' de ' + (C.crystalOrder.length + 1) + ' cartas' }));
+        container.lastChild.appendChild(album);
+      }
       // el personaje celebra en los resultados
       var dancer = h('div', { className: 'rh-dancer' + (stars >= 2 ? ' happy' : '') }, RS.Characters.figure(t.characterId, {}));
       container.lastChild.appendChild(dancer);

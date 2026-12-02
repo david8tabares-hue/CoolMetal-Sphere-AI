@@ -15,6 +15,16 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.0 — inspirada en juegos premiados
+
+Basada en una investigación de juegos educativos premiados (DragonBox, ganadores de Games for Change) y del «game feel»; ver `docs/investigacion-diseno.md`.
+
+- **Duelo de rayos** contra Voldemort: tras cada respuesta del combate final, el panel se aparta y los rayos chocan; el punto de choque avanza hacia Voldemort con cada acierto y retrocede con cada error.
+- **Cartas holográficas coleccionables** de figuras reales de STEAM (Hipatia, Marie Curie, Nikola Tesla, Ada Lovelace, Leonardo da Vinci y la carta legendaria de Pedro Vicente Maldonado) que brillan siguiendo el dedo o el ratón; álbum en los resultados.
+- **Portal de respuestas**: en las burbujas, la respuesta se arrastra al portal giratorio (o se toca).
+- **Sensación de golpe**: congelado de impacto, vibración en móviles y combo musical que sube de tono con la racha.
+- **Transición en espiral** entre salas.
+
 ## Novedades de la versión 1.14
 
 - **Sin modo docente**: se eliminaron su botón, su pantalla y su código. El historial y el «Salón de la fama» siguen funcionando.
