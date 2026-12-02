@@ -1474,7 +1474,7 @@
       if (el) el.classList.add(s.crystals[cat] === 'active' ? 'lit' : 'dim');
     });
     setTimeout(function () { btn.focus(); }, 40);
-    autoAdvance(btn, 4);
+    autoAdvance(btn, 6);
   }
 
   /* ---------- Presentación de desafíos ---------- */
