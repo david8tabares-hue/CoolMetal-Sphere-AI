@@ -15,6 +15,13 @@ Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwar
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.3 — personajes vivos
+
+- La pregunta ya no queda tapada en celular: sin desplazamiento automático que la esconda bajo el marcador, etiqueta de materia más pequeña y respuestas en 2×2.
+- Compañero animado en cada desafío (tu personaje): piensa (🤔💭), celebra al acertar, se lamenta al fallar y reacciona al tocarlo.
+- Toca a tu personaje: salta, gira o baila con emojis y sonido. Toca al guardián: saluda y te anima.
+- Animaciones de espera: saltitos, mirar alrededor, girar la varita, saludar. Pista «👆 ¡Tócame!» al empezar.
+
 ## Novedades de la versión 2.2 — pulido para competencia
 
 - Los **cinco cristales** aparecen en todas partes: logo, introducción, cámara final, anillo del desenlace (pentágono simétrico), batalla y resultados.

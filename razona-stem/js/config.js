@@ -8,7 +8,7 @@
   'use strict';
 
   var CONFIG = {
-    version: '2.2.0',
+    version: '2.3.0',
     schemaVersion: 1,
 
     /* ---------- Tiempo ---------- */

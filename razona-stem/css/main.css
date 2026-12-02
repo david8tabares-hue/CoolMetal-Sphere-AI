@@ -1228,6 +1228,6 @@ html.mode-auto .cine-timer, html.mode-auto #intro-sound { display: none; }
 @media (prefers-reduced-motion: reduce) { .crystal-award .crystal-big::before { animation: none; } }
 /* v2.2 — preguntas largas caben sin cortarse; batalla con 5 cristales en fila */
 html.mode-auto .challenge.long-q .ch-question { font-size: clamp(1rem, 1.7vw, 1.22rem); line-height: 1.32; }
-html.mode-auto .challenge.long-q .ch-visual svg, html.mode-auto .challenge.long-q .ch-visual .vis { max-height: 150px; width: auto; }
+html.mode-auto .challenge.long-q .ch-visual svg { max-height: 150px; width: 100%; }
 .battle-intro .crystal-row { grid-template-columns: repeat(5, 1fr); }
 .stage-center > .battle-intro { animation-delay: 2.3s; }

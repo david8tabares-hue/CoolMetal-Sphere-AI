@@ -1541,7 +1541,14 @@
       if (ans) ans.insertBefore(h('p', { className: 'play-tip', 'aria-hidden': 'true', text: play.tip }), ans.firstChild);
       if (play.kind === 'bubbles' && RS.Epic) RS.Epic.portal(article);
       // v2.1: que las respuestas queden siempre a la vista
-      setTimeout(function () { var ga = article.querySelector('.ch-answer'); if (ga && ga.isConnected) ga.scrollIntoView({ block: 'nearest', behavior: RS.FX.isReduced() ? 'auto' : 'smooth' }); }, 700);
+      // v2.3: nunca desplazar tanto que la pregunta quede escondida bajo el marcador
+      setTimeout(function () {
+        var ga = article.querySelector('.ch-answer'), box = article.parentNode;
+        if (!ga || !ga.isConnected || !box) return;
+        var cb = box.getBoundingClientRect(), ab = ga.getBoundingClientRect(), qb = article.getBoundingClientRect();
+        var need = ab.bottom - cb.bottom + 8, room = qb.top - cb.top - 4;
+        if (need > 0 && room > 0) box.scrollBy({ top: Math.min(need, room), behavior: RS.FX.isReduced() ? 'auto' : 'smooth' });
+      }, 700);
     }
     center.appendChild(article);
     confirm.addEventListener('click', onConfirm);
