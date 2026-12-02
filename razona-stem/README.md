@@ -13,7 +13,7 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 ## Versión publicada
 
-https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
+https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
 ## Novedades de la versión 2.1 — calidad «cinco estrellas»
 
