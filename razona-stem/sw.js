@@ -4,7 +4,7 @@
    funcione sin conexión (laboratorios con mala red). Al publicar una
    versión nueva, cambia VERSION y el navegador descarga la nueva copia.
    ========================================================================= */
-var VERSION = 'razona-stem-2.5.0';
+var VERSION = 'razona-stem-2.6.0';
 var FILES = [
   './',
   'index.html',
@@ -34,6 +34,7 @@ var FILES = [
   'js/world.js',
   'js/epic.js',
   'js/buddies.js',
+  'js/cameos.js',
   'assets/og-image.jpg',
   'assets/icons/favicon.svg',
   'assets/icons/icon-192.png',
