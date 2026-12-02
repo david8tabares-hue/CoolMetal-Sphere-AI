@@ -15,6 +15,17 @@ Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwar
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.7 — cada personaje secundario con su propia esencia
+
+Antes del primer plano, cada guardián tiene una mini escena mágica de cuerpo entero, como la de Dumbledore en la introducción:
+- Dumbledore: un fénix de fuego cruza el cielo dejando una estela y Dumbledore aparece entre las llamas.
+- McGonagall: un gato negro corre, salta y se transforma en ella con un destello; se escriben ecuaciones con tiza en el aire.
+- Snape: un caldero hierve con burbujas y humo verde, y Snape emerge de él agitando la capa.
+- Hagrid: los árboles tiemblan, aparecen huellas gigantes con cada pisotón y aterriza levantando polvo.
+- Flitwick: tres libros levitan y se apilan, una pluma flota, «¡Wingardium Leviosa!», y él aparece encima levitando.
+- Luna: la varita pinta un arcoíris, salpican manchas de pintura y vuelan mariposas mientras ella baja flotando.
+- Voldemort: la Marca Tenebrosa se dibuja en el cielo, una serpiente repta por el suelo, caen relámpagos y él surge de la oscuridad.
+
 ## Novedades de la versión 2.6 — primeros planos de los personajes secundarios
 
 - Al entrar en cada sala, la cámara se acerca al guardián con franjas de cine, rayos y su nombre en grande; el personaje habla y hace su movimiento propio:

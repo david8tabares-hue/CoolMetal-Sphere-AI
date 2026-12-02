@@ -985,7 +985,7 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 @keyframes gcSwoop { 0% { transform: translateX(70vw) skewX(-25deg) scaleX(1.4); filter: brightness(.2); } 55% { transform: translateX(-4vw) skewX(8deg) scaleX(.95); } 80% { transform: translateX(1vw) skewX(-3deg); } 100% { transform: none; } }
 .gc-snape .gc-fig .fig-robe { animation: gcCape .5s ease-in-out 4 alternate; }
 @keyframes gcCape { from { transform: skewX(-10deg) scaleX(1.12); } to { transform: skewX(6deg) scaleX(1); } }
-.gc-snape .gc-bg { background: radial-gradient(ellipse at 68% 45%, rgba(34, 197, 94, .38), rgba(2, 8, 4, .97) 62%); }
+.gc-snape .gc-bg { background: radial-gradient(ellipse at 60% 50%, #145c33, #020804 64%); }
 .gc-snape .gc-fx span { animation-name: gcBubbleUp; }
 @keyframes gcBubbleUp { 0% { opacity: 0; transform: translateY(60px) scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-200px) scale(1.3); } }
 
@@ -1013,7 +1013,7 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 @keyframes gcButterfly { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: 1; } 50% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5)) scale(1.1) rotate(-15deg); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.9) rotate(15deg); } }
 
 /* Voldemort: surge de abajo, parpadea y relámpagos verdes */
-.gc-voldemort .gc-bg { background: radial-gradient(ellipse at 68% 45%, rgba(34, 197, 94, .32), rgba(0, 0, 0, .97) 60%); }
+.gc-voldemort .gc-bg { background: radial-gradient(ellipse at 60% 45%, #0f4a28, #000 62%); }
 .gc-voldemort .gc-fig { animation: gcRise 1.1s cubic-bezier(.2, .9, .3, 1) both, gcFlicker 2.2s 1.1s steps(1) infinite; filter: drop-shadow(0 0 30px #22C55E) brightness(.95); }
 @keyframes gcRise { 0% { transform: translateY(70vh) scale(.9); filter: brightness(0); } 100% { transform: none; } }
 @keyframes gcFlicker { 0%, 100% { filter: drop-shadow(0 0 30px #22C55E); } 8% { filter: drop-shadow(0 0 60px #22C55E) brightness(1.6); } 12% { filter: drop-shadow(0 0 30px #22C55E); } 50% { filter: drop-shadow(0 0 45px #22C55E) brightness(1.3); } 54% { filter: drop-shadow(0 0 30px #22C55E); } }
@@ -1024,7 +1024,7 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
   linear-gradient(70deg, transparent 63%, rgba(134, 239, 172, .9) 63.6%, transparent 64.4%);
   opacity: 0; animation: gcBolt 2.6s .45s steps(1) both; mix-blend-mode: screen; }
 .gc-snape .gc-bolt { animation-delay: .9s; filter: hue-rotate(10deg); }
-@keyframes gcBolt { 0% { opacity: 1; } 6% { opacity: 0; } 10% { opacity: .8; } 14% { opacity: 0; } 42% { opacity: 1; } 46% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes gcBolt { 0% { opacity: 0; } 1% { opacity: 1; } 6% { opacity: 0; } 10% { opacity: .8; } 14% { opacity: 0; } 42% { opacity: 1; } 46% { opacity: 0; } 100% { opacity: 0; } }
 
 /* Celular: personaje al centro, placa abajo */
 @media (max-width: 640px) {
@@ -1052,3 +1052,98 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 .stage-guardian.sig-voldemort .figure { filter: drop-shadow(0 0 30px #22C55E) brightness(1.3); transition: filter .2s; }
 
 @media (prefers-reduced-motion: reduce) { .gc { display: none; } .stage-guardian.sig .figure svg, .stage-guardian.sig .wand-arm, .stage-guardian.sig .toon-hat { animation: none !important; } }
+
+/* =====================  v2.7 · Esencia de cada personaje secundario  ===================== */
+.gc-scene { position: absolute; inset: 0; z-index: 2; animation: gcSceneOut .45s 2.2s ease-in forwards; }
+@keyframes gcSceneOut { to { opacity: 0; transform: scale(1.25); } }
+.gc-ess { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gc-ess-front { z-index: 3; }
+.gc-full { position: absolute; left: 50%; bottom: 6vh; height: min(64vh, 560px); aspect-ratio: 200 / 420; translate: -50% 0; z-index: 2; transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--gc) 70%, transparent)); }
+.gc-full svg { width: 100%; height: 100%; overflow: visible; display: block; }
+/* la segunda parte (primer plano) llega después */
+.gc-seq .gc-cam { animation-delay: 2.4s; }
+.gc-seq .gc-plate { animation-delay: 2.7s; }
+.gc-seq .gc-plate span { animation-delay: 3.1s; }
+.gc-seq .gc-fx span { animation-delay: calc(var(--d, 0s) + 2.4s); }
+.gc-seq .gc-rays { animation-delay: 0s; }
+.gc-seq .gc-cam .gc-fig { animation-delay: 2.4s; }
+.gc-seq .gc-bolt { animation-delay: 2.9s; }
+
+/* piezas reutilizables */
+.es-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: esDraw .9s ease-out forwards; }
+@keyframes esDraw { to { stroke-dashoffset: 0; } }
+.es-draw-t { stroke-dasharray: 900; stroke-dashoffset: 900; fill: transparent; animation: esDrawT 1.1s ease-out forwards; }
+@keyframes esDrawT { 80% { stroke-dashoffset: 0; fill: transparent; } 100% { stroke-dashoffset: 0; fill: rgba(236, 253, 245, .85); } }
+.es-ring, .es-core, .es-splat, .es-step { transform-box: fill-box; transform-origin: center; }
+.es-ring { opacity: 0; animation: esRing .8s ease-out both; }
+@keyframes esRing { 0% { opacity: 1; scale: .2; } 100% { opacity: 0; scale: 2.4; } }
+.es-core { opacity: 0; animation: esCore .7s ease-out both; }
+@keyframes esCore { 0% { opacity: .95; scale: .1; } 40% { opacity: .9; scale: 1.2; } 100% { opacity: 0; scale: 1.6; } }
+
+/* Dumbledore: fénix de fuego */
+.es-bird { animation: esVanish .25s 1.15s forwards; filter: drop-shadow(0 0 18px #FF8A1F); }
+@keyframes esVanish { to { opacity: 0; } }
+.gc-dumbledore .gc-full { animation: gfFire 1s 1.1s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes gfFire { 0% { opacity: 0; transform: scale(.2); filter: brightness(5) drop-shadow(0 0 40px #FF8A1F); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 30px #FFD76A); } }
+.gc-dumbledore .gc-full .wand-arm { animation: gcWandUp 1s 1.5s cubic-bezier(.3, 1.5, .5, 1) both; }
+
+/* McGonagall: gato que salta y se transforma; tiza */
+.es-cat { animation: esVanish .15s 1.05s forwards; }
+.gc-mcgonagall .gc-full { animation: gfPop .8s 1.05s cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes gfPop { 0% { opacity: 0; transform: scale(0) rotate(-25deg); filter: brightness(4); } 100% { opacity: 1; transform: none; } }
+.gc-mcgonagall .gc-full .toon-hat { animation: gcHatSpin 1s 1.6s ease-in-out both; }
+
+/* Snape: caldero, humo y burbujas; emerge del caldero */
+.es-smoke { transform-box: fill-box; transform-origin: center; opacity: 0; animation: esSmoke 1.9s ease-out both; }
+@keyframes esSmoke { 0% { opacity: .9; transform: translateY(0) scale(.4); } 100% { opacity: 0; transform: translateY(-520px) scale(2); } }
+.es-bub { animation: esBub 1.1s ease-out infinite; }
+@keyframes esBub { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-300px); opacity: 0; } }
+.es-flame { animation: esFlame .18s ease-in-out infinite alternate; }
+@keyframes esFlame { from { opacity: .6; } to { opacity: 1; } }
+.gc-snape .gc-full { bottom: 14vh; animation: gfRiseCauldron 1.1s .55s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes gfRiseCauldron { 0% { opacity: 0; transform: translateY(60%) scale(.85); filter: brightness(.2); } 100% { opacity: 1; transform: none; } }
+.gc-snape .gc-full .fig-robe { animation: gcCape .3s 1.4s ease-in-out 4 alternate; }
+
+/* Hagrid: árboles que tiemblan, huellas y aterrizaje */
+.es-tree { transform-box: fill-box; transform-origin: 50% 100%; animation: esTree .3s .25s ease-in-out 6 alternate; }
+@keyframes esTree { from { rotate: -3deg; } to { rotate: 3deg; } }
+.es-step { opacity: 0; animation: esStep .25s ease-out forwards; }
+@keyframes esStep { from { opacity: 0; scale: 1.8; } to { opacity: .85; scale: 1; } }
+.es-lantern { animation: esLantern .5s ease-in-out infinite alternate; }
+@keyframes esLantern { from { fill-opacity: .15; } to { fill-opacity: .4; } }
+.gc-hagrid .gc-full { height: min(72vh, 640px); animation: gfDrop .55s .6s cubic-bezier(.5, 0, .8, .4) both, gcStompLand .5s 1.15s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes gfDrop { 0% { opacity: 1; transform: translateY(-130vh); } 100% { opacity: 1; transform: translateY(0) scale(1.18, .82); } }
+
+/* Flitwick: libros que levitan, pluma y hechizo */
+.es-book { opacity: 0; animation: esBook .55s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+@keyframes esBook { from { opacity: 0; transform: translateY(320px) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.es-spell { opacity: 0; transform-box: fill-box; transform-origin: center; animation: esSpell .6s .95s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+@keyframes esSpell { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+.gc-flitwick .gc-full { bottom: 34vh; height: min(46vh, 400px); animation: gfPop .7s 1s cubic-bezier(.3, 1.7, .5, 1) both, gcLevitate .5s 1.7s cubic-bezier(.3, 1.4, .5, 1) infinite alternate; }
+
+/* Luna: arcoíris pintado, manchas y mariposas */
+.es-splat { scale: 0; animation: esSplat .45s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+@keyframes esSplat { to { scale: 1; } }
+.gc-luna .gc-full { animation: gfFloatDown 1.3s .2s cubic-bezier(.2, .8, .3, 1) both, gcFloat 1.2s 1.5s ease-in-out infinite alternate; }
+@keyframes gfFloatDown { 0% { opacity: 0; transform: translateY(-80vh) rotate(-10deg); } 100% { opacity: 1; transform: none; } }
+
+/* Voldemort: Marca Tenebrosa, serpiente y relámpagos */
+.es-mark { filter: drop-shadow(0 0 22px #22C55E); animation: esMark .5s ease-in-out infinite alternate; }
+@keyframes esMark { from { opacity: .75; } to { opacity: 1; } }
+.es-eye { animation: esEye .25s .7s steps(1) 6 alternate; }
+@keyframes esEye { from { fill: #4ADE80; } to { fill: #F0FDF4; } }
+.es-snake { filter: drop-shadow(0 0 10px #22C55E); }
+.gc-voldemort .gc-full { animation: gfRiseDark 1.1s .8s cubic-bezier(.2, .9, .3, 1) both, gcFlicker 1.4s 1.9s steps(1) infinite; }
+@keyframes gfRiseDark { 0% { opacity: 0; transform: translateY(70%); filter: brightness(0); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 30px #22C55E); } }
+
+@media (max-width: 640px) {
+  .gc-full { height: min(52vh, 440px); bottom: 10vh; }
+  .gc-hagrid .gc-full { height: min(58vh, 480px); }
+  .gc-flitwick .gc-full { bottom: 24vh; height: min(34vh, 300px); }
+  .gc-snape .gc-full { bottom: 16vh; }
+}
+
+.es-wing { transform-box: fill-box; transform-origin: 100% 100%; animation: esFlap .22s ease-in-out infinite alternate; }
+.es-wing2 { transform-origin: 100% 0%; }
+@keyframes esFlap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
