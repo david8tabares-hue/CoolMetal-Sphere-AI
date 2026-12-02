@@ -15,6 +15,13 @@ Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwar
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.8 — escenas completas, sin cortes
+
+- Las escenas de los personajes secundarios duran más (unos 7,5 s: 3,6 s de escena mágica + 3,9 s de primer plano) y ya no se cortan a la mitad.
+- El juego espera a que termine la escena: la pregunta, el diálogo, la tarjeta de inicio y la presentación de la batalla quedan en cola hasta que acaba.
+- El reloj se pausa mientras dura la escena: el tiempo es solo para razonar.
+- Gesto extra a mitad de la escena (varita que destella, levitación, puños de Hagrid, varita en alto de Snape y Voldemort).
+
 ## Novedades de la versión 2.7 — cada personaje secundario con su propia esencia
 
 Antes del primer plano, cada guardián tiene una mini escena mágica de cuerpo entero, como la de Dumbledore en la introducción:

@@ -152,7 +152,27 @@
     luna: [[100, 'star'], [600, 'pop'], [900, 'pop'], [1200, 'crystal']],
     voldemort: [[0, 'curse'], [500, 'thunder', 2], [1200, 'thunder', 3]]
   };
-  var ESS_MS = 2400;
+  var ESS_MS = 3600;   // v2.8: escenas más largas
+
+  /* v2.8 · El juego ESPERA a que termine la escena: la pregunta, el diálogo y la caminata
+     quedan en cola y el reloj se pausa mientras dura. */
+  var pending = false, queue = [], safety = null;
+  function busy() { return pending || !!(live && live.isConnected && !live.classList.contains('gc-out')); }
+  function after(fn) { if (busy()) queue.push(fn); else fn(); }
+  function hold() {
+    pending = true;
+    if (RS.Clock && RS.Clock.pause) RS.Clock.pause();
+    clearTimeout(safety);
+    safety = setTimeout(release, 16000);   // por seguridad, nunca bloquea el juego
+  }
+  function release() {
+    clearTimeout(safety);
+    if (!pending && !queue.length) return;
+    pending = false;
+    if (RS.Clock && RS.Clock.resume) RS.Clock.resume();
+    var q = queue; queue = [];
+    q.forEach(function (f) { try { f(); } catch (e) { /* sigue */ } });
+  }
 
 
   /* Mueve por una trayectoria los elementos que traen <animateMotion> (con JS: funciona en todos los navegadores) */
@@ -184,7 +204,7 @@
 
   function closeup(id) {
     var cfg = CAMEO[id];
-    if (!cfg || !RS.Characters || !RS.Characters.get(id) || reduced()) return;
+    if (!cfg || !RS.Characters || !RS.Characters.get(id) || reduced()) { release(); return; }
     if (live && live.parentNode) live.parentNode.removeChild(live);
     var info = RS.Characters.get(id);
     var wrap = document.createElement('div');
@@ -247,9 +267,9 @@
     });
     if (id === 'voldemort' && RS.FX && RS.FX.flash) { setTimeout(function () { RS.FX.flash('#22C55E', 0.5); }, 500); setTimeout(function () { RS.FX.flash('#22C55E', 0.4); }, 1200); }
     setTimeout(function () { if (wrap.isConnected) { play(cfg.sfx[0]); play(cfg.sfx[1], 650); if (cfg.shake && RS.FX && RS.FX.quake) RS.FX.quake(cfg.shake); } }, off);
-    var t1 = setTimeout(function () { wrap.classList.add('gc-out'); }, (off ? 2700 : 3000) + off);
-    var t2 = setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (live === wrap) live = null; }, (off ? 3300 : 3600) + off);
-    wrap._end = function () { clearTimeout(t1); clearTimeout(t2); wrap.classList.add('gc-out'); setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 500); };
+    var t1 = setTimeout(function () { wrap.classList.add('gc-out'); release(); }, (off ? 3900 : 3000) + off);
+    var t2 = setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (live === wrap) live = null; }, (off ? 4500 : 3600) + off);
+    wrap._end = function () { clearTimeout(t1); clearTimeout(t2); wrap.classList.add('gc-out'); release(); setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 500); };
   }
 
   /* Si se abre un desafío, el primer plano se retira para no tapar la pregunta */
@@ -283,17 +303,17 @@
       var key = e.to;
       if (seen[key]) return;
       seen[key] = true;
+      if (reduced() || !CAMEO[guardianOf()]) return;
+      hold();   // desde ya: nada se abre hasta que termine la escena
       setTimeout(function () {
-        if (!RS.State || RS.State.get() !== e.to) return;
-        var c = $('stage-center');
-        if (c && c.querySelector('.challenge')) return;
+        if (!RS.State || RS.State.get() !== e.to) { release(); return; }
         closeup(guardianOf());
-      }, 2700);
+      }, 2600);
     });
     setInterval(sigTick, 8000);
   }
 
-  RS.Cameos = { closeup: closeup };
+  RS.Cameos = { closeup: closeup, busy: busy, after: after };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
