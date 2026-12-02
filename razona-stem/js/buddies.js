@@ -143,6 +143,46 @@
     if (gd && !gd.hidden && Math.random() < 0.5) pulse(gd, pick(['idle-wave', 'idle-hop']), 1400);
   }
 
+
+  /* ---------------- v2.4 · Momentos héroe: el personaje en grande ---------------- */
+  var heroBusy = null;
+  function heroMoment(kind) {
+    var s = RS.Game && RS.Game.session;
+    if (!s || !RS.Characters || reduced()) return;
+    if (heroBusy && heroBusy.parentNode) heroBusy.parentNode.removeChild(heroBusy);
+    var wrap = document.createElement('div');
+    wrap.className = 'hero-moment hm-' + kind;
+    wrap.setAttribute('aria-hidden', 'true');
+    var rays = document.createElement('div'); rays.className = 'hm-rays'; wrap.appendChild(rays);
+    var me = RS.Characters.figure(s.characterId, { wandGlow: kind === 'bad' ? '#F87171' : '#FFD76A' });
+    me.classList.add('hm-fig', 'hm-me');
+    wrap.appendChild(me);
+    if (kind === 'bad') {
+      var ring = document.createElement('div'); ring.className = 'hm-dizzy';
+      ['⭐', '💫', '⭐', '💫'].forEach(function (e, i) { var st = document.createElement('span'); st.textContent = e; st.style.setProperty('--k', i); ring.appendChild(st); });
+      me.appendChild(ring);
+      var drop = document.createElement('span'); drop.className = 'hm-drop'; drop.textContent = '💧'; me.appendChild(drop);
+    } else {
+      var spark = document.createElement('div'); spark.className = 'hm-spark';
+      for (var i = 0; i < 10; i++) { var sp = document.createElement('i'); sp.style.setProperty('--a', (i * 36) + 'deg'); spark.appendChild(sp); }
+      me.appendChild(spark);
+    }
+    if (kind === 'win') {
+      var room = RS.CONFIG && RS.CONFIG.rooms ? RS.CONFIG.rooms[s.roomIndex] : null;
+      if (room && room.guardian && RS.Characters.get(room.guardian)) {
+        var gd = RS.Characters.figure(room.guardian, { facing: 'left' });
+        gd.classList.add('hm-fig', 'hm-guard');
+        wrap.appendChild(gd);
+      }
+    }
+    document.body.appendChild(wrap);
+    heroBusy = wrap;
+    if (kind === 'ok') play('zap');
+    var life = kind === 'win' ? 2600 : (kind === 'bad' ? 1300 : 1700);
+    setTimeout(function () { wrap.classList.add('hm-out'); }, life - 350);
+    setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); if (heroBusy === wrap) heroBusy = null; }, life);
+  }
+
   /* ---------------- Conexión ---------------- */
   function init() {
     var center = $('stage-center');
@@ -155,8 +195,9 @@
     var stage = $('stage') || document;
     stage.addEventListener('click', onStageTap);
     if (RS.Events) {
-      RS.Events.on('answer:correct', function () { buddyMood('ok'); });
-      RS.Events.on('answer:wrong', function () { buddyMood('bad'); });
+      RS.Events.on('answer:correct', function () { buddyMood('ok'); heroMoment('ok'); });
+      RS.Events.on('answer:wrong', function (e) { buddyMood('bad'); if (!(RS.Game.session && RS.Game.session.finishedAt)) heroMoment('bad'); });
+      RS.Events.on('crystal:obtain', function (e) { if (e && e.state === 'active') setTimeout(function () { heroMoment('win'); }, 300); });
       RS.Events.on('state:change', function (e) {
         if (e && e.to === 'GREAT_HALL') setTimeout(showTapHint, 2500);
       });
@@ -164,7 +205,7 @@
     setInterval(idleTick, 5200);
   }
 
-  RS.Buddies = { pop: popEmoji, mood: buddyMood };
+  RS.Buddies = { pop: popEmoji, mood: buddyMood, hero: heroMoment };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
