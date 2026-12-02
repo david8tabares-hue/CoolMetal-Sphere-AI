@@ -15,6 +15,14 @@ Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwar
 
 https://razona-stem-juego.netlify.app (Netlify; antes https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
 
+## Novedades de la versión 2.1 — calidad «cinco estrellas»
+
+- **Banda sonora con ritmo**: batería sintetizada (bombo, caja y platillos), bajo y melodía. Una canción de aventura para las salas y una épica, más rápida, para el duelo final.
+- **Menú cinematográfico**: los seis personajes entran saltando y saludan, estrellas fugaces y brillo dorado en el logotipo.
+- **Atmósfera de cámara** en todas las salas: acercamiento lento del escenario, luces desenfocadas en primer plano y halo de luz que respira detrás de los personajes.
+- **Duelo jugable**: durante el choque de rayos aparece «¡TOCA RÁPIDO!»; cada toque empuja tu rayo con chispas, sonido y vibración (solo espectáculo: la puntuación depende del razonamiento).
+- **Panel de desafío premium**: borde mágico animado, cristal de la materia flotando y **datos resaltados** en el enunciado (números con su unidad) para leer y razonar mejor.
+
 ## Novedades de la versión 2.0 — inspirada en juegos premiados
 
 Basada en una investigación de juegos educativos premiados (DragonBox, ganadores de Games for Change) y del «game feel»; ver `docs/investigacion-diseno.md`.

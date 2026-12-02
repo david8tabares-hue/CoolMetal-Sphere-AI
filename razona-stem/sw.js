@@ -4,7 +4,7 @@
    funcione sin conexión (laboratorios con mala red). Al publicar una
    versión nueva, cambia VERSION y el navegador descarga la nueva copia.
    ========================================================================= */
-var VERSION = 'razona-stem-2.0.0';
+var VERSION = 'razona-stem-2.1.0';
 var FILES = [
   './',
   'index.html',

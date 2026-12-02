@@ -203,7 +203,8 @@
   function updateMusic() {
     if (!RS.Audio.isReady()) return;
     var st = RS.State.get();
-    if (st === 'FINAL_BATTLE') RS.Audio.music('battle');
+    if (st === 'FINAL_BATTLE') RS.Audio.music('epic');
+    else if (/GREAT_HALL|LIBRARY|POTIONS|FOREST|ROOM_OF|GALLERY/.test(st)) RS.Audio.music('adventure');
     else if (st === 'ENDING' && G.session && G.session.outcome !== 'pending') RS.Audio.music('victory');
     else if (st === 'BOOT') RS.Audio.music(null);
     else RS.Audio.music('ambient');
@@ -272,7 +273,18 @@
   /* ======================================================================
      Menú principal
      ====================================================================== */
+  /* v2.1: el elenco saluda en el menú */
+  function renderMenuCast() {
+    var cast = $('menu-cast'); if (!cast || cast.childNodes.length) return;
+    RS.Characters.playable.forEach(function (c, i) {
+      var f = RS.Characters.figure(c.id, { wandGlow: c.colors.secondary });
+      var slot = h('div', { className: 'mc-slot' }, f);
+      slot.style.setProperty('--i', String(i));
+      cast.appendChild(slot);
+    });
+  }
   function renderMenu() {
+    renderMenuCast();
     var btn = $('btn-continue'), info = $('continue-info');
     var res = RS.Storage.loadSession();
     ui.resumable = false;
@@ -738,6 +750,18 @@
       el.textContent = U.formatNumber(Math.round(from + (to - from) * e));
       if (k < 1 && el.dataset.v === String(to)) requestAnimationFrame(step);
     })(t0);
+  }
+
+  /* v2.1: resalta números (con su unidad) dentro del enunciado, sin innerHTML */
+  function highlightData(el) {
+    var text = el.textContent, re = /(\d+(?:[.,]\d+)?(?:\s?(?:%|°|Hz|ml|cm|m²|m\/s²|m\/s|m|g\/ml|g|kg|N|J|W|V|A|Ω|s|h|min|mol|unidades|monedas)(?![A-Za-zÁÉÍÓÚáéíóúñÑ]))?)/g;
+    var parts = text.split(re);
+    if (parts.length < 2) return;
+    el.textContent = '';
+    parts.forEach(function (t, i) {
+      if (!t) return;
+      el.appendChild(i % 2 ? h('span', { className: 'num-hl', text: t }) : document.createTextNode(t));
+    });
   }
 
   /* v1.14 · Minijuegos de respuesta (modo automático).
@@ -1495,6 +1519,13 @@
       h('div', { className: 'ch-actions' }, [attemptsEl, confirm]),
       feedback
     ]);
+    if (auto()) {   // v2.1: datos de la pregunta resaltados y emblema de la materia
+      var qp = article.querySelector('.ch-question');
+      if (qp) highlightData(qp);
+      var col = (C.crystals[q.category] || {}).color || '#FFC93C';
+      article.style.setProperty('--cat', col);
+      article.insertBefore(h('div', { className: 'ch-emblem', 'aria-hidden': 'true', html: q.category !== 'final' ? RS.Art.crystalIcon(col, 'active') : '⚡' }), article.firstChild);
+    }
     if (play) {
       if (play.kind === 'bubbles') play.tip = '🌀 ¡Arrastra la burbuja correcta al portal… o tócala!';
       article.classList.add('play-' + play.kind);

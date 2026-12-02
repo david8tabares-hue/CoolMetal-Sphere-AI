@@ -181,8 +181,16 @@
   var PROGRESSIONS = {
     ambient: { chords: [[50, 57, 62, 65], [46, 53, 58, 62], [41, 48, 53, 57], [48, 55, 60, 64]], beat: 4.2, arp: true, cutoff: 900 },
     battle: { chords: [[45, 52, 57, 60], [44, 51, 56, 59], [41, 48, 53, 56], [43, 50, 55, 58]], beat: 2.4, arp: false, pulse: true, cutoff: 700 },
-    victory: { chords: [[48, 55, 60, 64], [53, 60, 65, 69], [55, 62, 67, 71], [48, 55, 60, 67]], beat: 3, arp: true, cutoff: 1600 }
+    victory: { chords: [[48, 55, 60, 64], [53, 60, 65, 69], [55, 62, 67, 71], [48, 55, 60, 67]], beat: 3, arp: true, cutoff: 1600, drums: 'march', lead: true },
+    // v2.1: banda sonora con ritmo — aventura (salas) y épica (duelo final)
+    adventure: { chords: [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 61]], beat: 2.4, arp: true, cutoff: 1400, drums: 'groove', lead: true, bass: true },
+    epic: { chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 56]], beat: 1.9, arp: false, pulse: true, cutoff: 1100, drums: 'epic', lead: true, bass: true }
   };
+  /* Batería sintetizada: bombo, caja y platillo con ruido filtrado */
+  function kick(d) { tone({ freq: 140, to: 42, dur: 0.32, vol: 0.22, type: 'sine', delay: d, bus: musicBus }); }
+  function snare(d) { noise({ freq: 1800, to: 900, dur: 0.18, vol: 0.09, q: 0.7, delay: d, bus: musicBus }); tone({ freq: 210, to: 160, dur: 0.1, vol: 0.05, type: 'triangle', delay: d, bus: musicBus }); }
+  function hat(d, v) { noise({ freq: 8000, dur: 0.05, vol: v || 0.025, q: 1.5, ftype: 'highpass', delay: d, bus: musicBus }); }
+  var LEAD_STEPS = [0, 2, 4, 2, 5, 4, 2, 0];
 
   function musicTick() {
     if (!running() || !musicMode) return;
@@ -201,6 +209,26 @@
       for (var j = 0; j < 4; j++) tone({ freq: hz(chord[0] - 12), dur: 0.35, vol: 0.07, delay: j * p.beat / 4, type: 'triangle', filter: { freq: 300 }, bus: musicBus });
     }
     if (musicMode === 'ambient' && Math.random() < 0.15) noise({ freq: 500, to: 900, dur: 3, vol: 0.02, q: 0.4, bus: musicBus, attack: 1.2 });
+    var e8 = p.beat / 8;
+    if (p.drums) {
+      for (var s8 = 0; s8 < 8; s8++) {
+        var d = s8 * e8;
+        if (p.drums === 'groove') { if (s8 === 0 || s8 === 5) kick(d); if (s8 === 2 || s8 === 6) snare(d); hat(d, s8 % 2 ? 0.015 : 0.025); }
+        else if (p.drums === 'epic') { if (s8 % 2 === 0) kick(d); if (s8 === 2 || s8 === 6) snare(d); if (s8 === 7) snare(d + e8 / 2); hat(d, 0.03); }
+        else if (p.drums === 'march') { if (s8 === 0 || s8 === 4) kick(d); if (s8 === 2 || s8 === 6 || s8 === 7) snare(d); }
+      }
+    }
+    if (p.bass) {
+      for (var b4 = 0; b4 < 4; b4++) tone({ freq: hz(chord[0] - 12 + (b4 === 3 ? 7 : 0)), dur: e8 * 1.8, vol: 0.09, delay: b4 * e8 * 2, type: 'sawtooth', filter: { freq: 420 }, bus: musicBus });
+    }
+    if (p.lead) {   // melodía: un motivo que cambia con cada acorde
+      var scale = [chord[0] + 12, chord[1] + 12, chord[2] + 12, chord[3] + 12, chord[0] + 24, chord[1] + 24];
+      for (var l = 0; l < 8; l++) {
+        if ((musicStep + l) % 3 === 2 && Math.random() < 0.5) continue;
+        var n = scale[(LEAD_STEPS[l] + musicStep) % scale.length];
+        tone({ freq: hz(n), dur: e8 * 0.9, vol: 0.035, delay: l * e8, type: 'square', filter: { freq: 2200 }, bus: musicBus });
+      }
+    }
     musicStep += 1;
   }
 

@@ -93,7 +93,26 @@
     var halo = mk('circle', 'clash-halo'), orb = mk('circle', 'clash-orb');
     $('fx-layer').appendChild(svg);
     if (RS.Audio) { RS.Audio.play('zap'); setTimeout(function () { RS.Audio.play('zap'); }, 120); }
-    var t0 = performance.now(), dur = 2100;
+    // v2.1: pulso interactivo — cada toque empuja tu rayo (solo espectáculo: no cambia la puntuación)
+    var push = 0, taps = 0, prompt = null;
+    var interactive = ok;
+    function onTap(e) {
+      if (e.target && e.target.closest && e.target.closest('dialog, .hud, button:not(.rune-option)')) return;
+      taps++; push = Math.min(0.12, push + 0.018);
+      if (RS.FX) RS.FX.burst(lastX, lastY, ['#FFF', '#FFD76A'], 10, 4);
+      if (RS.Audio) RS.Audio.play('tick');
+      vibrate(12);
+      if (prompt) { prompt.querySelector('b').textContent = '×' + taps; prompt.classList.remove('bump'); void prompt.offsetWidth; prompt.classList.add('bump'); }
+    }
+    var lastX = 0, lastY = 0;
+    if (interactive) {
+      prompt = document.createElement('div');
+      prompt.className = 'duel-prompt'; prompt.setAttribute('aria-hidden', 'true');
+      prompt.innerHTML = '<span>👆 ¡TOCA RÁPIDO!</span><b>×0</b>';
+      $('fx-layer').appendChild(prompt);
+      window.addEventListener('pointerdown', onTap, true);
+    }
+    var t0 = performance.now(), dur = interactive ? 3200 : 2100;
     function jag(x0, y0, x1, y1) {
       var d = 'M' + x0.toFixed(0) + ' ' + y0.toFixed(0), n = 9;
       for (var i = 1; i < n; i++) {
@@ -105,8 +124,10 @@
     (function frame(now) {
       var k = Math.min(1, (now - t0) / dur);
       var e = k < 0.35 ? 0 : Math.min(1, (k - 0.35) / 0.45);
-      var p = from + (clash - from) * (1 - Math.pow(1 - e, 3)) + Math.sin(now / 60) * 0.008;
+      push = Math.max(0, push - 0.0025);   // el empuje se desvanece si dejas de tocar
+      var p = from + (clash - from) * (1 - Math.pow(1 - e, 3)) + push + Math.sin(now / 60) * 0.008;
       var cx = a.x + (b.x - a.x) * Math.min(1, p), cy = a.y + (b.y - a.y) * Math.min(1, p) - 18;
+      lastX = cx; lastY = cy;
       var dg = jag(a.x, a.y, cx, cy), dv = jag(b.x, b.y, cx, cy);
       gold.setAttribute('d', dg); goldGlow.setAttribute('d', dg);
       green.setAttribute('d', dv); greenGlow.setAttribute('d', dv);
@@ -117,6 +138,8 @@
       if (k < 1) requestAnimationFrame(frame);
       else {
         if (svg.parentNode) svg.parentNode.removeChild(svg);
+        if (prompt) { window.removeEventListener('pointerdown', onTap, true); if (prompt.parentNode) prompt.parentNode.removeChild(prompt); }
+        if (taps >= 8 && RS.FX) RS.FX.stamp('¡FUERZA MÁXIMA!', 'combo', taps + ' toques');
         stage.classList.remove('duel-cine');
         if (RS.FX) { RS.FX.flash(ok ? '#FFD76A' : '#22C55E', 0.6); RS.FX.quake(final && ok ? 3 : 2); }
         hitstop(140); vibrate(ok ? [40, 30, 80] : [90]);
@@ -190,6 +213,6 @@
 
   RS.Epic = {
     heroes: HEROES, card: cardEl, hitstop: hitstop, vibrate: vibrate, portal: portal, duel: duel,
-    duelMs: function () { return reduced() ? 0 : 2400; }
+    duelMs: function () { return reduced() ? 0 : 3500; }
   };
 })(window.RS = window.RS || {});

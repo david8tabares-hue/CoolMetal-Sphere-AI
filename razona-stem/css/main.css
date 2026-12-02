@@ -1209,3 +1209,4 @@ html.mode-auto .results-grid { grid-template-columns: 1fr; max-width: 720px; mar
 .rh-crystal:not(.on) { filter: grayscale(1) brightness(.6); }
 html.mode-auto .grade-diff { display: none; }
 html.mode-auto .challenge:has(.learn-fail) .ch-visual, html.mode-auto .challenge:has(.learn-fail) .rune-option:not(.is-solution):not(.is-right):not(.is-wrong) { display: none; } /* v1.11: espacio para la solución paso a paso */
+.menu-links { position: relative; z-index: 3; } .menu-links .link-btn { background: rgba(10, 8, 24, .55); border-radius: 10px; }
