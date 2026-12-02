@@ -8,7 +8,7 @@ export const SERIES = ['#16A3C2', '#D9892B'];
 
 export function radarChart(labels: string[], series: { name: string; values: number[] }[], max = 1) {
   const S = 360, C = S / 2, R = 120, n = labels.length;
-  const root = svg('svg', { viewBox: `0 0 ${S} ${S}`, class: 'chart', role: 'img', 'aria-label': series.map(s => s.name).join(' / ') });
+  const root = svg('svg', { viewBox: `-50 0 ${S + 100} ${S}`, class: 'chart', role: 'img', 'aria-label': series.map(s => s.name).join(' / ') });
   const pt = (i: number, v: number) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [C + Math.cos(a) * R * v, C + Math.sin(a) * R * v]; };
   for (const lv of [0.25, 0.5, 0.75, 1]) root.appendChild(svg('polygon', { points: labels.map((_, i) => pt(i, lv).join(',')).join(' '), fill: 'none', stroke: 'rgba(240,246,255,0.12)', 'stroke-width': 1 }));
   labels.forEach((l, i) => {

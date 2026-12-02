@@ -1,11 +1,11 @@
-/** Mapa holográfico 3D: usa la escena real del campus vista desde una cámara orbital. */
-import * as THREE from 'three';
+/** Mapa holográfico: vista completa del campus 2D (misma geometría del juego) con zoom, arrastre y viaje rápido. */
 import type { Game } from '../core/Game';
 import { SECTORS, toWorld, m, type SectorId } from '../world/CampusLayout';
 import { L, t, i18n } from '../systems/I18n';
+import { T } from '../render/Toon';
 import { h } from './dom';
 
-const SECTOR_NAMES: Record<SectorId, { es: string; en: string }> = {
+export const SECTOR_NAMES: Record<SectorId, { es: string; en: string }> = {
   S01: { es: '01 · Central de Operaciones', en: '01 · Operations Centre' },
   S02: { es: '02 · Laboratorio Alpha', en: '02 · Laboratory Alpha' },
   S03: { es: '03 · Laboratorio Beta', en: '03 · Laboratory Beta' },
@@ -14,88 +14,81 @@ const SECTOR_NAMES: Record<SectorId, { es: string; en: string }> = {
   S06: { es: '06 · Centro de Entrenamiento', en: '06 · Training Centre' },
   S07: { es: '07 · Núcleo NULL', en: '07 · NULL Core' },
 };
-export { SECTOR_NAMES };
 
 export class MapView {
   private ui: HTMLElement | null = null;
-  private labels: { el: HTMLElement; pos: THREE.Vector3 }[] = [];
-  private yaw = 0.3; private pitch = 1.05; private dist = 150;
-  private group = new THREE.Group();
-  private youBeam: THREE.Mesh;
+  private labels: { el: HTMLElement; x: number; z: number; h: number }[] = [];
+  private saved = { x: 0, z: 0, zoom: 1.6 };
+  private handlers: [EventTarget, string, any][] = [];
 
-  constructor(private game: Game) {
-    for (const s of SECTORS) {
-      const w = toWorld(s.cx, s.cy);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(m(s.radius) * 0.55, m(s.radius) * 0.55 + 0.6, 48), new THREE.MeshBasicMaterial({ color: s.color, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
-      ring.rotation.x = -Math.PI / 2; ring.position.set(w.x, 0.5, w.z); this.group.add(ring);
-    }
-    this.youBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 40, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xf0f6ff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-    this.youBeam.position.y = 20; this.group.add(this.youBeam);
-    this.group.visible = false;
-    game.r.scene.add(this.group);
-  }
+  constructor(private game: Game) {}
 
   open() {
-    const g = this.game;
-    g.r.setTimeOfDay('night');
-    this.group.visible = true;
-    this.youBeam.position.set(g.player.pos.x, 20, g.player.pos.z);
+    const g = this.game, v = g.v;
+    this.saved = { ...v.cam };
+    v.tint = 'holo';
+    v.cam.x = g.campus.center.x + 6; v.cam.z = g.campus.center.z;
+    v.cam.zoom = Math.min(window.innerWidth / (190 * 16), window.innerHeight / (190 * 16)) * 1.15;
     const unlocked = (s: SectorId) => !(SECTORS.find(x => x.id === s)!.lockedUntil && g.state.rewards.codes.length < 3);
     const travel = (s: SectorId) => { if (g.fastTravel(s)) { g.toast(`${t('fastTravel')}: ${L(SECTOR_NAMES[s])}`, 'good'); g.closeMap(); } };
     const labelsBox = h('div', { class: 'labels' });
     this.labels = [];
     for (const s of SECTORS) {
-      const w = toWorld(s.cx, s.cy);
-      const ok = unlocked(s.id);
-      const el = h('button', { class: `mlabel ${ok ? '' : 'locked'}`, style: `border-left:3px solid ${s.color}`, on: { click: () => ok ? travel(s.id) : g.toast(t('nullLocked'), 'warn') } }, (ok ? '' : '🔒 ') + L(SECTOR_NAMES[s.id]));
-      labelsBox.appendChild(el); this.labels.push({ el, pos: new THREE.Vector3(w.x, 6, w.z) });
+      const w = toWorld(s.cx, s.cy), ok = unlocked(s.id);
+      const el = h('button', { class: `mlabel ${ok ? '' : 'locked'}`, style: `border-color:${s.color}`, on: { click: () => (ok ? travel(s.id) : g.toast(t('nullLocked'), 'warn')) } }, (ok ? '' : '🔒 ') + L(SECTOR_NAMES[s.id]));
+      labelsBox.appendChild(el); this.labels.push({ el, x: w.x, z: w.z, h: 6 });
     }
     const you = h('div', { class: 'mlabel you' }, '▼ ' + t('you'));
-    labelsBox.appendChild(you); this.labels.push({ el: you, pos: new THREE.Vector3(g.player.pos.x, 4, g.player.pos.z) });
+    labelsBox.appendChild(you); this.labels.push({ el: you, x: g.player.pos.x, z: g.player.pos.z, h: 3 });
     if (g.mission && g.mission.prog.phase <= 3) {
       const tg = h('div', { class: 'mlabel target' }, '⚠ ' + (i18n.lang === 'es' ? 'Anomalía' : 'Anomaly'));
-      labelsBox.appendChild(tg); this.labels.push({ el: tg, pos: g.mission.anomalyPos.clone().setY(8) });
+      labelsBox.appendChild(tg); this.labels.push({ el: tg, x: g.mission.anomalyPos.x, z: g.mission.anomalyPos.z, h: 5 });
     }
-    if (g.mission) for (const e of g.mission.evidences) if (e.group.visible && !g.mission.prog.collected.includes(e.def.id)) {
-      const el = h('div', { class: 'mlabel', style: 'border-color:var(--alpha);color:var(--alpha)' }, '◆ ' + e.def.id);
-      labelsBox.appendChild(el); this.labels.push({ el, pos: e.group.position.clone().setY(3) });
+    if (g.mission) for (const e of g.mission.evidences) if (e.visible && !g.mission.prog.collected.includes(e.def.id)) {
+      const el = h('div', { class: 'mlabel ev' }, '◆ ' + e.def.id);
+      labelsBox.appendChild(el); this.labels.push({ el, x: e.pos.x, z: e.pos.z, h: 2 });
     }
     const legend = h('div', { class: 'legend-box panel' }, h('h3', { style: 'margin-top:0' }, t('fastTravel')),
       ...SECTORS.map(s => h('button', { class: 'btn', disabled: !unlocked(s.id), on: { click: () => travel(s.id) } }, h('span', null, L(SECTOR_NAMES[s.id])), h('span', { style: `color:${s.color}` }, unlocked(s.id) ? '●' : '🔒'))),
       h('button', { class: 'btn primary', style: 'width:100%;margin-top:8px', on: { click: () => g.closeMap() } }, t('close') + ' (M / Esc)'));
-    this.ui = h('div', { id: 'map-ui' }, labelsBox, h('div', { class: 'head panel' }, h('h2', null, (i18n.lang === 'es' ? 'MAPA HOLOGRÁFICO' : 'HOLOGRAPHIC MAP')), h('div', { class: 'meta' }, t('mapHelp'))), legend);
+    this.ui = h('div', { id: 'map-ui' }, labelsBox, h('div', { class: 'head panel' }, h('h2', null, i18n.lang === 'es' ? 'MAPA HOLOGRÁFICO' : 'HOLOGRAPHIC MAP'), h('div', { class: 'meta' }, i18n.lang === 'es' ? 'Arrastra para mover · rueda para ampliar · clic en un sector para viajar' : 'Drag to pan · wheel to zoom · click a sector to travel')), legend);
     document.getElementById('ui')!.appendChild(this.ui);
-    // rotación / zoom
-    const canvas = g.r.canvas;
+    const canvas = v.canvas;
     let drag = false, lx = 0, ly = 0;
-    this.onDown = (e: PointerEvent) => { drag = true; lx = e.clientX; ly = e.clientY; };
-    this.onMove = (e: PointerEvent) => { if (!drag) return; this.yaw -= (e.clientX - lx) * 0.005; this.pitch = THREE.MathUtils.clamp(this.pitch + (e.clientY - ly) * 0.004, 0.35, 1.45); lx = e.clientX; ly = e.clientY; };
-    this.onUp = () => { drag = false; };
-    this.onWheel = (e: WheelEvent) => { this.dist = THREE.MathUtils.clamp(this.dist * (1 + Math.sign(e.deltaY) * 0.1), 50, 260); };
-    canvas.addEventListener('pointerdown', this.onDown); window.addEventListener('pointermove', this.onMove); window.addEventListener('pointerup', this.onUp); canvas.addEventListener('wheel', this.onWheel, { passive: true });
+    const on = (tg: EventTarget, ev: string, fn: any, opt?: any) => { tg.addEventListener(ev, fn, opt); this.handlers.push([tg, ev, fn]); };
+    on(canvas, 'pointerdown', (e: PointerEvent) => { drag = true; lx = e.clientX; ly = e.clientY; });
+    on(window, 'pointermove', (e: PointerEvent) => { if (!drag) return; v.cam.x -= (e.clientX - lx) / v.ppm; v.cam.z -= (e.clientY - ly) / v.ppm; lx = e.clientX; ly = e.clientY; });
+    on(window, 'pointerup', () => { drag = false; });
+    on(canvas, 'wheel', (e: WheelEvent) => { v.cam.zoom = Math.max(0.25, Math.min(2, v.cam.zoom * (1 - Math.sign(e.deltaY) * 0.1))); }, { passive: true });
   }
-  private onDown: any; private onMove: any; private onUp: any; private onWheel: any;
 
   close() {
-    this.ui?.remove(); this.ui = null; this.group.visible = false;
-    const c = this.game.r.canvas;
-    c.removeEventListener('pointerdown', this.onDown); window.removeEventListener('pointermove', this.onMove); window.removeEventListener('pointerup', this.onUp); c.removeEventListener('wheel', this.onWheel);
-    this.game.r.setTimeOfDay('day');
+    this.ui?.remove(); this.ui = null;
+    for (const [tg, ev, fn] of this.handlers) tg.removeEventListener(ev, fn);
+    this.handlers = [];
+    const v = this.game.v; v.tint = 'day'; v.cam.zoom = this.saved.zoom;
+    v.cam.x = this.game.player.pos.x; v.cam.z = this.game.player.pos.z;
+    this.game.input.consumeClick();
   }
 
   update(_dt: number) {
-    const cam = this.game.r.camera;
-    const c = new THREE.Vector3(0, 0, 8);
-    cam.position.set(c.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist, Math.sin(this.pitch) * this.dist, c.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist);
-    cam.lookAt(c);
-    cam.updateMatrixWorld();
-    const W = window.innerWidth, H = window.innerHeight;
+    const v = this.game.v;
+    this.game.input.consumeClick();
     for (const l of this.labels) {
-      const p = l.pos.clone().project(cam);
-      const vis = p.z < 1;
-      l.el.style.display = vis ? '' : 'none';
-      l.el.style.left = ((p.x + 1) / 2) * W + 'px'; l.el.style.top = ((1 - p.y) / 2) * H + 'px';
+      const s = v.toScreen(l.x, l.z, l.h);
+      l.el.style.left = s.x + 'px'; l.el.style.top = s.y + 'px';
     }
-    this.youBeam.rotation.y += 0.02;
+  }
+
+  /** Anillos de sector y baliza del jugador sobre el mundo (unidades de mundo). */
+  drawWorld(ctx: CanvasRenderingContext2D) {
+    const tt = this.game.elapsed;
+    for (const s of SECTORS) {
+      const w = toWorld(s.cx, s.cy), r = m(s.radius) * 0.55;
+      ctx.strokeStyle = s.color; ctx.lineWidth = 4 * T.px; ctx.setLineDash([1.5, 1]); ctx.lineDashOffset = -tt * 3;
+      ctx.beginPath(); ctx.ellipse(w.x, w.z, r, r * 0.8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const p = this.game.player.pos;
+    ctx.fillStyle = 'rgba(240,246,255,0.35)'; ctx.beginPath(); ctx.arc(p.x, p.z, 2 + Math.sin(tt * 4) * 0.5, 0, Math.PI * 2); ctx.fill();
   }
 }

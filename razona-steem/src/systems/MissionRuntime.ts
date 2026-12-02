@@ -1,86 +1,80 @@
 /**
- * Mission Manager / Investigation Engine — objetos de la misión en el mundo,
- * fases 1–10, escáner y consecuencias visibles de las decisiones.
+ * Mission Manager / Investigation Engine — objetos de la misión en el mapa 2D, escáner
+ * y consecuencias visibles de las decisiones (anomalía, reconstrucción).
  */
-import * as THREE from 'three';
-import { COURT, toWorld } from '../world/CampusLayout';
-import type { Campus, Interactable } from '../world/CampusBuilder';
-import { addOutline, createAnomaly, digSquare, evidenceModel } from '../world/Props';
-import { PALETTE } from '../world/Materials';
-import { Reconstruction } from '../world/Reconstruction';
+import { toWorld, type Vec2 } from '../world/CampusLayout';
+import type { Campus2D, Entity, Interactable } from '../world/Campus2D';
+import { Reconstruction2D } from '../world/Reconstruction2D';
+import { digSquare, drawAnomaly, drawEvidence, drawScanRing, marker } from '../world/Sprites';
+import { C, INK, lw, shadow } from '../render/Toon';
 import type { EvidenceDef, MissionDef } from './types';
 import type { MissionProgress } from './GameState';
 
-export interface EvidenceObj { def: EvidenceDef; group: THREE.Group; outline: { set: (v: boolean) => void }; inter: Interactable; beacon: THREE.Mesh }
+export interface EvidenceObj { def: EvidenceDef; pos: Vec2; inter: Interactable; visible: boolean }
 
 export class MissionRuntime {
-  root = new THREE.Group();
   evidences: EvidenceObj[] = [];
-  anomaly: ReturnType<typeof createAnomaly>;
-  anomalyPos: THREE.Vector3;
-  recon: Reconstruction;
+  anomalyPos: Vec2;
+  recon: Reconstruction2D;
   scanT = 0;
-  private scanRing: THREE.Mesh;
-  private scanOrigin = new THREE.Vector3();
+  private scanOrigin: Vec2 = { x: 0, z: 0 };
+  entities: Entity[] = [];
+  reduceFlashes = false;
 
-  constructor(public def: MissionDef, private campus: Campus, public prog: MissionProgress, lang: 'es' | 'en') {
-    const a = toWorld(...def.anomaly.px);
-    this.anomalyPos = new THREE.Vector3(a.x, 0, a.z);
-    this.anomaly = createAnomaly();
-    this.anomaly.group.position.copy(this.anomalyPos);
-    this.root.add(this.anomaly.group);
-    const courtRot = -THREE.MathUtils.degToRad(COURT.rot);
-    const cc = toWorld(COURT.cx, COURT.cy);
-    this.recon = new Reconstruction(new THREE.Vector3(cc.x, 0.12, cc.z), courtRot, def.reconstruction.disclaimer[lang]);
-    this.root.add(this.recon.group);
-
+  constructor(public def: MissionDef, private campus: Campus2D, public prog: MissionProgress, lang: 'es' | 'en') {
+    this.anomalyPos = toWorld(...def.anomaly.px);
+    this.recon = new Reconstruction2D(def.reconstruction.disclaimer[lang]);
     for (const ev of def.evidences) {
-      const w = toWorld(...ev.px);
-      const g = new THREE.Group(); g.position.set(w.x, 0.12, w.z);
-      const model = evidenceModel(ev.model);
-      if (ev.model !== 'postholes' && ev.model !== 'document') model.position.y += 0.35;
-      g.add(model);
-      if (ev.model !== 'document') g.add(digSquare(ev.site === 'B' ? 0x7fe0d2 : PALETTE.alpha, ev.model === 'postholes' ? 8 : 1.6));
-      if (ev.model !== 'postholes' && ev.model !== 'document') {
-        const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.3, 12), new THREE.MeshStandardMaterial({ color: 0x1b2433, metalness: 0.6, roughness: 0.4 }));
-        ped.position.y = 0.15; g.add(ped);
-      }
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4, 6, 1, true), new THREE.MeshBasicMaterial({ color: ev.manipulated ? PALETTE.nullRed : PALETTE.alpha, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
-      beacon.position.y = 2.6; g.add(beacon);
-      const outline = addOutline(model, ev.manipulated ? PALETTE.nullRed : PALETTE.cyan);
-      this.root.add(g);
-      const inter: Interactable = { id: ev.id, kind: 'evidence', pos: g.position.clone(), radius: ev.model === 'postholes' ? 3 : 2.2, label: ev.title, enabled: true, object: g };
-      this.evidences.push({ def: ev, group: g, outline, inter, beacon });
-      if (ev.model !== 'postholes') campus.collision.add({ type: 'circle', x: w.x, z: w.z, r: ev.model === 'document' ? 0.45 : 0.5, tag: 'mission' });
+      const pos = toWorld(...ev.px);
+      const inter: Interactable = { id: ev.id, kind: 'evidence', pos, radius: ev.model === 'postholes' ? 3 : 2.2, label: ev.title, enabled: true };
+      const obj: EvidenceObj = { def: ev, pos, inter, visible: true };
+      this.evidences.push(obj);
+      if (ev.model !== 'postholes') campus.collision.add({ type: 'circle', x: pos.x, z: pos.z, r: ev.model === 'document' ? 0.45 : 0.5, tag: 'mission' });
+      this.entities.push({
+        x: pos.x, z: pos.z, r: 6, dynamic: true,
+        draw: (ctx, t) => {
+          if (!obj.visible) return;
+          const col = ev.manipulated ? C.nullRed : ev.site === 'B' ? '#2FD6C8' : C.alpha;
+          const scanned = this.scanT > 0 && Math.hypot(pos.x - this.scanOrigin.x, pos.z - this.scanOrigin.z) < this.scanRadius();
+          if (ev.model === 'postholes') { drawEvidence(ctx, 'postholes', pos.x, pos.z, 1, t); }
+          else {
+            if (ev.model !== 'document') digSquare(ctx, pos.x, pos.z, 1.8, col);
+            shadow(ctx, pos.x, pos.z + 0.1, 0.6, 0.25);
+            if (ev.model !== 'document') { ctx.beginPath(); ctx.ellipse(pos.x, pos.z, 0.55, 0.3, 0, 0, Math.PI * 2); ctx.fillStyle = '#4b4570'; ctx.fill(); ctx.strokeStyle = INK; lw(ctx, 2); ctx.stroke(); }
+            drawEvidence(ctx, ev.model, pos.x, pos.z - (ev.model === 'document' ? 0 : 0.35), ev.model === 'document' ? 1 : 0.9, t);
+          }
+          if (scanned) { ctx.strokeStyle = C.cyan; lw(ctx, 4); ctx.setLineDash([0.4, 0.3]); ctx.lineDashOffset = -t * 2; ctx.beginPath(); ctx.ellipse(pos.x, pos.z - 0.4, 1.3, 1.2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+          if (!this.prog.collected.includes(ev.id)) marker(ctx, pos.x, pos.z, t + pos.x, col, ev.model === 'document' ? 4.6 : 2.6);
+        },
+      });
     }
-    this.scanRing = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 64), new THREE.MeshBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-    this.scanRing.rotation.x = -Math.PI / 2; this.scanRing.visible = false; this.root.add(this.scanRing);
+    // anomalía
+    this.entities.push({ x: this.anomalyPos.x, z: this.anomalyPos.z - 0.5, r: 8, dynamic: true, draw: (ctx, t) => {
+      if (this.prog.reconstruction === 'full') return;
+      drawAnomaly(ctx, this.anomalyPos.x, this.anomalyPos.z - 0.4, t, this.prog.boardSolved, this.reduceFlashes);
+    } });
     this.syncVisibility();
     if (prog.reconstruction !== 'none') this.recon.build(prog.reconstruction === 'full' ? 'full' : 'partial');
   }
 
+  private scanRadius() { return Math.min(22, (6 - this.scanT) * 26); }
   isVisible(ev: EvidenceDef) { return !ev.hidden || this.prog.revealed.includes(ev.id); }
 
   syncVisibility() {
     for (const e of this.evidences) {
       const vis = this.isVisible(e.def);
-      e.group.visible = vis && !(this.prog.reconstruction === 'full');
-      e.inter.enabled = vis;
-      e.beacon.visible = vis && !this.prog.collected.includes(e.def.id);
+      e.visible = vis && this.prog.reconstruction !== 'full';
+      e.inter.enabled = e.visible;
     }
-    this.anomaly.group.visible = this.prog.reconstruction !== 'full';
   }
 
-  interactables(): Interactable[] { return this.evidences.filter(e => e.inter.enabled && e.group.visible).map(e => e.inter); }
+  interactables(): Interactable[] { return this.evidences.filter(e => e.inter.enabled).map(e => e.inter); }
 
-  /** Activa el escáner: revela evidencias ocultas cercanas y resalta objetos relevantes. */
-  scan(origin: THREE.Vector3): { revealed: EvidenceDef[]; nearby: EvidenceDef[] } {
-    this.scanT = 6; this.scanOrigin.copy(origin);
-    this.scanRing.position.set(origin.x, 0.2, origin.z); this.scanRing.visible = true;
+  scan(origin: Vec2): { revealed: EvidenceDef[]; nearby: EvidenceDef[] } {
+    this.scanT = 6; this.scanOrigin = { ...origin };
     const revealed: EvidenceDef[] = [], nearby: EvidenceDef[] = [];
     for (const e of this.evidences) {
-      const d = e.group.position.distanceTo(origin);
-      if (d > 22) continue;
+      if (Math.hypot(e.pos.x - origin.x, e.pos.z - origin.z) > 22) continue;
       if (e.def.hidden && !this.prog.revealed.includes(e.def.id)) { this.prog.revealed.push(e.def.id); revealed.push(e.def); }
       nearby.push(e.def);
     }
@@ -88,30 +82,19 @@ export class MissionRuntime {
     return { revealed, nearby };
   }
 
-  update(dt: number, t: number) {
-    this.anomaly.update(t, this.prog.boardSolved);
-    if (this.scanT > 0) {
-      this.scanT -= dt;
+  update(dt: number) { if (this.scanT > 0) this.scanT -= dt; this.recon.update(dt); }
+
+  /** Efectos en el suelo (onda del escáner) — se dibujan antes de las entidades. */
+  drawGroundFx(ctx: CanvasRenderingContext2D) {
+    if (this.scanT > 4.8) {
       const age = 6 - this.scanT;
-      const r = Math.min(22, age * 26);
-      this.scanRing.scale.setScalar(r); this.scanRing.visible = age < 1.2;
-      (this.scanRing.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.8 - age * 0.6);
-      for (const e of this.evidences) e.outline.set(e.group.visible && e.group.position.distanceTo(this.scanOrigin) < r);
-      if (this.scanT <= 0) this.evidences.forEach(e => e.outline.set(false));
+      drawScanRing(ctx, this.scanOrigin.x, this.scanOrigin.z, this.scanRadius(), 1 - age / 1.2, C.cyan);
     }
-    for (const e of this.evidences) { e.beacon.rotation.y = t; (e.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + Math.sin(t * 3) * 0.15; }
-    if (this.def.evidences.find(e => e.model === 'document')) {
-      const doc = this.evidences.find(e => e.def.model === 'document');
-      const holo = doc?.group.children[0]?.userData.holo as THREE.ShaderMaterial | undefined;
-      if (holo) holo.uniforms.uTime.value = t;
-    }
-    this.recon.update(dt);
   }
+
+  allEntities(): Entity[] { return this.recon.active ? [...this.entities, ...this.recon.entities] : this.entities; }
 
   essentialCollected() { return this.def.evidences.filter(e => e.essential).every(e => this.prog.collected.includes(e.id)); }
 
-  dispose() {
-    this.root.removeFromParent();
-    this.campus.collision.colliders = this.campus.collision.colliders.filter(c => c.tag !== 'mission');
-  }
+  dispose() { this.campus.collision.colliders = this.campus.collision.colliders.filter(c => c.tag !== 'mission'); }
 }

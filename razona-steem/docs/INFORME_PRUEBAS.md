@@ -1,4 +1,4 @@
-# Informe de pruebas y de rendimiento — versión 0.1.0
+# Informe de pruebas y de rendimiento — versión 0.2.0 (2D caricatura)
 
 Fecha: 2026-12-02. Todas las cifras de este documento fueron **medidas**; ninguna es estimada.
 
@@ -15,7 +15,7 @@ Fecha: 2026-12-02. Todas las cifras de este documento fueron **medidas**; ningun
 
 Recorrido real por la interfaz, sin atajos en las decisiones del jugador:
 
-1. Carga → menú → «Iniciar investigación» → informe de IRIS (Enter).
+1. Carga → menú (versión 2D) → «Iniciar investigación» → informe de IRIS (Enter).
 2. Movimiento con W (el jugador se desplaza; colisiones activas).
 3. Viaje rápido al Laboratorio Alpha → fase 3.
 4. Escáner (Q) en dos zonas → revela E7 y E5.
@@ -36,20 +36,19 @@ Resultado de la última ejecución: `RESULTADO: OK`, 0 errores de consola.
   expediente real del estudiante se restaura intacto (alias y puntos verificados).
 - Introducción cinematográfica en 5 momentos clave; 6 pantallas (expedientes, archivo,
   entrenamiento, configuración, perfil, inventario) abiertas sin errores de consola.
-- `npm run build`: TypeScript estricto sin errores; paquete de producción 206 KB gzip
-  (three 135 KB + juego 71 KB) + 5,5 KB CSS.
+- `npm run build`: TypeScript estricto sin errores; paquete de producción **66 KB gzip** de JS + 7,4 KB de CSS
+  (la versión 3D anterior pesaba 206 KB).
 
 ## 2. Rendimiento medido
 
-| Entorno | Perfil | Carga del motor | FPS medio | p95 tiempo de fotograma | Draw calls | Triángulos |
-|---|---|---|---|---|---|---|
-| Contenedor de CI, Chromium headless, **GPU por software (SwiftShader)**, 960×600 | Rendimiento + resolución dinámica | 219 ms | 5,8 | 302 ms | 94–338 | 15–23 k |
+| Entorno | Perfil | Carga del motor | FPS medio | p95 tiempo de fotograma | Sprites dibujados |
+|---|---|---|---|---|---|
+| Contenedor de CI, Chromium headless **sin GPU**, 1280×720 | Equilibrado | 43–48 ms | 43–60 | 17–45 ms | 60–90 |
 
-**Interpretación honesta:** el único entorno disponible durante el desarrollo no tiene GPU, por lo
-que estas cifras **no** describen el rendimiento en equipos reales y **no** permiten afirmar que se
-cumplen los objetivos de 60 FPS (gama media) o 30 FPS (configuración reducida). La escena es
-ligera (≤ 340 draw calls, ≤ 25 k triángulos visibles), lo que es compatible con esos objetivos,
-pero debe comprobarse.
+**Interpretación honesta:** son mediciones reales, pero en un contenedor sin GPU y con la prueba
+automatizada cargando la CPU al mismo tiempo. Indican que el juego 2D alcanza ~60 FPS incluso sin
+aceleración gráfica; aun así, el objetivo de 60 FPS en gama media y 30 FPS en equipos modestos debe
+confirmarse en los equipos del colegio.
 
 ### Cómo medir en los equipos del colegio
 

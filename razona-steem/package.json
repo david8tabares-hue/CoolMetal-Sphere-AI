@@ -1,6 +1,6 @@
 {
   "name": "razona-steem-history-protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "RAZONA STEEM — HISTORY PROTOCOL. Videojuego educativo 3D de razonamiento histórico (Colegio Educar 2000).",
@@ -12,11 +12,7 @@
     "validate:content": "vitest run tests/content.test.ts",
     "e2e": "node tests/e2e/smoke.mjs"
   },
-  "dependencies": {
-    "three": "0.170.0"
-  },
   "devDependencies": {
-    "@types/three": "0.170.0",
     "typescript": "5.6.3",
     "vite": "6.0.7",
     "vitest": "2.1.8"

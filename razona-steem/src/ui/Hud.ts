@@ -5,7 +5,7 @@ import { keyLabel } from '../systems/Settings';
 import { Minimap, type MapMarker } from './Minimap';
 import { h } from './dom';
 import type { PerfMonitor } from '../systems/Perf';
-import type { Renderer } from '../core/Renderer';
+import type { View } from '../render/View';
 
 export class Hud {
   root: HTMLElement;
@@ -94,9 +94,9 @@ export class Hud {
       for (const i of g.campus.interactables) markers.push({ x: i.pos.x, z: i.pos.z, color: i.kind === 'nullGate' ? '#B0182B' : '#F0F6FF', kind: i.kind === 'nullGate' ? 'locked' : 'terminal' });
       if (m) {
         if (m.prog.phase <= 3) markers.push({ x: m.anomalyPos.x, z: m.anomalyPos.z, color: '#FF8A34', kind: 'target' });
-        for (const e of m.evidences) if (e.group.visible && !m.prog.collected.includes(e.def.id)) markers.push({ x: e.group.position.x, z: e.group.position.z, color: e.def.manipulated ? '#B0182B' : '#F2A33A', kind: 'evidence' });
+        for (const e of m.evidences) if (e.visible && !m.prog.collected.includes(e.def.id)) markers.push({ x: e.pos.x, z: e.pos.z, color: e.def.manipulated ? '#B0182B' : '#F2A33A', kind: 'evidence' });
       }
-      this.minimap.draw(g.player.pos.x, g.player.pos.z, g.player.facing, g.cam.yaw, markers);
+      this.minimap.draw(g.player.pos.x, g.player.pos.z, g.player.facing, 0, markers, 1.2);
     }
   }
 
@@ -115,12 +115,11 @@ export class Hud {
     }
   }
 
-  updatePerf(p: PerfMonitor, r: Renderer) {
+  updatePerf(p: PerfMonitor, r: View) {
     if (!this.game.settings.showFps || this.root.classList.contains('hidden')) { this.perfEl.textContent = ''; return; }
     if (Math.random() < 0.05) {
       p.compute();
-      const info = r.renderer.info.render;
-      this.perfEl.textContent = `${p.fps.toFixed(0)} FPS · p95 ${p.p95Ms.toFixed(1)} ms · ${info.calls} draw · ${(info.triangles / 1000).toFixed(0)}k tri · ${r.profile} · ${Math.round(r.scale * 100)}%`;
+      this.perfEl.textContent = `${p.fps.toFixed(0)} FPS · p95 ${p.p95Ms.toFixed(1)} ms · ${r.drawn} sprites · ${r.profile} · ${Math.round(r.scale * 100)}%`;
     }
   }
 

@@ -3,27 +3,28 @@
 **El pasado esconde la verdad. Tu razonamiento puede descubrirla.**
 *History hides the truth. Reasoning reveals it.*
 
-Videojuego educativo 3D de investigación histórica para Bachillerato (BGU), ambientado en una
-reconstrucción del **Colegio Educar 2000** (Ecuador) en el año 2045. El estudiante no responde
+Videojuego educativo **2D de estilo caricatura** (vista cenital 3/4) de investigación histórica para
+Bachillerato (BGU), ambientado en una reconstrucción del **Colegio Educar 2000** (Ecuador) en el año 2045. El estudiante no responde
 cuestionarios: recorre el colegio, escanea evidencias, detecta manipulaciones de la anomalía NULL,
 conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamiento adaptativos.
 
 | | |
 |---|---|
-| ![Menú](docs/img/menu.jpg) | ![Evidencia alterada por NULL](docs/img/evidencia-null.jpg) |
-| ![Tablero de hipótesis](docs/img/tablero.jpg) | ![Desafío de razonamiento](docs/img/desafio.jpg) |
-| ![Reconstrucción holográfica](docs/img/reconstruccion.jpg) | ![Resultados](docs/img/resultados.jpg) |
+| ![Menú](docs/img/menu.jpg) | ![Exploración con el escáner](docs/img/exploracion.jpg) |
+| ![Evidencia alterada por NULL](docs/img/evidencia-null.jpg) | ![Tablero de hipótesis](docs/img/tablero.jpg) |
+| ![Desafío de razonamiento](docs/img/desafio.jpg) | ![Reconstrucción holográfica](docs/img/reconstruccion.jpg) |
+| ![Resultados](docs/img/resultados.jpg) | ![Mapa holográfico](docs/img/mapa.jpg) |
 
-*Capturas tomadas en el entorno de pruebas automatizadas (renderizado por software, perfil «Rendimiento»).*
+*Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Estado de esta versión (0.1.0): primera investigación completamente jugable (vertical slice).**
+> **Versión 0.2.0 — 2D caricatura. Primera investigación completamente jugable (vertical slice).**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
 
 ## Instalación y ejecución
 
-Requisitos: Node.js 18+ y un navegador con WebGL 2 (Chrome, Edge, Firefox, Safari 15+).
+Requisitos: Node.js 18+ y cualquier navegador moderno (Chrome, Edge, Firefox, Safari 15+). No necesita tarjeta gráfica.
 
 ```bash
 cd razona-steem
@@ -55,7 +56,8 @@ Entrenamiento · Modo concurso · Perfil · Configuración · selector ES/EN.
 | Acción | Tecla |
 |---|---|
 | Moverse | W A S D (o flechas) |
-| Cámara | Ratón (clic en la escena para capturar el puntero) · rueda = zoom |
+| Caminar hasta un punto | Clic en el mapa (o toque en pantalla) |
+| Zoom | Rueda del ratón |
 | Correr | Shift |
 | Saltar | Espacio |
 | Agacharse / esquivar | Ctrl (mantener = agacharse; pulsar mientras corres = esquivar) |
@@ -66,17 +68,17 @@ Entrenamiento · Modo concurso · Perfil · Configuración · selector ES/EN.
 | Expedientes | J |
 | Inventario | I |
 | Pausa | Esc |
-| Avanzar diálogo de IRIS | Enter |
+| Avanzar diálogo de IRIS | Enter o botón «Siguiente» |
 
-**Mando:** stick izq. mover · stick der. cámara · A saltar · X interactuar · Y escáner ·
+**Mando:** stick izq. mover · A saltar · X interactuar · Y escáner ·
 B agacharse · Select tablero · Start pausa. **Móvil/tablet:** joystick virtual a la izquierda,
-arrastrar a la derecha para la cámara, botones táctiles para escáner, interacción, salto,
+tocar el mapa para caminar hasta ese punto, botones táctiles para escáner, interacción, salto,
 correr, agacharse, tablero, mapa y pausa.
 
 ### Investigación 01 — «El asentamiento desaparecido» (Expediente Alpha)
 1. **Expediente:** IRIS explica la misión.
 2. **Localiza la anomalía** en el Laboratorio Alpha (canchas; marcador naranja del minimapa).
-3. **Explora** y **examina** cada objeto con **E**: rota el modelo 3D, lee sus fragmentos,
+3. **Explora** y **examina** cada objeto con **E**: rota y amplía el dibujo, lee sus fragmentos,
    márcalos como *dato clave* o *contradicción*, **compara** fuentes y **guarda** la evidencia.
 4. Usa el **escáner (Q)**: revela dos evidencias ocultas (columna de polen y restos de fauna).
 5. En el **informe ARCH-7** (alterado por NULL) marca las tres afirmaciones manipuladas.

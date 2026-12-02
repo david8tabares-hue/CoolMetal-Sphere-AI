@@ -1,17 +1,16 @@
 import './ui/styles.css';
 import { Game } from './core/Game';
-import * as THREE from 'three';
 
 const bar = document.getElementById('load-bar') as HTMLElement;
 const msg = document.getElementById('load-msg') as HTMLElement;
 
-function webgl2Available() {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+function canvasAvailable() {
+  try { return !!document.createElement('canvas').getContext('2d'); } catch { return false; }
 }
 
 async function start() {
-  if (!webgl2Available()) {
-    msg.textContent = 'Este dispositivo no admite WebGL 2, necesario para el mundo 3D. / This device does not support WebGL 2.';
+  if (!canvasAvailable()) {
+    msg.textContent = 'Este navegador no admite Canvas. / This browser does not support Canvas.';
     return;
   }
   const game = new Game();
@@ -21,7 +20,6 @@ async function start() {
   if (lang === 'es' || lang === 'en') game.settings.lang = lang;
   if (gfx === 'performance' || gfx === 'balanced' || gfx === 'cinematic') game.settings.gfx = gfx;
   (window as any).__game = game; // utilizado por las pruebas automatizadas
-  if (import.meta.env.DEV) (window as any).__THREE = THREE;
   try {
     await game.boot((p, m) => { bar.style.width = `${Math.round(p * 100)}%`; msg.textContent = m; });
   } catch (e) {

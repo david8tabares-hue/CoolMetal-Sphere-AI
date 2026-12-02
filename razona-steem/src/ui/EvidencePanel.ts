@@ -2,57 +2,39 @@
  * Interfaz de investigación: examinar (rotar/ampliar) el objeto en 3D, leer fragmentos,
  * marcarlos (dato clave / contradicción), guardar la evidencia y comparar fuentes.
  */
-import * as THREE from 'three';
-import { evidenceModel } from '../world/Props';
+import { drawEvidence } from '../world/Sprites';
+import { T } from '../render/Toon';
 import { L, t, i18n } from '../systems/I18n';
 import type { EvidenceDef, MissionDef } from '../systems/types';
 import type { MissionProgress } from '../systems/GameState';
 import { h, Modal } from './dom';
 
-/** Un único renderer pequeño reutilizado por todos los visores (evita crear contextos WebGL). */
+/** Visor 2D de la evidencia: arrastrar = rotar, rueda / +/− = ampliar, flechas = rotar con teclado. */
 class Viewer {
-  renderer: THREE.WebGLRenderer | null = null;
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(35, 4 / 3, 0.01, 50);
-  obj: THREE.Object3D | null = null;
-  rotX = 0.3; rotY = 0.6; dist = 2.2; raf = 0;
-  constructor() {
-    this.scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x203040, 1.6));
-    const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(2, 3, 2); this.scene.add(d);
-    const rim = new THREE.DirectionalLight(0x00e5ff, 1.5); rim.position.set(-2, 1, -2); this.scene.add(rim);
-  }
+  raf = 0;
   mount(container: HTMLElement, kind: string) {
-    if (!this.renderer) {
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    }
-    const r = this.renderer;
-    container.prepend(r.domElement);
-    r.domElement.style.width = '100%'; r.domElement.style.height = '100%'; r.domElement.style.display = 'block';
-    if (this.obj) this.scene.remove(this.obj);
-    this.obj = evidenceModel(kind);
-    const box = new THREE.Box3().setFromObject(this.obj); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3()).length();
-    this.obj.position.sub(c);
-    const pivot = new THREE.Group(); pivot.add(this.obj); this.scene.add(pivot); this.obj = pivot;
-    this.dist = Math.max(0.9, s * 1.5); this.rotX = 0.35; this.rotY = 0.6;
-    let drag = false, lx = 0, ly = 0;
-    const el = r.domElement;
-    el.onpointerdown = e => { drag = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); };
-    el.onpointermove = e => { if (!drag) return; this.rotY += (e.clientX - lx) * 0.01; this.rotX = THREE.MathUtils.clamp(this.rotX + (e.clientY - ly) * 0.01, -1.3, 1.3); lx = e.clientX; ly = e.clientY; };
-    el.onpointerup = () => { drag = false; };
-    el.onwheel = e => { e.preventDefault(); this.dist = THREE.MathUtils.clamp(this.dist * (1 + Math.sign(e.deltaY) * 0.1), s * 0.5, s * 4); };
-    el.tabIndex = 0; el.setAttribute('aria-label', t('rotateHelp'));
-    el.onkeydown = e => { if (e.key === 'ArrowLeft') this.rotY -= 0.2; if (e.key === 'ArrowRight') this.rotY += 0.2; if (e.key === 'ArrowUp') this.rotX -= 0.2; if (e.key === 'ArrowDown') this.rotX += 0.2; if (e.key === '+') this.dist *= 0.9; if (e.key === '-') this.dist *= 1.1; };
+    const canvas = h('canvas', { tabindex: 0, 'aria-label': t('rotateHelp'), style: 'width:100%;height:100%;display:block;touch-action:none' });
+    container.prepend(canvas);
+    const ctx = canvas.getContext('2d')!;
+    let rot = 0, zoom = 1, drag = false, lx = 0, auto = true;
+    canvas.onpointerdown = e => { drag = true; auto = false; lx = e.clientX; canvas.setPointerCapture(e.pointerId); };
+    canvas.onpointermove = e => { if (drag) { rot += (e.clientX - lx) * 0.01; lx = e.clientX; } };
+    canvas.onpointerup = () => { drag = false; };
+    canvas.onwheel = e => { e.preventDefault(); zoom = Math.max(0.6, Math.min(3, zoom * (1 - Math.sign(e.deltaY) * 0.1))); };
+    canvas.onkeydown = e => { if (e.key === 'ArrowLeft') rot -= 0.2; if (e.key === 'ArrowRight') rot += 0.2; if (e.key === '+') zoom = Math.min(3, zoom * 1.1); if (e.key === '-') zoom = Math.max(0.6, zoom / 1.1); auto = false; };
     cancelAnimationFrame(this.raf);
+    const t0 = performance.now();
     const loop = () => {
-      if (!el.isConnected) return;
-      const w = container.clientWidth, hh = container.clientHeight;
-      if (w && hh && (el.width !== Math.floor(w * Math.min(2, devicePixelRatio)))) { r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(w, hh, false); this.camera.aspect = w / hh; this.camera.updateProjectionMatrix(); }
-      if (!drag) this.rotY += 0.004;
-      this.obj!.rotation.set(this.rotX, this.rotY, 0);
-      this.camera.position.set(0, 0, this.dist); this.camera.lookAt(0, 0, 0);
-      r.render(this.scene, this.camera);
+      if (!canvas.isConnected) return;
+      const dpr = Math.min(2, devicePixelRatio), w = container.clientWidth, hh = container.clientHeight;
+      if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(hh * dpr); }
+      const tt = (performance.now() - t0) / 1000;
+      if (auto) rot = Math.sin(tt * 0.6) * 0.25;
+      const unit = Math.min(w, hh) / (kind === 'postholes' ? 9 : kind === 'document' ? 3.4 : 2.4) * zoom;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(unit * dpr, 0, 0, unit * dpr, (w / 2) * dpr, (hh * (kind === 'document' ? 0.85 : kind === 'postholes' ? 0.55 : 0.68)) * dpr);
+      T.px = 1 / unit;
+      drawEvidence(ctx, kind, 0, 0, 1, tt, rot);
       this.raf = requestAnimationFrame(loop);
     };
     loop();

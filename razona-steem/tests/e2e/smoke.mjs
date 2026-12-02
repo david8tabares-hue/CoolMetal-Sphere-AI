@@ -8,13 +8,13 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); } catch { ({ chromium } = await import('playwright')); }
 
-const URL = process.env.E2E_URL || 'http://localhost:5173/?skipintro&gfx=performance&lang=es';
+const URL = process.env.E2E_URL || 'http://localhost:5173/?skipintro&lang=es';
 const SHOTS = process.env.E2E_SHOTS || null;
 const log = (...a) => console.log('[e2e]', ...a);
 const fail = m => { console.error('[e2e] FAIL:', m); process.exitCode = 1; };
 
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const p = await b.newPage({ viewport: { width: 960, height: 600 } });
+const b = await chromium.launch({ args: [] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 p.on('pageerror', e => errors.push(e.message));
 p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -47,9 +47,9 @@ try {
   log('fase', await G(() => window.__game.mission.prog.phase));
 
   // Escáner real (tecla Q) cerca de las evidencias ocultas
-  await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E7'); g.player.setPosition(e.group.position.x + 3, e.group.position.z + 3); });
+  await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E7'); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); });
   await p.keyboard.press('KeyQ'); await p.waitForTimeout(400);
-  await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E5'); g.player.setPosition(e.group.position.x + 3, e.group.position.z + 3); });
+  await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E5'); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); });
   await p.keyboard.press('KeyQ'); await p.waitForTimeout(400);
   await advanceDialog();
   const revealed = await G(() => window.__game.mission.prog.revealed);
@@ -59,7 +59,7 @@ try {
   // Recoger cada evidencia acercándose y pulsando E
   const ids = await G(() => window.__game.mission.def.evidences.map(e => e.id));
   for (const id of ids) {
-    await G(id => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === id); const pos = g.campus.collision.nearestFree(e.group.position.x + 1.2, e.group.position.z, 0.4, 3); g.player.setPosition(pos.x, pos.z); }, id);
+    await G(id => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === id); const pos = g.campus.collision.nearestFree(e.pos.x + 1.2, e.pos.z, 0.4, 3); g.player.setPosition(pos.x, pos.z); }, id);
     await p.waitForTimeout(150);
     await p.keyboard.press('KeyE');
     await p.waitForSelector('.modal .fragment', { timeout: 5000 });

@@ -8,7 +8,7 @@ import { SKILLS, type Skill } from '../systems/types';
 import { runChallenge } from './Challenge';
 import { h, Modal, download, escapeHtml } from './dom';
 import { radarChart, lineChart, legend, dataTable } from './Charts';
-import { SKIN_TONES, HAIR_COLORS, JACKETS, ACCENTS, HAIR_STYLES, ACCESSORIES } from '../player/Player';
+import { SKIN_TONES, HAIR_COLORS, JACKETS, ACCENTS, HAIR_STYLES, ACCESSORIES } from '../player/Player2D';
 import { Showcase } from './Showcase';
 
 const es = () => i18n.lang === 'es';
@@ -35,7 +35,7 @@ export function mainMenu(g: Game) {
     h('button', { class: i18n.lang === 'en' ? 'on' : '', on: { click: () => g.setLang('en') } }, 'EN'));
   const el = h('div', { id: 'menu', class: 'layer' },
     h('div', { class: 'top' }, h('div', null,
-      h('div', { class: 'logo' }, h('div', { class: 'l1' }, 'RAZONA STEEM'), h('div', { class: 'bar' }), h('div', { class: 'l2' }, 'HISTORY PROTOCOL')),
+      h('div', { class: 'logo' }, h('div', { class: 'l1' }, 'RAZONA ', h('span', null, 'STEEM')), h('div', { class: 'bar' }), h('div', { class: 'l2' }, 'HISTORY PROTOCOL')),
       h('div', { class: 'tagline' }, t('tagline'))),
       h('button', { class: 'btn ghost', on: { click: () => g.playIntro() } }, es() ? '▶ Ver introducción' : '▶ Watch intro')),
     nav,
@@ -313,7 +313,7 @@ export function openSettings(g: Game) {
   const tabs: [string, () => HTMLElement[]][] = [
     [t('language'), () => [field(t('language'), select([['es', 'Español'], ['en', 'English']], S.lang, v => { g.setLang(v as any); m.close(); g.setModal(openSettings(g)); }))]],
     [t('graphics'), () => [
-      field(t('graphics'), select((['performance', 'balanced', 'cinematic'] as GfxProfile[]).map(p => [p, t(('gfx_' + p) as TKey) + (p === g.recommended.profile ? ' ★' : '')]), S.gfx, v => { S.gfx = v as GfxProfile; g.r.applyProfile(S.gfx); g.r.setTimeOfDay(g.mode === 'menu' ? 'sunset' : 'day'); commit(); })),
+      field(t('graphics'), select((['performance', 'balanced', 'cinematic'] as GfxProfile[]).map(p => [p, t(('gfx_' + p) as TKey) + (p === g.recommended.profile ? ' ★' : '')]), S.gfx, v => { S.gfx = v as GfxProfile; g.v.applyProfile(S.gfx); commit(); })),
       h('p', { class: 'muted', style: 'font-size:.82em' }, `★ ${t('recommended')}: ${t(('gfx_' + g.recommended.profile) as TKey)} (${g.recommended.reason})`),
       field(t('showFps'), check(S.showFps, v => { S.showFps = v; commit(); })),
       h('p', { style: 'font-size:.85em' }, `${t('perfReal')}: ${g.perf.fps.toFixed(1)} FPS · p95 ${g.perf.p95Ms.toFixed(1)} ms · ${es() ? 'carga' : 'load'} ${Math.round(g.perf.loadMs)} ms`),
@@ -400,12 +400,12 @@ export function openInventory(g: Game) {
 // ————————————————— Personalización —————————————————
 export function openCustomize(g: Game) {
   const prevMode = g.mode;
-  g.mode = 'custom'; g.hud.show(false); g.input.releaseLock();
+  g.mode = 'custom'; g.hud.show(false); g.v.tint = 'day';
   const A = g.state.appearance;
   const panel = h('div', { class: 'panel', style: 'position:fixed;right:16px;top:16px;bottom:16px;width:min(360px,calc(100% - 32px));overflow:auto;padding:18px;z-index:20' });
-  const sw = (label: string, colors: number[], key: keyof typeof A, unlockedFrom = 0) => h('div', { class: 'field' }, h('span', null, label), h('div', { class: 'swatches' }, ...colors.map((c, i) => {
+  const sw = (label: string, colors: string[], key: keyof typeof A, unlockedFrom = 0) => h('div', { class: 'field' }, h('span', null, label), h('div', { class: 'swatches' }, ...colors.map((c, i) => {
     const locked = key === 'jacket' && i >= 4 && !g.state.rewards.cosmetics.includes('jacket-' + i) && i >= unlockedFrom;
-    const b = h('button', { class: A[key] === i ? 'on' : '', style: `background:#${c.toString(16).padStart(6, '0')};${locked ? 'opacity:.25' : ''}`, 'aria-label': `${label} ${i + 1}${locked ? ' 🔒' : ''}`, disabled: locked });
+    const b = h('button', { class: A[key] === i ? 'on' : '', style: `background:${c};${locked ? 'opacity:.25' : ''}`, 'aria-label': `${label} ${i + 1}${locked ? ' 🔒' : ''}`, disabled: locked });
     b.onclick = () => { A[key] = i; g.player.applyAppearance(A); panel.querySelectorAll('.swatches').forEach(() => {}); rerender(); };
     return b;
   })));
@@ -428,7 +428,7 @@ export function openCustomize(g: Game) {
       h('p', { class: 'muted', style: 'font-size:.8em' }, es() ? 'Algunas chaquetas se desbloquean completando investigaciones.' : 'Some jackets unlock by completing investigations.'),
       h('button', { class: 'btn primary', style: 'width:100%;margin-top:10px', on: { click: done } }, t('confirm')));
   };
-  const done = () => { panel.remove(); g.persist(); g.mode = prevMode === 'menu' ? 'menu' : 'play'; if (g.mode === 'play') { g.hud.show(true); g.input.requestLock(); } };
+  const done = () => { panel.remove(); g.persist(); g.mode = prevMode === 'menu' ? 'menu' : 'play'; if (g.mode === 'play') { g.hud.show(true); g.v.cam.zoom = 1.9; } else { g.v.tint = 'sunset'; } };
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') done(); });
   rerender();
   document.getElementById('ui')!.appendChild(panel);

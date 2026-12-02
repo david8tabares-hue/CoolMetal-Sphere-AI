@@ -39,25 +39,20 @@ export class Input {
     });
     window.addEventListener('keyup', e => { this.down.delete(e.code); if (e.code === 'ShiftRight') this.down.delete('ShiftLeft'); });
     window.addEventListener('blur', () => this.down.clear());
-    document.addEventListener('pointerlockchange', () => {
-      this.pointerLocked = document.pointerLockElement === this.canvas;
-      // Evita la carrera "bloqueo concedido después de abrir un panel".
-      if (this.pointerLocked && !this.canLock()) this.releaseLock();
-    });
-    window.addEventListener('mousemove', e => {
-      if (!this.pointerLocked || !this.enabled) return;
-      this.lookDX += e.movementX; this.lookDY += e.movementY;
+    // Clic / toque en el mapa → caminar hasta ese punto (alternativa a la destreza motriz con teclado).
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.4) return; // zona del joystick
+      if (e.button !== 0) return;
+      this.click = { x: e.clientX, y: e.clientY };
     });
     canvas.addEventListener('wheel', e => { this.wheel += Math.sign(e.deltaY); }, { passive: true });
     window.addEventListener('gamepadconnected', () => { this.usingGamepad = true; });
     this.setupTouch();
   }
 
-  requestLock() {
-    if (this.usingTouch || this.pointerLocked || !this.canLock()) return;
-    try { const p = (this.canvas as any).requestPointerLock?.(); if (p && p.catch) p.catch(() => {}); } catch { /* */ }
-  }
-  releaseLock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  /** Último clic/toque sobre el mapa (coordenadas de pantalla); se consume una vez. */
+  click: { x: number; y: number } | null = null;
+  consumeClick() { const c = this.click; this.click = null; return c; }
 
   held(a: Action): boolean { return this.down.has(this.settings.keys[a]) || this.touchHeld.has(a) || (a === 'crouch' && (this.down.has('ControlRight') || this.down.has('KeyC'))); }
   /** Consume una pulsación (flanco). */

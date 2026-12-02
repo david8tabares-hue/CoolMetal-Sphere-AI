@@ -1,17 +1,17 @@
-# Registro de errores y limitaciones — versión 0.1.0
+# Registro de errores y limitaciones — versión 0.2.0 (2D caricatura)
 
 Este documento dice con precisión qué está terminado y qué no. Nada de lo que aparece como
 "pendiente" se presenta como funcional dentro del juego.
 
 ## Alcance entregado (verificado)
 
-- Mundo 3D del Colegio Educar 2000 reconstruido desde la fotografía satelital, con perímetro
+- Mundo 2D estilo caricatura (vista 3/4) del Colegio Educar 2000 reconstruido desde la fotografía satelital, con perímetro
   físico, colisiones, recuperación automática del personaje, minimapa basado en la misma
-  geometría y mapa holográfico 3D con viaje rápido.
-- Protagonista personalizable con animaciones procedurales (caminar, correr, saltar, esquivar,
+  geometría y mapa holográfico con viaje rápido.
+- Protagonista caricatura personalizable con animaciones procedurales (caminar, correr, saltar, esquivar,
   agacharse, examinar, escanear, usar terminales, recoger, hablar).
 - **Investigación 01 completa** (10 fases): expediente, anomalía, exploración, escáner con
-  evidencias ocultas, panel de evidencias 3D, marcado de fragmentos, comparación de fuentes,
+  evidencias ocultas, panel de evidencias con dibujo rotable y ampliable, marcado de fragmentos, comparación de fuentes,
   documento alterado por NULL, tablero de hipótesis con reglas transparentes y alternativas
   válidas, desafío adaptativo con pistas y pregunta equivalente, reconstrucción holográfica
   completa o incompleta según el razonamiento, recompensas y resultados.
@@ -34,18 +34,15 @@ Este documento dice con precisión qué está terminado y qué no. Nada de lo qu
 | Interiores de edificios | No modelados | No son visibles en la foto; las terminales están en exteriores. |
 | Música con instrumentos históricos reales | Aproximación sintetizada (flauta generada) | Toda la música es original y generada en tiempo real; no hay grabaciones. |
 | Voces humanas de IRIS | No (subtítulos + voz sintetizada del navegador, opcional) | Requiere grabación/licencia de voz. |
-| Modelos GLB/glTF externos, compresión de texturas | No usados | Todos los modelos y texturas son procedurales (0 descargas de recursos). |
-| WebGPU, Web Workers, oclusión por hardware | No implementados | No necesarios para la escena actual; frustum culling + LOD + instancing. |
+| Sprites dibujados por un ilustrador | No | Todo el arte es vectorial procedural en estilo caricatura (0 descargas de imágenes). |
 | Aplicación ejecutable de escritorio | No | Se distribuye como web estática (funciona sin conexión tras la primera carga). |
 | Clasificaciones con alias | No | No requeridas para la investigación 01. |
 
 ## Errores conocidos / limitaciones técnicas
 
-- Con el puntero capturado (modo exploración en PC), los botones de los diálogos de IRIS se
-  activan con **Enter** (el clic va a la cámara). Al abrir cualquier panel el puntero se libera.
-- En el entorno de pruebas automatizadas (GPU por software SwiftShader) el juego corre a
-  3–10 FPS; **no es representativo** del rendimiento en un equipo real. Las cifras reales deben
-  medirse en los equipos del colegio con el monitor integrado (ver `INFORME_PRUEBAS.md`).
+- El rendimiento solo se midió en un contenedor sin GPU (43–60 FPS); falta medir en los equipos del
+  colegio con el monitor integrado (ver `INFORME_PRUEBAS.md`).
+- Los edificios se ven desde una perspectiva 3/4 fija; no se puede girar la cámara (decisión de diseño 2D).
 - El tiempo de juego se limita a pasos de 50 ms: con FPS muy bajos, las animaciones avanzan más
   despacio que el tiempo real (evita saltos de física); el cronómetro del modo concurso usa el
   reloj real.
@@ -66,3 +63,11 @@ Este documento dice con precisión qué está terminado y qué no. Nada de lo qu
 8. Contador de draw calls medía solo el último pase de posprocesado → contadores acumulados.
 9. El foco inicial caía en el botón ✕ (Enter cerraba el panel) → foco en la acción principal o el panel.
 10. La cámara de la intro atravesaba las tiendas holográficas; el logotipo se superponía a la alerta → corregidos.
+
+## Cambio de versión 0.1 → 0.2
+
+A pedido del equipo, el juego pasó de 3D (Three.js) a **2D estilo caricatura** (Canvas 2D). Se
+conservaron sin cambios la misión, el tablero, las preguntas, el motor adaptativo, el guardado, los
+idiomas y la accesibilidad. Mejoras derivadas: ya no hay captura del puntero (los diálogos se pueden
+pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el paquete pasó de 206 KB a
+66 KB.

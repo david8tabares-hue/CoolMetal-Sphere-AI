@@ -2,27 +2,31 @@
 
 ## Decisión de arquitectura
 
+Versión 0.2: el juego pasó de 3D a **2D estilo caricatura** por decisión del equipo.
+
 | Opción | Evaluación | Decisión |
 |---|---|---|
-| Unity / Godot | Excelentes editores, pero exigen exportación WebGL pesada (decenas de MB), licencias/flujo de compilación y no se pueden construir ni probar en este entorno sin editor. | Descartado |
-| Babylon.js | Motor completo, buen rendimiento. | Válido, pero no necesario |
-| **Three.js + TypeScript + Vite** | Un solo motor gráfico, WebGL 2, paquete ligero (~180 KB gzip), carga rápida en el navegador del colegio, sin instalación, probado automáticamente con Playwright. | **Elegido** |
+| Unity / Godot | Exportación web pesada y flujo de compilación con editor. | Descartado |
+| Phaser / PixiJS | Útiles para sprites en mapa de bits; el juego usa dibujo vectorial procedural. | No necesario |
+| **Canvas 2D + TypeScript + Vite** | Sin dependencias de motor, 66 KB gzip en total, funciona sin GPU, dibujo vectorial nítido a cualquier resolución. | **Elegido** |
 
-Un único motor gráfico (Three.js r170). Sin dependencias de servicios externos ni de IA en línea.
+Motor de dibujo propio (`src/render/View.ts` + `Toon.ts`): vista cenital en perspectiva 3/4, contornos gruesos,
+sombras planas, ordenación por profundidad (los objetos más al sur se dibujan encima) y descarte de lo que
+queda fuera de pantalla. Sin dependencias de servicios externos ni de IA en línea.
 
 ## Estructura de módulos (`src/`)
 
 | Módulo del documento de diseño | Archivo |
 |---|---|
 | Game Engine | `core/Game.ts` (bucle, estados, orquestación) |
-| Rendering Engine | `core/Renderer.ts` (perfiles, cielo, sombras, bloom, resolución dinámica) |
-| Player Controller | `player/Player.ts` (modelo procedural, animaciones, física) |
-| Camera System | `core/CameraRig.ts` (tercera persona con colisión) |
+| Rendering Engine | `render/View.ts` (cámara, perfiles, resolución dinámica, filtros de ambiente) + `render/Toon.ts` (estilo caricatura) |
+| Player Controller | `player/Player2D.ts` (personaje caricatura, animaciones procedurales, física, clic para moverse) |
+| Camera System | `Game.followCamera` (seguimiento suave con anticipación) y `cinematic/Intro.ts` (planos de cámara) |
 | Physics / Collision System | `world/Collision.ts` (círculos, cajas orientadas, perímetro poligonal, raycast) |
-| Campus Manager | `world/CampusLayout.ts` (datos medidos de la foto) + `world/CampusBuilder.ts` |
-| Historical Simulation Manager | `world/Reconstruction.ts` |
+| Campus Manager | `world/CampusLayout.ts` (datos medidos de la foto) + `world/Campus2D.ts` |
+| Historical Simulation Manager | `world/Reconstruction2D.ts` |
 | Investigation Engine / Mission Manager | `systems/MissionRuntime.ts` + `core/Game.ts` (fases 1–10) |
-| Evidence System | `systems/MissionRuntime.ts`, `ui/EvidencePanel.ts`, `world/Props.ts` |
+| Evidence System | `systems/MissionRuntime.ts`, `ui/EvidencePanel.ts`, `world/Sprites.ts` |
 | Hypothesis Engine | `systems/HypothesisEngine.ts` + `ui/Board.ts` |
 | Question Engine | `systems/QuestionEngine.ts` + `ui/Challenge.ts` |
 | Adaptive Learning System | `systems/Adaptive.ts` |
@@ -44,7 +48,7 @@ Se modelaron: perímetro (línea negra), edificio central de tres alas, 22 domos
 (circulares y poligonales con su color aproximado), edificios rectangulares (incluido el
 gran edificio en «L»), explanada de canchas con sus franjas de color, cancha de césped,
 quioscos amarillos, caminos, estacionamiento, ~47 árboles en sus posiciones y el contexto
-urbano exterior (no jugable). La foto **no** se usa como textura. Las etiquetas, marcadores y la
+urbano exterior (no jugable), todo dibujado en estilo caricatura. La foto **no** se usa como textura. Las etiquetas, marcadores y la
 línea negra de la captura no aparecen. Los interiores no se modelan (no son visibles en la foto).
 
 ## Añadir contenido sin tocar código
@@ -74,9 +78,9 @@ habilidad). Es una heurística pedagógica, no una medición psicométrica valid
 
 ## Rendimiento
 
-Instancing (árboles, arbustos, postes), LOD en domos, frustum culling, sombras con mapa
-pequeño que sigue al jugador, bloom solo en perfiles equilibrado/cinematográfico, resolución
-dinámica, `three` separado en su propio chunk, texturas procedurales (sin descargas).
-Tres perfiles: rendimiento · equilibrado · cinematográfico, con recomendación automática según
-la GPU detectada. El monitor mide FPS, percentil 95 del tiempo de fotograma, draw calls,
-triángulos y memoria JS (si el navegador la expone) y exporta un informe JSON.
+Dibujo vectorial con `Path2D` en unidades de mundo, descarte de entidades fuera de pantalla,
+una sola ordenación por profundidad por fotograma, resolución dinámica y sin recursos que descargar
+(todo es procedural). Tres perfiles: rendimiento (resolución 1×, sin sombras) · equilibrado (1,5×) ·
+cinematográfico (2×), con recomendación automática según el dispositivo. El monitor mide FPS,
+percentil 95 del tiempo de fotograma, número de sprites dibujados y memoria JS (si el navegador la
+expone) y exporta un informe JSON.

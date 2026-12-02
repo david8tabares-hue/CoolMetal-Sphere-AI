@@ -58,7 +58,7 @@ export class Showcase {
     const s = Math.floor(this.time);
     this.clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 5:00`;
     const g = this.g, m = g.mission;
-    if (this.step === 1 && m && m.anomalyPos.distanceTo(g.player.pos) < 30) this.goStep(2);
+    if (this.step === 1 && m && Math.hypot(m.anomalyPos.x - g.player.pos.x, m.anomalyPos.z - g.player.pos.z) < 30) this.goStep(2);
     if (this.step === 2 && m && m.prog.revealed.length >= 2 && m.essentialCollected()) this.goStep(3);
   }
 

@@ -1,14 +1,13 @@
 /**
- * Game Engine — bucle principal, estados y orquestación de todos los sistemas.
+ * Game Engine — bucle principal, estados y orquestación de todos los sistemas (versión 2D caricatura).
  */
-import * as THREE from 'three';
-import { Renderer, recommendProfile } from './Renderer';
+import { View, recommendProfile } from '../render/View';
+import { T, outlinedText, INK } from '../render/Toon';
 import { Input } from './Input';
-import { CameraRig } from './CameraRig';
-import { Campus, type Interactable } from '../world/CampusBuilder';
+import { Campus2D, type Entity, type Interactable } from '../world/Campus2D';
 import { SECTORS, SPAWN_PX, toWorld, type SectorId } from '../world/CampusLayout';
-import { Player } from '../player/Player';
-import { createIris } from '../world/Props';
+import { Player2D } from '../player/Player2D';
+import { drawIris } from '../world/Sprites';
 import { AudioSystem } from '../systems/Audio';
 import { PerfMonitor } from '../systems/Perf';
 import { SaveSystem } from '../systems/Save';
@@ -29,15 +28,15 @@ import { Showcase } from '../ui/Showcase';
 import type { Modal } from '../ui/dom';
 
 export type GameMode = 'loading' | 'intro' | 'menu' | 'play' | 'map' | 'custom';
+const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Game {
   settings: Settings = loadSettings();
-  r!: Renderer;
+  v!: View;
   input!: Input;
-  cam!: CameraRig;
-  campus!: Campus;
-  player!: Player;
-  iris!: ReturnType<typeof createIris>;
+  campus!: Campus2D;
+  player!: Player2D;
+  iris = { x: 0, z: 0, h: 2.4 };
   audio!: AudioSystem;
   perf = new PerfMonitor();
   save = new SaveSystem();
@@ -53,30 +52,28 @@ export class Game {
   intro: Intro | null = null;
   modal: Modal | null = null;
   menuEl: HTMLElement | null = null;
-  clock = new THREE.Clock();
+  private last = performance.now();
   elapsed = 0;
   nearest: Interactable | null = null;
   irisTalking = 0;
   private menuCamT = 0;
   private autosaveT = 0;
   private seenQuestions = new Set<string>();
+  private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.1.0';
+  version = '0.2.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
     i18n.lang = this.settings.lang;
     this.applyAccessibility();
     const canvas = document.getElementById('game') as HTMLCanvasElement;
-    onProgress(0.1, 'WebGL');
-    this.r = new Renderer(canvas, this.settings.gfx);
-    this.recommended = recommendProfile(this.r.gl);
+    onProgress(0.1, 'Canvas 2D');
+    this.v = new View(canvas, this.settings.gfx);
+    this.recommended = recommendProfile();
     onProgress(0.25, 'Campus');
-    this.campus = new Campus({ shadows: true, treeDetail: this.settings.gfx === 'performance' ? 0 : 1 });
-    this.r.scene.add(this.campus.root);
+    this.campus = new Campus2D();
     this.input = new Input(canvas, this.settings);
-    this.input.canLock = () => this.mode === 'play' && !this.modal && !document.querySelector('.modal');
-    this.cam = new CameraRig(this.r.camera);
     this.audio = new AudioSystem(this.settings);
     onProgress(0.45, 'Data');
     await this.save.init();
@@ -89,32 +86,32 @@ export class Game {
     if (loaded.state) { this.state = loaded.state; if (loaded.recovered) setTimeout(() => this.toast(t('recovered'), 'warn'), 1500); }
     this.state.lang = this.settings.lang;
     onProgress(0.8, 'Player');
-    this.player = new Player(this.state.appearance);
-    this.r.scene.add(this.player.root);
+    this.player = new Player2D(this.state.appearance);
     this.player.onFootstep = run => this.audio.footstep(run);
     this.player.onRecover = () => this.toast(i18n.lang === 'es' ? 'Posición recuperada' : 'Position recovered');
     const sp = toWorld(SPAWN_PX.x, SPAWN_PX.y);
     this.player.setPosition(sp.x, sp.z, Math.PI);
-    this.iris = createIris();
-    this.r.scene.add(this.iris.group);
+    this.iris = { x: sp.x - 1, z: sp.z - 0.5, h: 2.4 };
+    this.v.cam.x = sp.x; this.v.cam.z = sp.z;
     this.hud = new Hud(this);
     this.mapView = new MapView(this);
     this.campus.setNullUnlocked(this.state.rewards.codes.length >= 3);
     this.bindGlobalKeys();
-    this.r.renderer.compile(this.r.scene, this.r.camera);
     onProgress(1, 'OK');
     this.perf.loadMs = performance.now() - t0;
-    this.r.renderer.setAnimationLoop(() => this.frame());
+    const loop = () => { this.frame(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
   }
 
   // ——————————————————— Ciclo principal ———————————————————
-  private frame() {
-    const dt = Math.min(0.05, this.clock.getDelta());
+  frame() {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
     this.elapsed += dt;
     this.perf.tick();
     this.input.update();
-    this.campus.update(this.elapsed);
-    this.mission?.update(dt, this.elapsed);
+    if (this.mission) { this.mission.reduceFlashes = this.settings.reduceFlashes; this.mission.update(dt); }
     switch (this.mode) {
       case 'intro': this.intro?.update(dt); break;
       case 'menu': this.updateMenuCamera(dt); break;
@@ -123,30 +120,84 @@ export class Game {
       case 'custom': this.updateCustomCamera(dt); break;
     }
     this.updateIris(dt);
-    this.r.followShadow(this.player.pos.x, this.player.pos.z);
-    this.r.render();
-    this.perf.sample(this.r.renderer.info.render, this.r.profile, this.r.scale);
-    if (this.perf.samples.length && this.elapsed % 2 < dt) this.r.adaptResolution(this.perf.avgMs);
-    this.hud.updatePerf(this.perf, this.r);
+    this.v.shake = Math.max(0, this.v.shake - dt);
+    this.render();
+    this.perf.sample({ calls: this.v.drawn, triangles: 0 }, this.v.profile, this.v.scale);
+    if (this.perf.samples.length && this.elapsed % 2 < dt) this.v.adaptResolution(this.perf.avgMs);
+    this.hud.updatePerf(this.perf, this.v);
     this.showcase?.update(dt);
+  }
+
+  /** Dibuja el mundo 2D: suelo → efectos de suelo → entidades ordenadas por profundidad → etiquetas. */
+  render() {
+    const v = this.v, ctx = v.ctx, tt = this.elapsed;
+    T.px = 1 / v.ppm; T.t = tt;
+    v.clear('#6cc04c');
+    v.worldTransform();
+    this.campus.setPlayerPos(this.player.pos);
+    this.campus.drawGround(ctx, v, tt);
+    this.mission?.drawGroundFx(ctx);
+    if (this.clickMark && tt - this.clickMark.t < 0.6) {
+      const a = 1 - (tt - this.clickMark.t) / 0.6;
+      ctx.strokeStyle = `rgba(0,229,255,${a})`; ctx.lineWidth = 3 * T.px; ctx.beginPath(); ctx.ellipse(this.clickMark.x, this.clickMark.z, 0.6 + (1 - a), 0.45 + (1 - a) * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    const vis = v.visible(10);
+    const ents: Entity[] = [];
+    const pushVis = (list: Entity[]) => { for (const e of list) if (e.x + e.r > vis.x0 && e.x - e.r < vis.x1 && e.z + e.r > vis.z0 && e.z - e.r < vis.z1) ents.push(e); };
+    pushVis(this.campus.entities);
+    if (this.mission) pushVis(this.mission.allEntities());
+    if (this.intro) pushVis(this.intro.entities());
+    const showPlayer = this.mode !== 'menu';
+    if (showPlayer) ents.push({ x: this.player.pos.x, z: this.player.pos.z + 0.01, r: 2, draw: (c, t2) => this.player.draw(c, t2, 1.55) });
+    if (showPlayer && this.mode !== 'map') ents.push({ x: this.iris.x, z: this.iris.z, r: 2, draw: (c, t2) => drawIris(c, this.iris.x, this.iris.z - this.iris.h * 0.62, t2, this.irisTalking > 0, Math.sign(this.player.pos.x - this.iris.x)) });
+    ents.sort((a, b) => a.z - b.z);
+    for (const e of ents) e.draw(ctx, tt, v);
+    v.drawn = ents.length;
+    if (this.mode === 'map') this.mapView.drawWorld(ctx);
+    // etiqueta de la reconstrucción (pantalla)
+    v.screenTransform();
+    const rc = this.mission?.recon;
+    if (rc?.active && this.mode !== 'map') {
+      const p = rc.labelPos(), s = v.toScreen(p.x, p.z, 4);
+      if (s.x > -200 && s.x < v.W + 200 && s.y > -60 && s.y < v.H + 60) {
+        ctx.font = '700 14px "Fredoka", system-ui, sans-serif';
+        const lines = wrap(ctx, rc.disclaimer, 380);
+        const w = 400, h = lines.length * 18 + 18;
+        ctx.fillStyle = 'rgba(255,250,240,0.95)'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(s.x - w / 2, s.y - h / 2, w, h, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = rc.quality === 'full' ? '#a15c00' : '#c2410c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        lines.forEach((l, i) => ctx.fillText(l, s.x, s.y - h / 2 + 18 + i * 18));
+      }
+    }
+    if (this.mode === 'menu') { /* el logotipo lo pinta el DOM */ }
+    if (this.mode === 'play' && this.nearest && !this.modal) {
+      const s = v.toScreen(this.nearest.pos.x, this.nearest.pos.z, this.nearest.kind === 'evidence' ? 4.2 : 5.2);
+      outlinedText(ctx, `E · ${L(this.nearest.label)}`, s.x, s.y - 10, 15, '#fff');
+    }
+    v.overlay();
   }
 
   private updatePlay(dt: number) {
     const blocked = !!this.modal;
     const look = this.input.consumeLook();
-    if (!blocked) this.cam.look(look.dx, look.dy, look.wheel);
-    const { f, r } = this.cam.basis();
-    const mv = new THREE.Vector2(f.x * this.input.moveY + r.x * this.input.moveX, f.y * this.input.moveY + r.y * this.input.moveX);
+    if (!blocked && look.wheel) this.v.cam.zoom = Math.max(0.9, Math.min(2.8, this.v.cam.zoom * (1 - look.wheel * 0.1)));
+    const click = this.input.consumeClick();
+    if (click && !blocked) {
+      const w = this.v.toWorld(click.x, click.y);
+      const hit = this.findInteractableAt(w.x, w.z);
+      this.player.target = hit ? { x: hit.pos.x + (this.player.pos.x > hit.pos.x ? 1.2 : -1.2), z: hit.pos.z + 0.8 } : w;
+      this.clickMark = { x: w.x, z: w.z, t: this.elapsed };
+    }
+    const mv = { x: this.input.moveX, z: -this.input.moveY };
     const run = this.input.held('run');
     const jump = !blocked && this.input.pressed('jump');
     const crouchTap = !blocked && this.input.pressed('crouch');
     this.player.update(dt, mv, run, jump, this.input.held('crouch'), crouchTap, this.campus.collision, blocked);
     if (jump) this.audio.jump();
-    this.cam.update(dt, this.player.pos, this.player.y, this.campus.collision, this.player.crouching);
+    this.followCamera(dt);
     this.state.stats.playTimeMs += dt * 1000;
     if (this.mission && !this.mission.prog.completed) this.mission.prog.timeMs += dt * 1000;
 
-    // interacción
     this.nearest = this.findInteractable();
     if (!blocked) {
       if (this.input.pressed('interact') && this.nearest) this.interact(this.nearest);
@@ -163,36 +214,47 @@ export class Game {
     if (this.autosaveT > 45) { this.autosaveT = 0; this.persist(); }
   }
 
+  private followCamera(dt: number) {
+    const c = this.v.cam, p = this.player.pos;
+    const tx = p.x + this.player.vel.x * 0.35, tz = p.z + this.player.vel.z * 0.35 - 1;
+    const k = 1 - Math.exp(-(this.settings.reduceMotion ? 12 : 5) * dt);
+    c.x += (tx - c.x) * k; c.z += (tz - c.z) * k;
+  }
+
   private updateIris(dt: number) {
     this.irisTalking = Math.max(0, this.irisTalking - dt);
     const p = this.player.pos;
-    const off = new THREE.Vector3(-0.9, 2.2 + Math.sin(this.elapsed * 1.6) * 0.12, -0.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.player.facing);
-    const target = new THREE.Vector3(p.x + off.x, this.player.y + off.y, p.z + off.z);
-    this.iris.group.position.lerp(target, 1 - Math.exp(-4 * dt));
-    this.iris.update(this.elapsed, this.irisTalking > 0);
-    this.iris.group.visible = this.mode === 'play' || this.mode === 'custom' || this.mode === 'intro';
+    const side = Math.sin(this.player.facing) >= 0 ? -1 : 1;
+    const tx = p.x + side * 1.1, tz = p.z - 0.4;
+    const k = 1 - Math.exp(-3.5 * dt);
+    this.iris.x += (tx - this.iris.x) * k; this.iris.z += (tz - this.iris.z) * k;
+    this.iris.h = 3.8 + Math.sin(this.elapsed * 1.6) * 0.15 + this.player.y;
   }
 
-  private menuAnchor = new THREE.Vector3();
   private updateMenuCamera(dt: number) {
-    this.menuCamT += dt * (this.settings.reduceMotion ? 0.01 : 0.04);
-    const a = this.menuCamT, R = 95;
-    this.r.camera.position.set(Math.cos(a) * R, 48 + Math.sin(a * 0.7) * 6, Math.sin(a) * R + 10);
-    this.menuAnchor.set(Math.cos(a * 0.5) * 8, 0, 4);
-    this.r.camera.lookAt(this.menuAnchor);
+    this.menuCamT += dt * (this.settings.reduceMotion ? 0.01 : 0.05);
+    const a = this.menuCamT, c = this.campus.center;
+    this.v.cam.x = c.x + Math.cos(a) * 28 + 12; this.v.cam.z = c.z + Math.sin(a * 0.8) * 30;
+    this.v.cam.zoom = 1.0;
   }
 
   private updateCustomCamera(_dt: number) {
     const p = this.player.pos;
-    const f = this.player.facing;
-    this.r.camera.position.set(p.x + Math.sin(f) * 3.2 + Math.cos(f) * 0.9, 1.6, p.z + Math.cos(f) * 3.2 - Math.sin(f) * 0.9);
-    this.r.camera.lookAt(p.x, 1.05, p.z);
-    this.player.update(0.016, new THREE.Vector2(), false, false, false, false, this.campus.collision, true);
+    this.v.cam.zoom = 4.2;
+    this.v.cam.x = p.x + (window.innerWidth > 700 ? 2.2 : 0); this.v.cam.z = p.z - 1.2;
+    this.player.facing = 0;
+    this.player.update(0.016, { x: 0, z: 0 }, false, false, false, false, this.campus.collision, true);
   }
 
   // ——————————————————— Interacción ———————————————————
+  private allInteractables() { return [...this.campus.interactables.filter(i => i.enabled), ...(this.mission?.interactables() ?? [])]; }
+  private findInteractableAt(x: number, z: number): Interactable | null {
+    let best: Interactable | null = null, bd = 2.2;
+    for (const it of this.allInteractables()) { const d = Math.hypot(it.pos.x - x, it.pos.z - z + 1); if (d < bd) { bd = d; best = it; } }
+    return best;
+  }
   private findInteractable(): Interactable | null {
-    const list = [...this.campus.interactables.filter(i => i.enabled), ...(this.mission?.interactables() ?? [])];
+    const list = this.allInteractables();
     let best: Interactable | null = null, bd = Infinity;
     for (const it of list) {
       const d = Math.hypot(it.pos.x - this.player.pos.x, it.pos.z - this.player.pos.z);
@@ -231,7 +293,7 @@ export class Game {
     } else if (res.nearby.length) {
       this.toast(i18n.lang === 'es' ? `${res.nearby.length} objetos investigables en rango` : `${res.nearby.length} investigable objects in range`);
     } else {
-      const d = this.mission.anomalyPos.distanceTo(this.player.pos);
+      const d = dist(this.mission.anomalyPos, this.player.pos);
       this.toast(i18n.lang === 'es' ? `Señal de anomalía a ${Math.round(d)} m` : `Anomaly signal ${Math.round(d)} m away`);
     }
   }
@@ -308,7 +370,7 @@ export class Game {
     this.audio.build();
     this.mission.recon.build(q);
     this.mission.syncVisibility();
-    this.cam.shake = this.settings.reduceMotion ? 0 : 0.4;
+    this.v.shake = this.settings.reduceMotion ? 0 : 0.4;
     if (q === 'partial') {
       this.say([
         i18n.lang === 'es' ? 'La reconstrucción está incompleta: algunas viviendas y actividades parpadean porque la simulación no tiene suficiente respaldo.' : 'The reconstruction is incomplete: some dwellings and activities flicker because the simulation lacks enough support.',
@@ -335,7 +397,7 @@ export class Game {
   private missionTick() {
     const m = this.mission; if (!m) return;
     const p = m.prog;
-    if (p.phase === 2 && m.anomalyPos.distanceTo(this.player.pos) < 30) {
+    if (p.phase === 2 && dist(m.anomalyPos, this.player.pos) < 30) {
       p.phase = 3; this.audio.glitch();
       this.say([i18n.lang === 'es' ? 'Ahí está la anomalía. NULL alteró la reconstrucción del Laboratorio Alpha. Explora y examina cada objeto con E.' : 'There\'s the anomaly. NULL altered Laboratory Alpha\'s reconstruction. Explore and examine each object with E.']);
       this.audio.setMood('investigate');
@@ -360,7 +422,6 @@ export class Game {
     const prog: MissionProgress = this.state.missions[id] ?? (this.state.missions[id] = newMissionProgress());
     this.state.activeMission = id;
     this.mission = new MissionRuntime(def, this.campus, prog, i18n.lang);
-    this.r.scene.add(this.mission.root);
     this.enterPlay();
     if (prog.phase <= 1) {
       this.say(def.briefing[i18n.lang], () => { prog.phase = 2; this.persist(); this.toast(L(PHASES[1]), 'good'); });
@@ -374,11 +435,9 @@ export class Game {
   enterPlay() {
     this.closeMenu();
     this.mode = 'play';
-    this.cam.mode = 'follow';
-    this.r.setTimeOfDay('day');
+    this.v.tint = 'day'; this.v.cam.zoom = 1.9;
+    this.v.cam.x = this.player.pos.x; this.v.cam.z = this.player.pos.z;
     this.hud.show(true);
-    this.cam.snapBehind(this.player.facing);
-    this.input.requestLock();
     this.audio.setMood(this.mission ? 'investigate' : 'explore');
   }
 
@@ -423,11 +482,11 @@ export class Game {
   say(lines: string[], done?: () => void) { this.hud.dialog(lines, done); }
   speak(line: string) { this.irisTalking = Math.min(6, line.length * 0.05); this.audio.iris(line, i18n.lang); }
   toast(msg: string, kind: 'info' | 'good' | 'warn' = 'info') { this.hud.toast(msg, kind); }
-  setModal(m: Modal) { this.modal?.close(); this.modal = m; this.input.releaseLock(); }
-  clearModal() { this.modal = null; if (this.mode === 'play') setTimeout(() => { if (!this.modal) this.input.requestLock(); }, 50); }
+  setModal(m: Modal) { this.modal?.close(); this.modal = m; this.player.target = null; }
+  clearModal() { this.modal = null; }
 
-  openMap() { if (this.mode !== 'play') return; this.mode = 'map'; this.hud.show(false); this.input.releaseLock(); this.mapView.open(); }
-  closeMap() { this.mapView.close(); this.mode = 'play'; this.hud.show(true); this.input.requestLock(); }
+  openMap() { if (this.mode !== 'play') return; this.mode = 'map'; this.hud.show(false); this.mapView.open(); }
+  closeMap() { this.mapView.close(); this.mode = 'play'; this.hud.show(true); }
   openCourses() { this.setModal(Screens.openCourses(this)); }
   openInventory() { this.setModal(Screens.openInventory(this)); }
   openPause() { this.setModal(Screens.openPause(this)); }
@@ -435,8 +494,7 @@ export class Game {
   showMenu() {
     this.mode = 'menu';
     this.hud.show(false);
-    this.input.releaseLock();
-    this.r.setTimeOfDay('sunset');
+    this.v.tint = 'sunset';
     this.audio.setMood('menu');
     this.menuEl = Screens.mainMenu(this);
   }
@@ -460,7 +518,6 @@ export class Game {
     root.style.setProperty('--scale', String(this.settings.textScale));
     root.classList.toggle('hc', this.settings.highContrast);
     root.classList.toggle('reduce-motion', this.settings.reduceMotion);
-    if (this.r) this.r.setBloomStrength(this.settings.reduceFlashes ? 0.25 : 0.55);
   }
 
   async persist() {
@@ -475,11 +532,17 @@ export class Game {
     window.addEventListener('keydown', e => {
       if (this.mode === 'map' && (e.code === this.settings.keys.map || e.code === 'Escape')) { e.preventDefault(); this.closeMap(); }
     });
-    document.getElementById('game')!.addEventListener('click', () => { this.audio.unlock(); if (this.mode === 'play' && !this.modal) this.input.requestLock(); });
+    document.getElementById('game')!.addEventListener('click', () => this.audio.unlock());
     window.addEventListener('pointerdown', () => this.audio.unlock(), { once: true });
     window.addEventListener('keydown', () => this.audio.unlock(), { once: true });
     window.addEventListener('beforeunload', () => { if (this.mode === 'play') this.persist(); });
   }
 
   locText(x: Loc) { return L(x); }
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
+  const words = text.split(' '); const out: string[] = []; let cur = '';
+  for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > max && cur) { out.push(cur); cur = w; } else cur = tt; }
+  if (cur) out.push(cur); return out;
 }
