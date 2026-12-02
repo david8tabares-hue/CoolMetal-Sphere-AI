@@ -1,0 +1,116 @@
+# RAZONA STEEM — HISTORY PROTOCOL
+
+**El pasado esconde la verdad. Tu razonamiento puede descubrirla.**
+*History hides the truth. Reasoning reveals it.*
+
+Videojuego educativo 3D de investigación histórica para Bachillerato (BGU), ambientado en una
+reconstrucción del **Colegio Educar 2000** (Ecuador) en el año 2045. El estudiante no responde
+cuestionarios: recorre el colegio, escanea evidencias, detecta manipulaciones de la anomalía NULL,
+conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamiento adaptativos.
+
+| | |
+|---|---|
+| ![Menú](docs/img/menu.jpg) | ![Evidencia alterada por NULL](docs/img/evidencia-null.jpg) |
+| ![Tablero de hipótesis](docs/img/tablero.jpg) | ![Desafío de razonamiento](docs/img/desafio.jpg) |
+| ![Reconstrucción holográfica](docs/img/reconstruccion.jpg) | ![Resultados](docs/img/resultados.jpg) |
+
+*Capturas tomadas en el entorno de pruebas automatizadas (renderizado por software, perfil «Rendimiento»).*
+
+> **Estado de esta versión (0.1.0): primera investigación completamente jugable (vertical slice).**
+> Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
+
+---
+
+## Instalación y ejecución
+
+Requisitos: Node.js 18+ y un navegador con WebGL 2 (Chrome, Edge, Firefox, Safari 15+).
+
+```bash
+cd razona-steem
+npm install
+npm run dev          # desarrollo → http://localhost:5173
+npm run build        # versión de producción en dist/ (TypeScript estricto + Vite)
+npm run preview      # sirve dist/ en http://localhost:4173
+npm test             # pruebas unitarias y de contenido (Vitest)
+npm run e2e          # prueba de extremo a extremo (requiere `npm run dev` y Playwright)
+```
+
+La carpeta `dist/` es estática: puede copiarse a cualquier servidor web o abrirse con
+`npm run preview`. Tras la primera carga, el *service worker* guarda los recursos para
+funcionar **sin conexión** (útil en el concurso).
+
+Parámetros de URL útiles: `?skipintro` (omite la introducción), `?lang=es|en`,
+`?gfx=performance|balanced|cinematic`.
+
+---
+
+## Manual de usuario
+
+### Menú principal
+Iniciar investigación · Continuar expediente · Seleccionar curso · Archivo histórico ·
+Entrenamiento · Modo concurso · Perfil · Configuración · selector ES/EN.
+
+### Controles (PC, reasignables en Configuración → Controles)
+
+| Acción | Tecla |
+|---|---|
+| Moverse | W A S D (o flechas) |
+| Cámara | Ratón (clic en la escena para capturar el puntero) · rueda = zoom |
+| Correr | Shift |
+| Saltar | Espacio |
+| Agacharse / esquivar | Ctrl (mantener = agacharse; pulsar mientras corres = esquivar) |
+| Interactuar / examinar | E |
+| STEEM SCANNER | Q |
+| Tablero de hipótesis | Tab |
+| Mapa holográfico | M |
+| Expedientes | J |
+| Inventario | I |
+| Pausa | Esc |
+| Avanzar diálogo de IRIS | Enter |
+
+**Mando:** stick izq. mover · stick der. cámara · A saltar · X interactuar · Y escáner ·
+B agacharse · Select tablero · Start pausa. **Móvil/tablet:** joystick virtual a la izquierda,
+arrastrar a la derecha para la cámara, botones táctiles para escáner, interacción, salto,
+correr, agacharse, tablero, mapa y pausa.
+
+### Investigación 01 — «El asentamiento desaparecido» (Expediente Alpha)
+1. **Expediente:** IRIS explica la misión.
+2. **Localiza la anomalía** en el Laboratorio Alpha (canchas; marcador naranja del minimapa).
+3. **Explora** y **examina** cada objeto con **E**: rota el modelo 3D, lee sus fragmentos,
+   márcalos como *dato clave* o *contradicción*, **compara** fuentes y **guarda** la evidencia.
+4. Usa el **escáner (Q)**: revela dos evidencias ocultas (columna de polen y restos de fauna).
+5. En el **informe ARCH-7** (alterado por NULL) marca las tres afirmaciones manipuladas.
+6. Abre el **tablero (Tab)**: conecta evidencias, hipótesis y procesos con relaciones tipadas.
+   Los criterios de evaluación son visibles; hay configuraciones alternativas válidas.
+7. **Desafío de razonamiento:** preguntas adaptativas sin límite de tiempo, pistas progresivas,
+   explicación de cada alternativa, reintento y pregunta equivalente.
+8. **Reconstrucción holográfica:** completa si el razonamiento es sólido; incompleta (con
+   explicación y ronda de consolidación) si no lo es.
+9. **Recuperación** del fragmento ALPHA-1 y **resultados** con gráfico de habilidades.
+
+### Sectores del colegio (según la fotografía satelital)
+01 Central de Operaciones (edificio central en «Y») · 02 Laboratorio Alpha (canchas y áreas
+verdes) · 03 Laboratorio Beta (domos superiores) · 04 Laboratorio Omega (edificios laterales) ·
+05 Archivo Histórico (edificio largo inferior) · 06 Centro de Entrenamiento · 07 Núcleo NULL
+(domo blanco aislado, bloqueado hasta reunir los tres códigos).
+
+### Modo concurso (INTERNATIONAL SHOWCASE)
+Recorrido de 5 minutos con las mecánicas reales: presentación → exploración → escáner →
+tablero → reconstrucción → aprendizaje adaptativo → perfil académico. Cronómetro visible,
+botón **Reiniciar demostración** y botón **Paso ▸** (asistencia de demo que aplica la solución
+de referencia del paso actual y lo indica en pantalla). Usa un estado temporal: **no modifica
+el expediente guardado del estudiante**.
+
+### Privacidad
+Sin cuentas, sin publicidad, sin rastreo, sin microtransacciones. El progreso se guarda solo en
+el dispositivo (IndexedDB con suma de verificación y copia de respaldo). El alias es opcional.
+El informe académico se exporta como archivo local.
+
+---
+
+## Documentación
+
+- [Manual técnico](docs/MANUAL_TECNICO.md)
+- [Matriz curricular (validación pendiente)](docs/MATRIZ_CURRICULAR.md)
+- [Informe de pruebas y de rendimiento](docs/INFORME_PRUEBAS.md)
+- [Registro de errores y limitaciones](docs/LIMITACIONES.md)

@@ -1,0 +1,434 @@
+{
+  "bank": "training-examples",
+  "version": 1,
+  "curriculum": {
+    "status": "pending_validation",
+    "note": "Ejemplos 2 a 7 del documento de diseño RAZONA STEEM. Son preguntas de razonamiento general, sin asignación curricular definitiva. Se usan en el Modo Entrenamiento y en el sistema adaptativo como práctica de habilidades."
+  },
+  "questions": [
+    {
+      "id": "EX-02",
+      "course": "general",
+      "mission": null,
+      "difficulty": "intermediate",
+      "reasoning": "documentary",
+      "group": "sources",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 2 del documento de diseño."
+      },
+      "answer": 2,
+      "es": {
+        "topic": "Interpretación de fuentes",
+        "subtopic": "Contraste de testimonios",
+        "context": "Dos fuentes describen los efectos de una reforma.",
+        "evidence": [
+          "Una autoridad afirma que la reforma benefició a toda la sociedad.",
+          "Un documento elaborado por trabajadores sostiene que sus condiciones laborales no mejoraron."
+        ],
+        "stem": "¿Qué procedimiento permitiría evaluar mejor ambas afirmaciones?",
+        "options": [
+          "Aceptar exclusivamente la versión de la autoridad.",
+          "Considerar automáticamente verdadera la versión de los trabajadores, porque son quienes vivieron directamente las consecuencias de la reforma.",
+          "Contrastar ambas fuentes con registros económicos, testimonios adicionales y su contexto histórico.",
+          "Descartar todos los documentos que contengan opiniones."
+        ],
+        "justification": "Ninguna fuente es neutral por su origen. Contrastarlas con datos independientes y con su contexto permite evaluar qué parte de cada afirmación está respaldada.",
+        "distractors": {
+          "0": "La posición de autoridad no garantiza exactitud; puede tener interés en presentar la reforma como exitosa.",
+          "1": "Los trabajadores también tienen una perspectiva particular; su versión debe contrastarse igual.",
+          "3": "Casi todas las fuentes contienen valoraciones; descartarlas eliminaría información valiosa."
+        },
+        "hints": [
+          "¿Alguna de las dos fuentes es neutral?",
+          "¿Qué tipo de datos no dependen de la opinión de ninguno de los dos grupos?",
+          "Evaluar no es elegir un bando."
+        ]
+      },
+      "en": {
+        "topic": "Interpreting sources",
+        "subtopic": "Comparing testimonies",
+        "context": "Two sources describe the effects of a reform.",
+        "evidence": [
+          "An authority states that the reform benefited the whole of society.",
+          "A document written by workers argues that their working conditions did not improve."
+        ],
+        "stem": "Which procedure would best evaluate both claims?",
+        "options": [
+          "Accept only the authority's version.",
+          "Automatically consider the workers' version true, because they directly experienced the consequences of the reform.",
+          "Check both sources against economic records, additional testimonies and their historical context.",
+          "Discard every document that contains opinions."
+        ],
+        "justification": "No source is neutral because of where it comes from. Checking them against independent data and their context shows which part of each claim is supported.",
+        "distractors": {
+          "0": "A position of authority does not guarantee accuracy; it may have an interest in presenting the reform as a success.",
+          "1": "Workers also have a particular perspective; their version must be checked too.",
+          "3": "Almost every source contains judgements; discarding them would remove valuable information."
+        },
+        "hints": [
+          "Is either source neutral?",
+          "What kind of data does not depend on either group's opinion?",
+          "Evaluating is not picking a side."
+        ]
+      }
+    },
+    {
+      "id": "EX-03",
+      "course": "general",
+      "mission": null,
+      "difficulty": "intermediate",
+      "reasoning": "causal",
+      "group": "political",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 3 del documento de diseño."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Transformaciones políticas",
+        "subtopic": "Límites del poder y participación",
+        "context": "Un grupo social impulsa reformas para limitar la autoridad absoluta de un gobernante.",
+        "evidence": [
+          "Las reformas limitan la autoridad del gobernante.",
+          "Gran parte de la población sigue excluida de la participación política."
+        ],
+        "stem": "¿Qué conclusión explica mejor esta situación?",
+        "options": [
+          "Una transformación política puede limitar el poder sin garantizar de inmediato la participación universal.",
+          "Toda reforma política elimina las diferencias sociales.",
+          "Limitar la autoridad de un gobernante significa eliminar cualquier forma de gobierno y dejar el poder sin ninguna institución que lo ejerza.",
+          "La exclusión política demuestra que no ocurrió ninguna transformación."
+        ],
+        "justification": "Los cambios políticos pueden ser parciales: transforman quién controla el poder sin ampliar necesariamente quién participa.",
+        "distractors": {
+          "1": "Las reformas pueden mantener o incluso crear desigualdades.",
+          "2": "Limitar un poder no equivale a eliminar el gobierno; puede redistribuirlo.",
+          "3": "Que el cambio sea parcial no significa que no exista."
+        },
+        "hints": [
+          "¿Qué cambió y qué permaneció?",
+          "¿Un cambio tiene que ser total para ser real?",
+          "Distingue entre quién gobierna y quién participa."
+        ]
+      },
+      "en": {
+        "topic": "Political transformations",
+        "subtopic": "Limits on power and participation",
+        "context": "A social group pushes for reforms to limit a ruler's absolute authority.",
+        "evidence": [
+          "The reforms limit the ruler's authority.",
+          "Much of the population remains excluded from political participation."
+        ],
+        "stem": "Which conclusion best explains this situation?",
+        "options": [
+          "A political transformation can limit power without immediately guaranteeing universal participation.",
+          "Every political reform eliminates social differences.",
+          "Limiting a ruler's authority means eliminating every form of government and leaving power with no institution to exercise it.",
+          "Political exclusion proves that no transformation took place."
+        ],
+        "justification": "Political changes can be partial: they change who controls power without necessarily widening who takes part.",
+        "distractors": {
+          "1": "Reforms can maintain or even create inequalities.",
+          "2": "Limiting a power is not abolishing government; it can redistribute it.",
+          "3": "A partial change is still a change."
+        },
+        "hints": [
+          "What changed and what remained?",
+          "Does a change have to be total to be real?",
+          "Distinguish who governs from who participates."
+        ]
+      }
+    },
+    {
+      "id": "EX-04",
+      "course": "general",
+      "mission": null,
+      "difficulty": "intermediate",
+      "reasoning": "perspective",
+      "group": "perspective",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 4 del documento de diseño."
+      },
+      "answer": 3,
+      "es": {
+        "topic": "Análisis de perspectivas",
+        "subtopic": "Expansión territorial",
+        "context": "Dos grupos describen de manera diferente un proceso de expansión territorial.",
+        "evidence": [
+          "El primer grupo destaca las oportunidades comerciales.",
+          "El segundo grupo enfatiza la pérdida de autonomía y recursos."
+        ],
+        "stem": "¿Qué interpretación está mejor sustentada?",
+        "options": [
+          "Una de las perspectivas debe ser falsa por definición.",
+          "La expansión territorial tuvo necesariamente los mismos efectos para todos los grupos, aunque cada uno los describa con palabras distintas.",
+          "Las consecuencias económicas y políticas no pueden estudiarse conjuntamente.",
+          "Un mismo proceso puede generar beneficios y perjuicios distintos según la posición de cada grupo."
+        ],
+        "justification": "Las dos descripciones pueden ser simultáneamente ciertas porque se refieren a efectos distintos sobre grupos distintos.",
+        "distractors": {
+          "0": "Dos perspectivas diferentes no son necesariamente contradictorias.",
+          "1": "Las propias fuentes muestran efectos diferentes.",
+          "2": "Los historiadores estudian con frecuencia cómo se relacionan economía y política."
+        },
+        "hints": [
+          "¿Las dos descripciones hablan de lo mismo?",
+          "¿Pueden ser ciertas al mismo tiempo?",
+          "Piensa en la posición de cada grupo."
+        ]
+      },
+      "en": {
+        "topic": "Analysing perspectives",
+        "subtopic": "Territorial expansion",
+        "context": "Two groups describe a process of territorial expansion differently.",
+        "evidence": [
+          "The first group highlights trade opportunities.",
+          "The second group stresses the loss of autonomy and resources."
+        ],
+        "stem": "Which interpretation is best supported?",
+        "options": [
+          "One of the perspectives must be false by definition.",
+          "The territorial expansion necessarily had the same effects for every group, even if each describes them in different words.",
+          "Economic and political consequences cannot be studied together.",
+          "The same process can produce different benefits and harms depending on each group's position."
+        ],
+        "justification": "Both descriptions can be true at once because they refer to different effects on different groups.",
+        "distractors": {
+          "0": "Two different perspectives are not necessarily contradictory.",
+          "1": "The sources themselves show different effects.",
+          "2": "Historians often study how economics and politics are connected."
+        },
+        "hints": [
+          "Are the two descriptions about the same thing?",
+          "Can they be true at the same time?",
+          "Think about each group's position."
+        ]
+      }
+    },
+    {
+      "id": "EX-05",
+      "course": "general",
+      "mission": null,
+      "difficulty": "basic",
+      "reasoning": "causal",
+      "group": "economic",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 5 del documento de diseño."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Razonamiento económico",
+        "subtopic": "Producción y distribución",
+        "context": "Una sociedad incrementa su producción.",
+        "evidence": [
+          "Los recursos adicionales se concentran en una pequeña parte de la población."
+        ],
+        "stem": "¿Qué consecuencia podría producirse?",
+        "options": [
+          "Una distribución automáticamente igualitaria.",
+          "Un aumento de la producción acompañado de mayores desigualdades.",
+          "La desaparición inmediata del intercambio entre los distintos grupos de la sociedad.",
+          "La eliminación de todas las jerarquías."
+        ],
+        "justification": "Si lo producido de más se concentra en pocos, crecer y volverse más desigual pueden ocurrir a la vez.",
+        "distractors": {
+          "0": "Contradice el dato: los recursos se concentran.",
+          "2": "Nada indica que el intercambio desaparezca.",
+          "3": "La concentración tiende a reforzar jerarquías, no a eliminarlas."
+        },
+        "hints": [
+          "¿Quién recibe lo producido de más?",
+          "¿Crecer significa repartir mejor?",
+          "Relaciona producción con distribución."
+        ]
+      },
+      "en": {
+        "topic": "Economic reasoning",
+        "subtopic": "Production and distribution",
+        "context": "A society increases its production.",
+        "evidence": [
+          "The additional resources are concentrated in a small part of the population."
+        ],
+        "stem": "What consequence could follow?",
+        "options": [
+          "An automatically equal distribution.",
+          "Increased production accompanied by greater inequality.",
+          "The immediate disappearance of exchange between the different groups in society.",
+          "The elimination of all hierarchies."
+        ],
+        "justification": "If the extra output is concentrated among a few, growing and becoming more unequal can happen at the same time.",
+        "distractors": {
+          "0": "It contradicts the data: resources are concentrated.",
+          "2": "Nothing suggests exchange disappears.",
+          "3": "Concentration tends to reinforce hierarchies, not eliminate them."
+        },
+        "hints": [
+          "Who receives the extra output?",
+          "Does growth mean better distribution?",
+          "Connect production with distribution."
+        ]
+      }
+    },
+    {
+      "id": "EX-06",
+      "course": "general",
+      "mission": null,
+      "difficulty": "advanced",
+      "reasoning": "map",
+      "group": "sources",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 6 del documento de diseño."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Interpretación de fuentes",
+        "subtopic": "Mapas y documentos fiscales",
+        "context": "Dos fuentes de la misma época.",
+        "evidence": [
+          "Un mapa muestra la expansión de una red comercial.",
+          "Documentos registran nuevos impuestos sobre las mercancías."
+        ],
+        "stem": "¿Qué hipótesis sería razonable investigar?",
+        "options": [
+          "La expansión comercial pudo generar nuevas oportunidades de recaudación para las autoridades.",
+          "Los nuevos impuestos demuestran que el comercio desapareció, porque los comerciantes dejaron de transportar mercancías gravadas.",
+          "La existencia de rutas comerciales elimina cualquier forma de autoridad.",
+          "Los documentos fiscales permiten conocer todas las características culturales de la sociedad."
+        ],
+        "justification": "Más mercancías circulando ofrecen más objetos sobre los que cobrar impuestos; relacionar ambas fuentes produce una hipótesis comprobable.",
+        "distractors": {
+          "1": "Gravar mercancías presupone que siguen circulando.",
+          "2": "Las autoridades suelen buscar controlar las rutas, no desaparecer por ellas.",
+          "3": "Un registro fiscal informa sobre una parte limitada de la sociedad."
+        },
+        "hints": [
+          "¿Qué tienen en común un mapa comercial y un impuesto sobre mercancías?",
+          "Una hipótesis relaciona dos datos.",
+          "¿Qué alcance real tiene un documento fiscal?"
+        ]
+      },
+      "en": {
+        "topic": "Interpreting sources",
+        "subtopic": "Maps and fiscal records",
+        "context": "Two sources from the same period.",
+        "evidence": [
+          "A map shows the expansion of a trade network.",
+          "Documents record new taxes on goods."
+        ],
+        "stem": "Which hypothesis would be reasonable to investigate?",
+        "options": [
+          "Commercial expansion may have created new revenue opportunities for the authorities.",
+          "The new taxes prove that trade disappeared, because merchants stopped transporting taxed goods.",
+          "The existence of trade routes eliminates every form of authority.",
+          "Fiscal documents reveal every cultural feature of the society."
+        ],
+        "justification": "More goods in circulation mean more items to tax; linking both sources yields a testable hypothesis.",
+        "distractors": {
+          "1": "Taxing goods presupposes that they still circulate.",
+          "2": "Authorities usually seek to control routes, not vanish because of them.",
+          "3": "A fiscal record informs about a limited part of society."
+        },
+        "hints": [
+          "What do a trade map and a tax on goods have in common?",
+          "A hypothesis connects two pieces of data.",
+          "What is the real scope of a fiscal document?"
+        ]
+      }
+    },
+    {
+      "id": "EX-07",
+      "course": "general",
+      "mission": null,
+      "difficulty": "advanced",
+      "reasoning": "continuity",
+      "group": "continuity",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 7 del documento de diseño."
+      },
+      "answer": 2,
+      "es": {
+        "topic": "Cambios y continuidades",
+        "subtopic": "Independencia y estructuras económicas",
+        "context": "Tras un proceso independentista:",
+        "evidence": [
+          "Cambian las autoridades políticas.",
+          "Permanecen determinados sistemas de propiedad de la tierra."
+        ],
+        "stem": "¿Qué conclusión resulta más adecuada?",
+        "options": [
+          "La independencia eliminó necesariamente las desigualdades.",
+          "Las estructuras económicas heredadas impidieron que ocurriera cualquier tipo de cambio político.",
+          "Los cambios políticos pueden coexistir con continuidades económicas.",
+          "La independencia no produce transformaciones de ningún tipo."
+        ],
+        "justification": "Las dos evidencias muestran un cambio (autoridades) y una continuidad (propiedad de la tierra) ocurriendo a la vez.",
+        "distractors": {
+          "0": "La permanencia de los sistemas de propiedad sugiere que ciertas desigualdades continuaron.",
+          "1": "Sí hubo un cambio político: cambiaron las autoridades.",
+          "3": "Contradice la primera evidencia."
+        },
+        "hints": [
+          "¿Qué cambió?",
+          "¿Qué permaneció?",
+          "¿Pueden ocurrir ambas cosas a la vez?"
+        ]
+      },
+      "en": {
+        "topic": "Change and continuity",
+        "subtopic": "Independence and economic structures",
+        "context": "After an independence process:",
+        "evidence": [
+          "The political authorities change.",
+          "Certain land-ownership systems remain."
+        ],
+        "stem": "Which conclusion is most appropriate?",
+        "options": [
+          "Independence necessarily eliminated inequalities.",
+          "Inherited economic structures prevented any kind of political change from happening.",
+          "Political changes can coexist with economic continuities.",
+          "Independence produces no transformations of any kind."
+        ],
+        "justification": "The two pieces of evidence show a change (authorities) and a continuity (land ownership) happening at the same time.",
+        "distractors": {
+          "0": "The persistence of land-ownership systems suggests certain inequalities continued.",
+          "1": "There was a political change: the authorities changed.",
+          "3": "It contradicts the first piece of evidence."
+        },
+        "hints": [
+          "What changed?",
+          "What remained?",
+          "Can both happen at once?"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1136 @@
+{
+  "bank": "alpha-a01",
+  "version": 1,
+  "curriculum": {
+    "status": "pending_validation",
+    "proposedCourse": "1BGU",
+    "proposedTopic": {
+      "es": "Transición de economías de caza-recolección a economías productoras (Revolución neolítica) y sus consecuencias sociales",
+      "en": "Transition from hunter-gatherer to food-producing economies (Neolithic Revolution) and its social consequences"
+    },
+    "note": "La correspondencia con unidades, destrezas (CS.H.5.x.x) e indicadores oficiales NO pudo verificarse: educacion.gob.ec y recursos.educacion.gob.ec no son accesibles desde el entorno de desarrollo. Los campos skillCode, indicatorCode, unit y page quedan en null hasta su validación docente."
+  },
+  "sourcePolicy": "Los Sitios A y B son yacimientos FICTICIOS creados con fines didácticos. Sus rasgos (lustre de cereal, raquis resistente, huellas de postes, perfiles de edad de fauna, columnas de polen) corresponden a tipos de evidencia y métodos ampliamente usados en arqueología del Neolítico; no describen un yacimiento real.",
+  "questions": [
+    {
+      "id": "A01-Q01",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "basic",
+      "reasoning": "documentary",
+      "group": "evidence-limits",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "design-doc-example",
+        "note": "Ejemplo 1 del documento de diseño RAZONA STEEM, adaptado."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Evidencia material y formas de subsistencia",
+        "context": "Dos asentamientos excavados por el equipo HISTORY PROTOCOL.",
+        "evidence": [
+          "Sitio A: herramientas agrícolas, recipientes para almacenar alimentos y estructuras habitacionales permanentes.",
+          "Sitio B: herramientas de caza y pocas estructuras permanentes."
+        ],
+        "stem": "¿Cuál es la conclusión mejor respaldada por estas evidencias?",
+        "options": [
+          "Ambos asentamientos desarrollaron exactamente las mismas actividades económicas.",
+          "El Sitio A presenta indicios de producción estable de alimentos y mayor sedentarismo.",
+          "El Sitio B necesariamente desconocía cualquier forma de cooperación.",
+          "Las estructuras permanentes demuestran por sí solas la existencia de un Estado con autoridades centrales."
+        ],
+        "justification": "Herramientas agrícolas, almacenamiento y viviendas permanentes son indicadores convergentes de producción de alimentos y ocupación prolongada. La conclusión no va más allá de lo que muestran los hallazgos.",
+        "distractors": {
+          "0": "Los conjuntos de herramientas son distintos; nada indica actividades idénticas.",
+          "2": "La caza suele requerir cooperación; la ausencia de estructuras no dice nada sobre la cooperación.",
+          "3": "Un Estado implica instituciones de gobierno, tributos o jerarquías que estas evidencias no muestran."
+        },
+        "hints": [
+          "¿Qué tienen en común las tres evidencias del Sitio A?",
+          "Separa lo que se OBSERVA de lo que se SUPONE.",
+          "Busca la opción que no exige información que no tienes."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Material evidence and subsistence",
+        "context": "Two settlements excavated by the HISTORY PROTOCOL team.",
+        "evidence": [
+          "Site A: farming tools, food-storage containers and permanent dwellings.",
+          "Site B: hunting tools and few permanent structures."
+        ],
+        "stem": "Which conclusion is best supported by this evidence?",
+        "options": [
+          "Both settlements carried out exactly the same economic activities.",
+          "Site A shows signs of stable food production and greater sedentism.",
+          "Site B necessarily knew no form of cooperation.",
+          "Permanent structures alone prove the existence of a State with central authorities that ruled the site."
+        ],
+        "justification": "Farming tools, storage and permanent dwellings are converging indicators of food production and prolonged occupation. The conclusion does not go beyond what the finds show.",
+        "distractors": {
+          "0": "The tool kits differ; nothing points to identical activities.",
+          "2": "Hunting usually requires cooperation; a lack of structures says nothing about cooperation.",
+          "3": "A State implies government institutions, tribute or hierarchies that this evidence does not show."
+        },
+        "hints": [
+          "What do Site A's three pieces of evidence have in common?",
+          "Separate what is OBSERVED from what is ASSUMED.",
+          "Look for the option that does not require information you lack."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q02",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "basic",
+      "reasoning": "critical",
+      "group": "evidence-limits",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Lustre de cereal: brillo que se forma en el filo de herramientas líticas al cortar tallos ricos en sílice."
+      },
+      "answer": 2,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Límites de una evidencia aislada",
+        "context": "Evidencia E1 del Sitio A.",
+        "evidence": [
+          "Hoja de sílex con brillo en el filo (\"lustre de cereal\"), que se forma al cortar repetidamente tallos de gramíneas."
+        ],
+        "stem": "¿Qué afirmación NO puede sostenerse solo con esta evidencia?",
+        "options": [
+          "La herramienta se usó para cortar tallos de gramíneas.",
+          "La herramienta se utilizó de forma repetida.",
+          "El grupo cultivaba esos cereales en lugar de recolectarlos en estado silvestre.",
+          "Las personas del sitio aprovechaban plantas silvestres o cultivadas como un recurso habitual de su economía."
+        ],
+        "justification": "El lustre se forma al cortar tallos, sean silvestres o cultivados. Para afirmar que había cultivo hacen falta otras evidencias, como semillas con rasgos de domesticación.",
+        "distractors": {
+          "0": "Es justamente lo que indica el lustre: corte de tallos de gramíneas.",
+          "1": "El brillo se forma por uso repetido, no por un solo corte.",
+          "3": "Cortar tallos implica aprovechar plantas; esto sí se desprende de la evidencia."
+        },
+        "hints": [
+          "¿El brillo distingue entre una planta silvestre y una cultivada?",
+          "Una evidencia puede ser compatible con varias explicaciones.",
+          "Busca la afirmación que necesita una evidencia diferente."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Limits of a single piece of evidence",
+        "context": "Evidence E1 from Site A.",
+        "evidence": [
+          "Flint blade with a gloss on its edge (\"sickle gloss\"), formed by repeatedly cutting grass stems."
+        ],
+        "stem": "Which statement can NOT be supported by this evidence alone?",
+        "options": [
+          "The tool was used to cut grass stems.",
+          "The tool was used repeatedly.",
+          "The group cultivated those cereals instead of gathering them in the wild.",
+          "The people at the site used wild or cultivated plants as a regular resource in their economy."
+        ],
+        "justification": "Gloss forms when cutting stems, wild or cultivated. Claiming cultivation requires other evidence, such as seeds with domestication traits.",
+        "distractors": {
+          "0": "That is exactly what the gloss indicates: cutting grass stems.",
+          "1": "The gloss forms through repeated use, not a single cut.",
+          "3": "Cutting stems implies using plants; this does follow from the evidence."
+        },
+        "hints": [
+          "Does the gloss distinguish a wild plant from a cultivated one?",
+          "One piece of evidence can fit several explanations.",
+          "Look for the statement that needs a different kind of evidence."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q03",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "basic",
+      "reasoning": "hypothesis",
+      "group": "evidence-limits",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "El raquis resistente (la espiga no se desarticula sola) es un rasgo clásico de domesticación en cereales."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Cómo confirmar una hipótesis",
+        "context": "Hipótesis: las semillas almacenadas en el Sitio A provenían de plantas cultivadas.",
+        "evidence": [
+          "Vasija con semillas carbonizadas de una sola especie."
+        ],
+        "stem": "¿Qué evidencia adicional permitiría confirmar MEJOR esta hipótesis?",
+        "options": [
+          "Encontrar más hojas de sílex con lustre de cereal en otros sectores del mismo asentamiento y en estratos distintos.",
+          "Analizar las semillas y comprobar rasgos de domesticación, como espigas que no se desprenden solas.",
+          "Consultar un relato escrito miles de años después.",
+          "Contar los fogones del Sitio B."
+        ],
+        "justification": "La hipótesis trata sobre el origen cultivado de las plantas; la prueba más directa está en la morfología de las propias semillas y espigas.",
+        "distractors": {
+          "0": "Más lustre confirma el corte de tallos, pero sigue sin distinguir silvestre de cultivado.",
+          "2": "Un relato muy posterior no es evidencia directa del proceso.",
+          "3": "El Sitio B es otro asentamiento; sus fogones no informan sobre las semillas del Sitio A."
+        },
+        "hints": [
+          "¿Sobre qué objeto trata exactamente la hipótesis?",
+          "La mejor prueba suele estar en el propio objeto estudiado.",
+          "¿Qué cambia en una planta cuando los humanos la cultivan durante generaciones?"
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "How to confirm a hypothesis",
+        "context": "Hypothesis: the seeds stored at Site A came from cultivated plants.",
+        "evidence": [
+          "A jar with charred seeds of a single species."
+        ],
+        "stem": "Which additional evidence would BEST confirm this hypothesis?",
+        "options": [
+          "Find more flint blades with sickle gloss in other parts of the same settlement and in different layers.",
+          "Analysing the seeds for domestication traits, such as ears that do not shatter on their own.",
+          "Consulting an account written thousands of years later.",
+          "Counting the hearths at Site B."
+        ],
+        "justification": "The hypothesis is about the cultivated origin of the plants; the most direct proof lies in the morphology of the seeds and ears themselves.",
+        "distractors": {
+          "0": "More gloss confirms stem cutting but still does not distinguish wild from cultivated.",
+          "2": "A much later account is not direct evidence of the process.",
+          "3": "Site B is another settlement; its hearths say nothing about Site A's seeds."
+        },
+        "hints": [
+          "What object is the hypothesis actually about?",
+          "The best proof is often in the object being studied.",
+          "What changes in a plant when humans cultivate it for generations?"
+        ]
+      }
+    },
+    {
+      "id": "A01-Q04",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "intermediate",
+      "reasoning": "causal",
+      "group": "causal",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Las columnas de polen (palinología) permiten reconstruir cambios en la vegetación a lo largo del tiempo."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Transformación del entorno",
+        "context": "Columna de polen del Sitio A (evidencia E7).",
+        "evidence": [
+          "En los estratos más recientes aumenta el polen de cereales y disminuye el polen de árboles."
+        ],
+        "stem": "¿Qué relación causal es más razonable INVESTIGAR a partir de este dato?",
+        "options": [
+          "La expansión de los cultivos pudo implicar el despeje de zonas boscosas.",
+          "La disminución de árboles provocó automáticamente la invención de la agricultura.",
+          "El polen permite conocer el número exacto de habitantes del sitio.",
+          "Los árboles desaparecieron por causas exclusivamente climáticas, sin ninguna relación humana posible."
+        ],
+        "justification": "Ambos cambios ocurren juntos y en el mismo lugar donde hay evidencia agrícola; es razonable investigar si la actividad humana explica el retroceso del bosque. Es una hipótesis a comprobar, no una certeza.",
+        "distractors": {
+          "1": "Invierte la relación y la vuelve automática; una correlación no prueba esa dirección causal.",
+          "2": "El polen informa sobre la vegetación, no sobre el tamaño de la población.",
+          "3": "El clima puede influir, pero excluir \"cualquier\" papel humano va más allá de los datos."
+        },
+        "hints": [
+          "¿Qué dos cambios ocurren al mismo tiempo?",
+          "Fíjate en palabras como \"automáticamente\" o \"exclusivamente\".",
+          "Una buena hipótesis se puede comprobar con más datos."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Transformation of the environment",
+        "context": "Pollen core from Site A (evidence E7).",
+        "evidence": [
+          "In the more recent layers, cereal pollen increases and tree pollen decreases."
+        ],
+        "stem": "Which causal relationship is most reasonable to INVESTIGATE based on this data?",
+        "options": [
+          "The spread of crops may have involved clearing wooded areas.",
+          "The decline of trees automatically caused the invention of agriculture.",
+          "Pollen reveals the exact number of inhabitants of the site.",
+          "The trees disappeared for exclusively climatic reasons, with no possible human role."
+        ],
+        "justification": "Both changes happen together and in the same place where there is agricultural evidence; it is reasonable to investigate whether human activity explains the forest's decline. It is a hypothesis to test, not a certainty.",
+        "distractors": {
+          "1": "It reverses the relationship and makes it automatic; a correlation does not prove that causal direction.",
+          "2": "Pollen tells us about vegetation, not population size.",
+          "3": "Climate may play a role, but ruling out \"any\" human role goes beyond the data."
+        },
+        "hints": [
+          "Which two changes happen at the same time?",
+          "Watch out for words like \"automatically\" or \"exclusively\".",
+          "A good hypothesis can be tested with more data."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q05",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "intermediate",
+      "reasoning": "comparison",
+      "group": "compare",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Comparación de patrones de ocupación a partir de estratigrafía."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Sedentarismo y movilidad",
+        "context": "Comparación de los registros estratigráficos.",
+        "evidence": [
+          "Sitio A: huellas de postes con varias fases de reconstrucción en el mismo lugar.",
+          "Sitio B: capas de ocupación delgadas y separadas por capas estériles; fogones sin estructuras permanentes."
+        ],
+        "stem": "¿Qué diferencia entre ambos sitios está mejor respaldada?",
+        "options": [
+          "El Sitio A fue ocupado de forma prolongada; el Sitio B muestra ocupaciones breves y repetidas.",
+          "Los habitantes del Sitio A eran más inteligentes que los del Sitio B.",
+          "El Sitio B no tenía ninguna forma de organización social, porque sus habitantes no construyeron viviendas permanentes.",
+          "Los sitios pertenecían necesariamente a épocas distintas."
+        ],
+        "justification": "Las reconstrucciones sucesivas indican permanencia; las capas delgadas separadas por capas estériles indican visitas temporales. La comparación se limita al patrón de ocupación.",
+        "distractors": {
+          "1": "La forma de subsistencia no mide la inteligencia; es un juicio sin sustento.",
+          "2": "Los grupos móviles también se organizan; la evidencia no informa sobre su organización.",
+          "3": "No hay dataciones que permitan comparar sus épocas; podrían ser contemporáneos."
+        },
+        "hints": [
+          "¿Qué indica reconstruir una casa en el mismo lugar varias veces?",
+          "¿Qué significa una capa \"estéril\" entre dos ocupaciones?",
+          "Descarta las opciones que juzgan a las personas en lugar de describir evidencias."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Sedentism and mobility",
+        "context": "Comparison of the stratigraphic records.",
+        "evidence": [
+          "Site A: postholes with several rebuilding phases in the same spot.",
+          "Site B: thin occupation layers separated by sterile layers; hearths without permanent structures."
+        ],
+        "stem": "Which difference between the two sites is best supported?",
+        "options": [
+          "Site A was occupied for a long time; Site B shows brief, repeated occupations.",
+          "The inhabitants of Site A were more intelligent than those of Site B.",
+          "Site B had no form of social organization at all, because its inhabitants built no permanent dwellings.",
+          "The sites necessarily belonged to different periods."
+        ],
+        "justification": "Successive rebuilding indicates permanence; thin layers separated by sterile ones indicate temporary visits. The comparison stays within the occupation pattern.",
+        "distractors": {
+          "1": "A way of life does not measure intelligence; it is an unsupported judgement.",
+          "2": "Mobile groups also organize themselves; the evidence says nothing about their organization.",
+          "3": "There are no dates to compare their periods; they could have been contemporary."
+        },
+        "hints": [
+          "What does rebuilding a house in the same spot several times indicate?",
+          "What does a \"sterile\" layer between two occupations mean?",
+          "Rule out options that judge people instead of describing evidence."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q06",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "intermediate",
+      "reasoning": "causal",
+      "group": "causal",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Relación entre excedente, almacenamiento y diferenciación social (planteada como hipótesis de largo plazo)."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Excedente y organización social",
+        "context": "Las vasijas del Sitio A permitían guardar parte de la cosecha.",
+        "evidence": [
+          "Grandes vasijas de almacenamiento en varias viviendas.",
+          "Semillas carbonizadas en cantidades superiores al consumo diario."
+        ],
+        "stem": "¿Qué consecuencia a largo plazo es razonable plantear como hipótesis?",
+        "options": [
+          "La posibilidad de acumular excedentes pudo favorecer, con el tiempo, diferencias en el control de los recursos.",
+          "El almacenamiento eliminó para siempre el riesgo de hambrunas, porque las vasijas garantizaban alimento suficiente en cualquier circunstancia.",
+          "Guardar alimentos hizo innecesario el trabajo agrícola.",
+          "Las vasijas demuestran que ya existía la moneda."
+        ],
+        "justification": "Acumular excedentes crea la posibilidad de que algunos controlen más recursos que otros; es una hipótesis de largo plazo que debe contrastarse con otras evidencias (por ejemplo, diferencias en viviendas o enterramientos).",
+        "distractors": {
+          "1": "Almacenar reduce riesgos, pero malas cosechas, plagas o pérdidas seguían siendo posibles.",
+          "2": "El almacenamiento depende de que se siga produciendo; no reemplaza el trabajo.",
+          "3": "Guardar alimentos no implica un medio de cambio estandarizado como la moneda."
+        },
+        "hints": [
+          "¿Qué se vuelve posible cuando se puede guardar comida?",
+          "¿Quién decide cómo se usa lo almacenado?",
+          "Prefiere la opción que dice \"pudo\" sobre las que dicen \"para siempre\"."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Surplus and social organization",
+        "context": "Site A's jars allowed part of the harvest to be stored.",
+        "evidence": [
+          "Large storage jars in several dwellings.",
+          "Charred seeds in quantities greater than daily consumption."
+        ],
+        "stem": "Which long-term consequence is reasonable to propose as a hypothesis?",
+        "options": [
+          "The ability to accumulate surplus may, over time, have favoured differences in control over resources.",
+          "Storage removed the risk of famine forever, because the jars guaranteed enough food under any circumstances.",
+          "Storing food made farm work unnecessary.",
+          "The jars prove that money already existed."
+        ],
+        "justification": "Accumulating surplus makes it possible for some people to control more resources than others; it is a long-term hypothesis to test against other evidence (for example, differences in dwellings or burials).",
+        "distractors": {
+          "1": "Storage reduces risk, but bad harvests, pests or losses were still possible.",
+          "2": "Storage depends on continued production; it does not replace work.",
+          "3": "Storing food does not imply a standardized medium of exchange such as money."
+        },
+        "hints": [
+          "What becomes possible once food can be stored?",
+          "Who decides how stored food is used?",
+          "Prefer the option that says \"may have\" over those that say \"forever\"."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q07",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "intermediate",
+      "reasoning": "perspective",
+      "group": "critical",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Fuente ficticia creada para ejercitar el reconocimiento de sesgos de época."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Historia e historiografía",
+        "subtopic": "Sesgos en las fuentes",
+        "context": "En el archivo aparece un texto de un viajero del siglo XIX.",
+        "evidence": [
+          "\"Los pueblos que viven de la caza son atrasados e incapaces de progreso.\""
+        ],
+        "stem": "¿Cómo debe tratarse esta afirmación en la investigación?",
+        "options": [
+          "Como un juicio de valor influido por la época del autor, que debe contrastarse con la evidencia.",
+          "Como una prueba definitiva, porque es un documento antiguo escrito por alguien que viajó personalmente por la región.",
+          "Como irrelevante, porque toda fuente antigua es falsa.",
+          "Como evidencia arqueológica directa sobre el Neolítico."
+        ],
+        "justification": "La fuente expresa una valoración, no un dato. Es útil para estudiar las ideas del siglo XIX, pero sus afirmaciones sobre el pasado remoto deben contrastarse con evidencia material.",
+        "distractors": {
+          "1": "La antigüedad de un documento no garantiza su veracidad ni su neutralidad.",
+          "2": "Descartar todas las fuentes antiguas también es un error: cada fuente informa sobre algo.",
+          "3": "Un texto del siglo XIX fue escrito miles de años después; no es evidencia directa."
+        },
+        "hints": [
+          "¿Esa frase describe un hecho o una valoración?",
+          "¿Cuándo fue escrita la fuente y cuándo ocurrió lo que describe?",
+          "Una fuente sesgada puede ser útil para estudiar a su autor."
+        ]
+      },
+      "en": {
+        "topic": "History and historiography",
+        "subtopic": "Bias in sources",
+        "context": "A text by a 19th-century traveller appears in the archive.",
+        "evidence": [
+          "\"Peoples who live by hunting are backward and incapable of progress.\""
+        ],
+        "stem": "How should this statement be treated in the investigation?",
+        "options": [
+          "As a value judgement shaped by the author's time, to be checked against the evidence.",
+          "As definitive proof, because it is an old document written by someone who personally travelled through the region.",
+          "As irrelevant, because every old source is false.",
+          "As direct archaeological evidence about the Neolithic."
+        ],
+        "justification": "The source expresses an assessment, not a datum. It is useful for studying 19th-century ideas, but its claims about the remote past must be checked against material evidence.",
+        "distractors": {
+          "1": "A document's age guarantees neither accuracy nor neutrality.",
+          "2": "Dismissing all old sources is also a mistake: every source tells us something.",
+          "3": "A 19th-century text was written thousands of years later; it is not direct evidence."
+        },
+        "hints": [
+          "Does the sentence describe a fact or an assessment?",
+          "When was the source written, and when did the events it describes happen?",
+          "A biased source can be useful for studying its author."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q08",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "intermediate",
+      "reasoning": "continuity",
+      "group": "compare",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Cambios y continuidades en la subsistencia."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Cambios y continuidades",
+        "context": "Estratos superiores del Sitio A, ya con evidencias agrícolas.",
+        "evidence": [
+          "Siguen apareciendo puntas de proyectil y huesos de animales salvajes, aunque en menor cantidad que en los estratos inferiores."
+        ],
+        "stem": "¿Qué conclusión es más adecuada?",
+        "options": [
+          "La caza desapareció por completo al adoptarse la agricultura.",
+          "La agricultura se adoptó, pero la caza continuó como actividad complementaria.",
+          "Las puntas prueban que el sitio nunca practicó la agricultura.",
+          "Los huesos de animales salvajes fueron llevados necesariamente por otro grupo de cazadores que visitaba el sitio."
+        ],
+        "justification": "La disminución sin desaparición indica un cambio gradual: la nueva economía convivió con prácticas anteriores. Es un ejemplo de cambio y continuidad.",
+        "distractors": {
+          "0": "Las puntas y huesos siguen presentes; la caza no desapareció.",
+          "2": "Ignora las evidencias agrícolas de esos mismos estratos.",
+          "3": "Es posible, pero \"necesariamente\" no está respaldado por ninguna evidencia."
+        },
+        "hints": [
+          "¿Desaparecen o solo disminuyen esos hallazgos?",
+          "¿Pueden coexistir dos formas de obtener alimento?",
+          "Busca la opción que reconoce cambio Y continuidad."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Change and continuity",
+        "context": "Upper layers of Site A, already showing agricultural evidence.",
+        "evidence": [
+          "Projectile points and wild-animal bones keep appearing, though in smaller amounts than in the lower layers."
+        ],
+        "stem": "Which conclusion is most appropriate?",
+        "options": [
+          "Hunting disappeared completely once farming was adopted.",
+          "Farming was adopted, but hunting continued as a complementary activity.",
+          "The points prove the site never practised farming.",
+          "The wild-animal bones were necessarily brought by another group of hunters who visited the site."
+        ],
+        "justification": "A decrease without disappearance shows a gradual change: the new economy coexisted with earlier practices. It is an example of change and continuity.",
+        "distractors": {
+          "0": "Points and bones are still present; hunting did not disappear.",
+          "2": "It ignores the agricultural evidence in those same layers.",
+          "3": "Possible, but \"necessarily\" is not supported by any evidence."
+        },
+        "hints": [
+          "Do those finds disappear or only decrease?",
+          "Can two ways of getting food coexist?",
+          "Look for the option that recognizes change AND continuity."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q09",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "advanced",
+      "reasoning": "contradiction",
+      "group": "critical",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "simulation-anomaly",
+        "note": "El informe ARCH-7 es un documento manipulado por NULL dentro de la simulación. Su contenido alterado se identifica y corrige en la retroalimentación."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Historia e historiografía",
+        "subtopic": "Detección de contradicciones",
+        "context": "El informe ARCH-7 (alterado por NULL) afirma: \"Un palacio monumental dominaba el Sitio A\".",
+        "evidence": [
+          "La excavación completa del Sitio A registró huellas de postes de nueve viviendas de tamaño similar y ningún edificio de mayor escala."
+        ],
+        "stem": "¿Cuál es la respuesta más rigurosa?",
+        "options": [
+          "Aceptar el informe, porque es un documento oficial del archivo.",
+          "Señalar la contradicción: la afirmación del informe no está respaldada por la evidencia material excavada.",
+          "Concluir que el palacio existió, pero que fue destruido por completo sin dejar ningún rastro en el registro arqueológico.",
+          "Descartar las huellas de postes, porque contradicen el informe."
+        ],
+        "justification": "Cuando un documento contradice evidencia material directa y no aporta pruebas propias, la afirmación debe marcarse como no sustentada. Aquí, además, el informe fue manipulado.",
+        "distractors": {
+          "0": "Un documento oficial también puede contener errores o manipulaciones.",
+          "2": "Es una explicación imposible de comprobar: inventa algo para salvar la afirmación.",
+          "3": "Invierte la jerarquía de pruebas: la evidencia directa no se descarta por contradecir un texto."
+        },
+        "hints": [
+          "¿Cuál de las dos fuentes observa directamente el sitio?",
+          "¿Se puede comprobar algo que \"no dejó ningún rastro\"?",
+          "Pregúntate qué pruebas aporta el informe."
+        ]
+      },
+      "en": {
+        "topic": "History and historiography",
+        "subtopic": "Detecting contradictions",
+        "context": "Report ARCH-7 (altered by NULL) states: \"A monumental palace dominated Site A\".",
+        "evidence": [
+          "The full excavation of Site A recorded postholes for nine dwellings of similar size and no larger building."
+        ],
+        "stem": "What is the most rigorous response?",
+        "options": [
+          "Accept the report, because it is an official archive document.",
+          "Flag the contradiction: the report's claim is not supported by the excavated material evidence.",
+          "Conclude that the palace existed but was completely destroyed without leaving any trace in the archaeological record.",
+          "Discard the postholes, because they contradict the report."
+        ],
+        "justification": "When a document contradicts direct material evidence and offers no proof of its own, the claim must be marked unsupported. Here, in addition, the report was manipulated.",
+        "distractors": {
+          "0": "Official documents can also contain errors or manipulations.",
+          "2": "It is an untestable explanation: it invents something to rescue the claim.",
+          "3": "It reverses the hierarchy of proof: direct evidence is not discarded for contradicting a text."
+        },
+        "hints": [
+          "Which of the two sources directly observes the site?",
+          "Can you test something that \"left no trace\"?",
+          "Ask yourself what proof the report provides."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q10",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "advanced",
+      "reasoning": "argument",
+      "group": "argument",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Construcción de argumentos con evidencias convergentes."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Construcción de argumentos",
+        "context": "Debes presentar ante el comité HISTORY PROTOCOL la hipótesis: \"El Sitio A era un asentamiento sedentario\".",
+        "evidence": [
+          "Dispones de todas las evidencias recogidas en los Sitios A y B y del informe ARCH-7."
+        ],
+        "stem": "¿Qué conjunto de evidencias sustenta MEJOR la hipótesis?",
+        "options": [
+          "Puntas de proyectil y fogones dispersos.",
+          "Huellas de postes con varias fases de reconstrucción, vasijas de almacenamiento pesadas y polen de cultivos en varios estratos.",
+          "Un único fragmento de cerámica decorada.",
+          "El informe ARCH-7, porque es el único documento escrito y menciona expresamente un palacio, un rey y un ejército permanente en el sitio."
+        ],
+        "justification": "Un argumento sólido combina evidencias independientes que apuntan en la misma dirección: arquitectura reconstruida, objetos difíciles de transportar y un entorno transformado por cultivos durante largo tiempo.",
+        "distractors": {
+          "0": "Son indicadores típicos de ocupaciones móviles; apoyan lo contrario.",
+          "2": "Un solo fragmento es una base demasiado débil para una conclusión general.",
+          "3": "Es una fuente manipulada y su afirmación contradice la evidencia material."
+        },
+        "hints": [
+          "¿Qué objetos son difíciles de trasladar de un lugar a otro?",
+          "Varias evidencias independientes valen más que una sola.",
+          "¿Alguna opción usa una fuente que ya sabes que fue alterada?"
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Building arguments",
+        "context": "You must present to the HISTORY PROTOCOL committee the hypothesis: \"Site A was a sedentary settlement\".",
+        "evidence": [
+          "You have all the evidence collected at Sites A and B and report ARCH-7."
+        ],
+        "stem": "Which set of evidence BEST supports the hypothesis?",
+        "options": [
+          "Projectile points and scattered hearths.",
+          "Postholes with several rebuilding phases, heavy storage jars and crop pollen across several layers.",
+          "A single fragment of decorated pottery.",
+          "Report ARCH-7, because it is the only written document and explicitly mentions a palace, a king and a standing army at the site."
+        ],
+        "justification": "A solid argument combines independent pieces of evidence pointing the same way: rebuilt architecture, objects that are hard to carry, and an environment transformed by crops over a long time.",
+        "distractors": {
+          "0": "These are typical indicators of mobile occupations; they support the opposite.",
+          "2": "A single fragment is too weak a basis for a general conclusion.",
+          "3": "It is a manipulated source and its claim contradicts the material evidence."
+        },
+        "hints": [
+          "Which objects are hard to move from place to place?",
+          "Several independent pieces of evidence are worth more than one.",
+          "Does any option rely on a source you already know was altered?"
+        ]
+      }
+    },
+    {
+      "id": "A01-Q11",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "expert",
+      "reasoning": "hypothesis",
+      "group": "hypothesis",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Evaluación de hipótesis en competencia con datos incompletos."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Historia e historiografía",
+        "subtopic": "Evaluación de hipótesis",
+        "context": "El Sitio A fue abandonado. Hay tres hipótesis: H1 agotamiento del suelo; H2 conflicto armado; H3 cambio climático.",
+        "evidence": [
+          "Las semillas de los últimos estratos son más pequeñas y escasas.",
+          "No hay capas de incendio, armas ni restos con heridas.",
+          "No se han realizado análisis climáticos ni de suelo."
+        ],
+        "stem": "¿Qué evaluación es más correcta?",
+        "options": [
+          "H2 es la mejor sustentada, porque los conflictos armados fueron frecuentes en muchas épocas y suelen provocar el abandono de los asentamientos.",
+          "Los datos favorecen provisionalmente H1, no descartan H3 y no apoyan H2; se necesitan análisis de suelo y clima.",
+          "Las tres hipótesis son igualmente probables con los datos actuales.",
+          "Como ninguna hipótesis está probada, no se debe plantear ninguna."
+        ],
+        "justification": "Rendimientos decrecientes son compatibles con H1 (y también con H3); la ausencia de indicios de violencia debilita H2. La conclusión debe ser provisional y señalar qué datos faltan.",
+        "distractors": {
+          "0": "Generaliza desde otras épocas sin evidencia en este sitio.",
+          "2": "Los datos no son neutrales: la ausencia de indicios de violencia debilita H2.",
+          "3": "Plantear hipótesis provisionales es parte del método; lo incorrecto es presentarlas como definitivas."
+        },
+        "hints": [
+          "¿Qué hipótesis es compatible con semillas más pequeñas?",
+          "¿La ausencia de armas e incendios afecta a todas las hipótesis por igual?",
+          "Una buena evaluación dice también qué falta averiguar."
+        ]
+      },
+      "en": {
+        "topic": "History and historiography",
+        "subtopic": "Evaluating hypotheses",
+        "context": "Site A was abandoned. There are three hypotheses: H1 soil exhaustion; H2 armed conflict; H3 climate change.",
+        "evidence": [
+          "Seeds in the latest layers are smaller and scarcer.",
+          "There are no burn layers, weapons or remains with wounds.",
+          "No climate or soil analyses have been carried out."
+        ],
+        "stem": "Which evaluation is most accurate?",
+        "options": [
+          "H2 is best supported, because armed conflicts were frequent in many periods and often cause settlements to be abandoned.",
+          "The data provisionally favour H1, do not rule out H3 and do not support H2; soil and climate analyses are needed.",
+          "All three hypotheses are equally likely with the current data.",
+          "Since no hypothesis is proven, none should be proposed."
+        ],
+        "justification": "Declining yields fit H1 (and also H3); the absence of signs of violence weakens H2. The conclusion must be provisional and state which data are missing.",
+        "distractors": {
+          "0": "It generalizes from other periods without evidence at this site.",
+          "2": "The data are not neutral: the absence of signs of violence weakens H2.",
+          "3": "Proposing provisional hypotheses is part of the method; presenting them as final is the mistake."
+        },
+        "hints": [
+          "Which hypothesis fits smaller seeds?",
+          "Does the absence of weapons and fires affect all hypotheses equally?",
+          "A good evaluation also says what remains to be found out."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q12",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "advanced",
+      "reasoning": "decision",
+      "group": "hypothesis",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "En zooarqueología, un sacrificio selectivo de machos jóvenes es un indicador habitual de manejo de rebaños."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Domesticación animal",
+        "context": "Solo puedes solicitar UN análisis adicional para distinguir si los animales del Sitio A eran domésticos o cazados.",
+        "evidence": [
+          "Se recuperaron 300 huesos de cabras en el Sitio A."
+        ],
+        "stem": "¿Qué análisis elegirías?",
+        "options": [
+          "Determinar el color y la decoración de la cerámica encontrada junto a los huesos, para fechar con precisión el momento del sacrificio.",
+          "Estudiar el perfil de edad y sexo de los animales: muchos machos jóvenes sacrificados sugiere manejo de rebaños.",
+          "Contar las puntas de proyectil del Sitio B.",
+          "Revisar de nuevo el informe ARCH-7."
+        ],
+        "justification": "Los pastores suelen sacrificar machos jóvenes y conservar hembras reproductoras; los cazadores tienden a obtener animales de edades y sexos más variados. El perfil de edad y sexo responde directamente a la pregunta.",
+        "distractors": {
+          "0": "El color de la cerámica no informa sobre el origen de los animales.",
+          "2": "El Sitio B es otro asentamiento; no responde sobre las cabras del Sitio A.",
+          "3": "Es una fuente manipulada y no contiene datos de fauna."
+        },
+        "hints": [
+          "¿Qué decisiones toma un pastor sobre qué animales conservar?",
+          "El análisis debe aplicarse a los propios huesos.",
+          "¿Qué diferencia habría entre un rebaño manejado y una presa al azar?"
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Animal domestication",
+        "context": "You may request only ONE additional analysis to tell whether Site A's animals were domestic or hunted.",
+        "evidence": [
+          "300 goat bones were recovered at Site A."
+        ],
+        "stem": "Which analysis would you choose?",
+        "options": [
+          "Determine the colour and decoration of the pottery found with the bones, to date the moment of slaughter precisely.",
+          "Study the animals' age and sex profile: many young males slaughtered suggests herd management.",
+          "Count the projectile points at Site B.",
+          "Review report ARCH-7 again."
+        ],
+        "justification": "Herders tend to slaughter young males and keep breeding females; hunters tend to obtain animals of more varied ages and sexes. The age and sex profile answers the question directly.",
+        "distractors": {
+          "0": "Pottery colour says nothing about where the animals came from.",
+          "2": "Site B is another settlement; it does not answer the question about Site A's goats.",
+          "3": "It is a manipulated source and contains no faunal data."
+        },
+        "hints": [
+          "What decisions does a herder make about which animals to keep?",
+          "The analysis must be applied to the bones themselves.",
+          "How would a managed herd differ from random prey?"
+        ]
+      }
+    },
+    {
+      "id": "A01-Q13",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "advanced",
+      "reasoning": "perspective",
+      "group": "perspective",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Escenario interpretativo; se plantea como hipótesis, no como hecho documentado."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Efectos diferenciados de un proceso",
+        "context": "En la simulación, los campos del Sitio A se expanden hacia zonas que el grupo del Sitio B usaba para cazar.",
+        "evidence": [
+          "Polen: retroceso del bosque cerca de ambos sitios.",
+          "Sitio B: las visitas se vuelven menos frecuentes en los estratos recientes."
+        ],
+        "stem": "¿Qué interpretación es más sólida?",
+        "options": [
+          "Un mismo proceso pudo significar mayor seguridad alimentaria para un grupo y pérdida de territorios de caza para otro.",
+          "La expansión agrícola benefició por igual a todos los grupos de la zona, porque aumentó la cantidad total de alimento disponible en la región.",
+          "El retroceso del bosque no pudo afectar a ningún grupo humano.",
+          "Solo importa la perspectiva del grupo que dejó más restos materiales."
+        ],
+        "justification": "Los procesos históricos afectan de manera distinta según la posición de cada grupo. Los datos son compatibles con efectos diferenciados, aunque la relación debe seguir investigándose.",
+        "distractors": {
+          "1": "Supone efectos uniformes que los datos del Sitio B no respaldan.",
+          "2": "Ignora la coincidencia entre el retroceso del bosque y los cambios del Sitio B.",
+          "3": "La cantidad de restos depende de la conservación y del modo de vida, no de la importancia del grupo."
+        },
+        "hints": [
+          "¿El bosque tenía el mismo valor para agricultores y cazadores?",
+          "¿Qué ocurre con las visitas al Sitio B en los estratos recientes?",
+          "Un proceso puede tener ganadores y perdedores."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Different effects of a single process",
+        "context": "In the simulation, Site A's fields expand into areas that Site B's group used for hunting.",
+        "evidence": [
+          "Pollen: forest decline near both sites.",
+          "Site B: visits become less frequent in the recent layers."
+        ],
+        "stem": "Which interpretation is most solid?",
+        "options": [
+          "The same process may have meant greater food security for one group and loss of hunting grounds for another.",
+          "Agricultural expansion benefited all groups in the area equally, because it increased the total amount of food available in the region.",
+          "The forest's decline could not have affected any human group.",
+          "Only the perspective of the group that left more material remains matters."
+        ],
+        "justification": "Historical processes affect each group differently depending on its position. The data fit differentiated effects, although the relationship needs further research.",
+        "distractors": {
+          "1": "It assumes uniform effects that Site B's data do not support.",
+          "2": "It ignores the match between forest decline and the changes at Site B.",
+          "3": "The amount of remains depends on preservation and way of life, not on a group's importance."
+        },
+        "hints": [
+          "Did the forest have the same value for farmers and hunters?",
+          "What happens to the visits to Site B in the recent layers?",
+          "A process can have winners and losers."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q14",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "expert",
+      "reasoning": "process",
+      "group": "hypothesis",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Reconstrucción de procesos a partir de varias fuentes estratigráficas. Estrato 1 = más antiguo."
+      },
+      "answer": 1,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "Reconstrucción de procesos",
+        "context": "Tres fuentes del Sitio A (el estrato 1 es el más antiguo; el 4, el más reciente).",
+        "evidence": [
+          "Fuente 1: las hojas con lustre de cereal aparecen desde el estrato 1.",
+          "Fuente 2: el polen de cereal aumenta con claridad en el estrato 3.",
+          "Fuente 3: las semillas con rasgos de domesticación aparecen recién en el estrato 4."
+        ],
+        "stem": "¿Qué secuencia es más coherente con las tres fuentes?",
+        "options": [
+          "Primero se domesticaron las plantas y después se empezó a cosechar.",
+          "Se cosechaban cereales (posiblemente silvestres) desde muy temprano; el cultivo se intensificó después y los rasgos de domesticación aparecieron más tarde.",
+          "Las fuentes se contradicen, por lo que ninguna es útil.",
+          "El lustre de cereal del estrato 1 prueba que la domesticación ya existía desde el principio, y el polen y las semillas posteriores solo confirman ese dato inicial."
+        ],
+        "justification": "Ordenadas en el tiempo, las fuentes describen un proceso gradual: cosecha, intensificación y, finalmente, cambios biológicos en las plantas. No se contradicen; muestran etapas.",
+        "distractors": {
+          "0": "Contradice el orden: la cosecha (estrato 1) precede a los rasgos de domesticación (estrato 4).",
+          "2": "Datos que aparecen en momentos distintos no son contradictorios; pueden mostrar un proceso.",
+          "3": "El lustre también se produce al cosechar plantas silvestres; no prueba domesticación."
+        },
+        "hints": [
+          "Ordena las tres fuentes del estrato más antiguo al más reciente.",
+          "¿Qué evidencia ya sabías que no distingue entre silvestre y cultivado?",
+          "¿Un cambio biológico en las plantas es rápido o lento?"
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "Reconstructing processes",
+        "context": "Three sources from Site A (layer 1 is the oldest; layer 4 the most recent).",
+        "evidence": [
+          "Source 1: blades with sickle gloss appear from layer 1.",
+          "Source 2: cereal pollen clearly increases in layer 3.",
+          "Source 3: seeds with domestication traits appear only in layer 4."
+        ],
+        "stem": "Which sequence is most consistent with the three sources?",
+        "options": [
+          "Plants were domesticated first and harvesting began afterwards.",
+          "Cereals (possibly wild) were harvested very early; cultivation intensified later and domestication traits appeared later still.",
+          "The sources contradict each other, so none is useful.",
+          "The sickle gloss in layer 1 proves that domestication existed from the very beginning, and the later pollen and seeds merely confirm that initial fact."
+        ],
+        "justification": "Ordered in time, the sources describe a gradual process: harvesting, intensification and, finally, biological changes in the plants. They do not contradict each other; they show stages.",
+        "distractors": {
+          "0": "It contradicts the order: harvesting (layer 1) comes before domestication traits (layer 4).",
+          "2": "Data appearing at different times are not contradictory; they can show a process.",
+          "3": "Gloss is also produced by harvesting wild plants; it does not prove domestication."
+        },
+        "hints": [
+          "Order the three sources from the oldest layer to the most recent.",
+          "Which evidence did you already know cannot tell wild from cultivated?",
+          "Is a biological change in plants fast or slow?"
+        ]
+      }
+    },
+    {
+      "id": "A01-Q15",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "expert",
+      "reasoning": "argument",
+      "group": "critical",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Análisis de falacias de generalización."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Historia e historiografía",
+        "subtopic": "Evaluación de argumentos",
+        "context": "Un investigador concluye:",
+        "evidence": [
+          "\"Como el Sitio A tenía agricultura y el Sitio B no, la sociedad del Sitio A era más compleja en todos los aspectos: arte, creencias, lenguaje y organización.\""
+        ],
+        "stem": "¿Cuál es el principal problema de este argumento?",
+        "options": [
+          "Generaliza a \"todos los aspectos\" a partir de evidencias que solo informan sobre economía y asentamiento.",
+          "Confunde los nombres de los dos sitios.",
+          "Utiliza evidencia arqueológica en lugar de documentos escritos, que son las únicas fuentes fiables para estudiar las sociedades del pasado.",
+          "No indica la fecha exacta de cada sitio."
+        ],
+        "justification": "Las evidencias disponibles hablan de subsistencia y vivienda. Extender la conclusión a arte, creencias o lenguaje es una generalización sin sustento.",
+        "distractors": {
+          "1": "Los nombres están bien usados; el problema es lógico, no de identificación.",
+          "2": "Para estas épocas, la evidencia arqueológica es la fuente principal y es legítima.",
+          "3": "Las fechas ayudarían, pero no corrigen el salto de una conclusión económica a una general."
+        },
+        "hints": [
+          "¿Sobre qué aspectos informan realmente las evidencias?",
+          "Fíjate en la expresión \"en todos los aspectos\".",
+          "Un argumento falla cuando la conclusión es más amplia que las premisas."
+        ]
+      },
+      "en": {
+        "topic": "History and historiography",
+        "subtopic": "Evaluating arguments",
+        "context": "A researcher concludes:",
+        "evidence": [
+          "\"Since Site A had farming and Site B did not, Site A's society was more complex in every respect: art, beliefs, language and organization.\""
+        ],
+        "stem": "What is the main problem with this argument?",
+        "options": [
+          "It generalizes to \"every respect\" from evidence that only informs about economy and settlement.",
+          "It confuses the names of the two sites.",
+          "It uses archaeological evidence instead of written documents, which are the only reliable sources for studying past societies.",
+          "It does not give the exact date of each site."
+        ],
+        "justification": "The available evidence speaks about subsistence and housing. Extending the conclusion to art, beliefs or language is an unsupported generalization.",
+        "distractors": {
+          "1": "The names are used correctly; the problem is logical, not one of identification.",
+          "2": "For these periods, archaeological evidence is the main and legitimate source.",
+          "3": "Dates would help, but they do not fix the leap from an economic conclusion to a general one."
+        },
+        "hints": [
+          "Which aspects does the evidence actually inform about?",
+          "Notice the phrase \"in every respect\".",
+          "An argument fails when the conclusion is broader than its premises."
+        ]
+      }
+    },
+    {
+      "id": "A01-Q16",
+      "course": "alpha",
+      "mission": "A01",
+      "difficulty": "advanced",
+      "reasoning": "hypothesis",
+      "group": "argument",
+      "unit": null,
+      "skillCode": null,
+      "indicatorCode": null,
+      "page": null,
+      "source": {
+        "type": "didactic",
+        "note": "Selección de evidencia para contrastar hipótesis demográficas."
+      },
+      "answer": 0,
+      "es": {
+        "topic": "Revolución neolítica",
+        "subtopic": "La última evidencia",
+        "context": "Hipótesis: la población del Sitio A creció después de adoptar la agricultura.",
+        "evidence": [
+          "Por ahora solo se cuenta con evidencias agrícolas y de almacenamiento."
+        ],
+        "stem": "¿Qué evidencia sería MÁS útil para comprobar esta hipótesis?",
+        "options": [
+          "Un aumento del número de viviendas y de enterramientos a lo largo de los estratos, con sus dataciones.",
+          "Una única vasija de gran tamaño.",
+          "Las puntas de proyectil del Sitio B.",
+          "La afirmación del informe ARCH-7 sobre un palacio capaz de albergar a una población numerosa y a un ejército permanente."
+        ],
+        "justification": "Para hablar de crecimiento poblacional se necesitan indicadores de población medidos en el tiempo: viviendas y enterramientos por estrato, con dataciones que permitan comparar.",
+        "distractors": {
+          "1": "Una vasija informa sobre almacenamiento, no sobre cuántas personas vivían allí.",
+          "2": "Son de otro sitio y no informan sobre la población del Sitio A.",
+          "3": "Es una afirmación manipulada y no se refiere a la población."
+        },
+        "hints": [
+          "¿Qué restos dejan las personas que se pueden contar?",
+          "Un crecimiento solo se ve comparando momentos distintos.",
+          "La evidencia debe referirse al mismo sitio."
+        ]
+      },
+      "en": {
+        "topic": "Neolithic Revolution",
+        "subtopic": "The final piece of evidence",
+        "context": "Hypothesis: Site A's population grew after farming was adopted.",
+        "evidence": [
+          "So far there is only agricultural and storage evidence."
+        ],
+        "stem": "Which evidence would be MOST useful to test this hypothesis?",
+        "options": [
+          "An increase in the number of dwellings and burials across the layers, with their dates.",
+          "A single very large jar.",
+          "The projectile points from Site B.",
+          "Report ARCH-7's claim about a palace able to house a large population and a standing army."
+        ],
+        "justification": "To speak of population growth you need population indicators measured over time: dwellings and burials per layer, with dates that allow comparison.",
+        "distractors": {
+          "1": "A jar informs about storage, not about how many people lived there.",
+          "2": "They come from another site and say nothing about Site A's population.",
+          "3": "It is a manipulated claim and does not refer to population."
+        },
+        "hints": [
+          "What remains do people leave that can be counted?",
+          "Growth can only be seen by comparing different moments.",
+          "The evidence must refer to the same site."
+        ]
+      }
+    }
+  ]
+}
