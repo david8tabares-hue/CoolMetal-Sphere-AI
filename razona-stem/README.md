@@ -1,19 +1,28 @@
 # RAZONA STEAM
 
-**El misterio de los cuatro cristales de Hogwarts**
+**El misterio de los cinco cristales de Hogwarts**
 *La magia más poderosa nace de tu razonamiento.*
 
 ![Logotipo](assets/icons/logo.svg)
 
 Videojuego educativo de razonamiento STEM (ciencia, tecnología, ingeniería y matemáticas) para estudiantes de Primero, Segundo y Tercero de Bachillerato General Unificado (Ecuador, 15–18 años). Es un proyecto educativo **no oficial** inspirado en el universo de Harry Potter.
 
-Voldemort fragmentó el Núcleo STEM y dispersó sus cuatro cristales por Hogwarts. El estudiante recorre seis lugares del castillo, resuelve diez desafíos interactivos de razonamiento en un máximo de 15 minutos y se enfrenta a Voldemort en la Cámara de los Secretos.
+Voldemort fragmentó el Núcleo STEAM y dispersó sus cinco cristales por Hogwarts. El estudiante recorre siete lugares del castillo, resuelve doce desafíos de razonamiento (ciencia, tecnología, ingeniería, artes y matemáticas) en un máximo de 15 minutos y se enfrenta a Voldemort en la Cámara de los Secretos.
 
 ---
 
 ## Versión publicada
 
 https://razona-steam.netlify.app (Netlify; antes https://razona-stem-juego.netlify.app y https://razona-stem.netlify.app; configuración en `netlify.toml` con cabeceras de seguridad: CSP solo con recursos propios, sin incrustación en otros sitios). Para volver a publicar, sube la carpeta completa: es un sitio estático sin compilación.
+
+## Novedades de la versión 2.2 — pulido para competencia
+
+- Los **cinco cristales** aparecen en todas partes: logo, introducción, cámara final, anillo del desenlace (pentágono simétrico), batalla y resultados.
+- La etiqueta de materia ya no tapa la pregunta: ahora es una pastilla en la esquina del panel.
+- Introducción cinematográfica con luna, castillo iluminado y rótulos cortos animados (sin botonera en modo automático).
+- Premio del cristal compacto con rayos giratorios; el título ya no dice «(activo)».
+- Preguntas largas se ajustan sin cortarse; la batalla final ya no se encima con el cartel de la sala.
+- La pantalla de resultados abre arriba (estrellas y puntuación visibles).
 
 ## Novedades de la versión 2.1 — calidad «cinco estrellas»
 

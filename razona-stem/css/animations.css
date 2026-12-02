@@ -698,3 +698,30 @@ html.mode-auto .stage-center > .challenge { margin-top: 40px; }
 html.mode-auto .ch-visual svg { max-height: 170px; width: auto; max-width: 100%; margin-inline: auto; display: block; }
 html.mode-auto .challenge.play-bubbles .rune-group { height: clamp(230px, 34vh, 290px); }
 html.mode-auto .challenge.play-bubbles .rune-option { width: clamp(96px, 17vh, 132px); }
+/* v2.2: quinto cristal (Artes) en la intro y el logotipo */
+.i-8 .i-cr5 { translate: 0 -420px; opacity: .2; }
+.lc5 { animation-delay: -1.9s; }
+/* v2.2: etiqueta de materia en el borde (ya no tapa la pregunta) */
+.ch-emblem { top: -22px; left: auto; right: 22px; translate: none; width: auto; height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 14px 0 8px;
+  border-radius: 999px; background: var(--toon-panel); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), 0 0 16px var(--cat, #FFC93C);
+  font-family: var(--font-display); font-weight: 700; font-size: .95rem; color: var(--cat, #FFC93C); animation: none; filter: none; }
+.che-ico { width: 18px; height: 28px; display: inline-grid; place-items: center; font-size: 1.1rem; animation: floaty 3s ease-in-out infinite; }
+.che-ico svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px var(--cat, #FFC93C)); }
+html.mode-auto .stage-center > .challenge { margin-top: 26px; }
+
+/* v2.2 — intro: luna y rótulos cinematográficos */
+.i-moon { opacity: 0; transition: opacity 1.6s ease; }
+.i-2 .i-moon { opacity: 1; }
+.i-9 .i-moon { opacity: .4; }
+.intro-caption { position: absolute; left: 50%; bottom: 13%; translate: -50% 0; z-index: 4; margin: 0; width: max-content; max-width: 92vw; text-align: center;
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 4.6vw, 3.4rem); line-height: 1.1; color: #FFE38A;
+  -webkit-text-stroke: 2px var(--ink, #1a1033); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink, #1a1033), 0 0 28px rgba(255, 201, 60, .55);
+  opacity: 0; pointer-events: none; }
+.intro-caption.show { animation: capIn 2.6s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes capIn { 0% { opacity: 0; scale: .6; filter: blur(6px); } 14% { opacity: 1; scale: 1.08; filter: none; } 22% { scale: 1; } 82% { opacity: 1; } 100% { opacity: 0; translate: -50% -14px; } }
+html:not(.mode-auto) .intro-caption { display: none; }
+@media (prefers-reduced-motion: reduce) { .intro-caption.show { animation: none; opacity: 1; } }
+/* v2.2 — anillo final: pentágono simétrico de 5 cristales */
+.e-ring .e-crystal { right: auto; bottom: auto; }
+.e-ring .ec-0 { left: 107px; top: -7px; } .e-ring .ec-1 { left: 202px; top: 62px; } .e-ring .ec-2 { left: 166px; top: 174px; }
+.e-ring .ec-3 { left: 48px; top: 174px; } .e-ring .ec-4 { left: 12px; top: 62px; }

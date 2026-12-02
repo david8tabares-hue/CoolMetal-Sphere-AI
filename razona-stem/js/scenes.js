@@ -424,7 +424,7 @@
     c += layer(0.22, '<g transform="translate(800,800) scale(1,.3)">' + runeCircle(0, 0, 260, '#22C55E', 'spin-slow chamber-runes') + '</g>' +
       '<g class="chamber-crystals">' +
       crystalShape('#FFD76A', 'class="cc cc-mathematics" transform="translate(560,300)"') + crystalShape('#10B981', 'class="cc cc-science" transform="translate(680,240)"') +
-      crystalShape('#8B5CF6', 'class="cc cc-engineering" transform="translate(920,240)"') + crystalShape('#38BDF8', 'class="cc cc-technology" transform="translate(1040,300)"') + '</g>');
+      crystalShape('#8B5CF6', 'class="cc cc-engineering" transform="translate(920,240)"') + crystalShape('#38BDF8', 'class="cc cc-technology" transform="translate(1040,300)"') + crystalShape('#F472B6', 'class="cc cc-arts" transform="translate(800,190)"') + '</g>');
     // energía oscura y luz de restauración
     c += layer(0.26, '<g class="dark-energy"><circle cx="1180" cy="420" r="300" fill="url(#' + g + 'dark)"/><circle cx="1000" cy="200" r="220" fill="url(#' + g + 'dark)"/></g>' +
       '<g class="restore-light"><rect width="1600" height="900" fill="url(#' + g + 'light)"/></g>');
@@ -439,11 +439,15 @@
       '<radialGradient id="' + g + 'curse" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#86EFAC"/><stop offset="1" stop-color="#14532D" stop-opacity="0"/></radialGradient>';
     var c = '<rect width="1600" height="900" fill="url(#' + g + 'sky)"/>';
     c += '<g class="i-stars">' + stars(91, 200, 1600, 600, 1.6) + '</g>';
-    c += '<g class="i-castle">' + mountains(7, 520, 140, '#0F1A44') + castle(800, 700, 1.15, { fill: '#03061A' }) + '</g>';
+    defs += '<linearGradient id="' + g + 'cas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B3577"/><stop offset=".55" stop-color="#121944"/><stop offset="1" stop-color="#060920"/></linearGradient>' +
+      '<radialGradient id="' + g + 'moon" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF4C9" stop-opacity=".55"/><stop offset="1" stop-color="#FFF4C9" stop-opacity="0"/></radialGradient>';
+    c += '<g class="i-moon"><circle cx="1290" cy="170" r="210" fill="url(#' + g + 'moon)"/><circle cx="1290" cy="170" r="70" fill="#FFF1C4"/><circle cx="1268" cy="150" r="12" fill="#EADBA8"/><circle cx="1310" cy="190" r="8" fill="#EADBA8"/></g>';
+    c += '<g class="i-castle">' + mountains(7, 520, 140, '#18245E') + castle(800, 700, 1.15, { fill: 'url(#' + g + 'cas)' }) +
+      '<path d="M0 760 Q300 700 620 742 T1200 730 T1600 750 V900 H0 Z" fill="#0A1030"/><path d="M0 820 Q400 780 800 812 T1600 800 V900 H0 Z" fill="#060A22"/></g>';
     c += '<g class="i-darkness"><rect width="1600" height="900" fill="#020409"/></g>';
     c += '<g class="i-core" transform="translate(800,330)"><circle r="160" fill="url(#' + g + 'core)"/>' +
       '<g class="i-core-crystals">' + crystalShape('#FFD76A', 'class="i-cr i-cr1" transform="translate(-40,-30)"') + crystalShape('#10B981', 'class="i-cr i-cr2" transform="translate(40,-30)"') +
-      crystalShape('#8B5CF6', 'class="i-cr i-cr3" transform="translate(-40,40)"') + crystalShape('#38BDF8', 'class="i-cr i-cr4" transform="translate(40,40)"') + '</g>' +
+      crystalShape('#8B5CF6', 'class="i-cr i-cr3" transform="translate(-40,40)"') + crystalShape('#38BDF8', 'class="i-cr i-cr4" transform="translate(40,40)"') + crystalShape('#F472B6', 'class="i-cr i-cr5" transform="translate(0,5) scale(.9)"') + '</g>' +
       '<circle r="110" fill="none" stroke="#D4AF37" stroke-width="3" class="i-core-ring"/>' +
       '<g class="i-cracks" stroke="#E2FFE9" stroke-width="3" fill="none"><path d="M0 -100 L12 -40 L-10 0 L14 60 L0 100"/><path d="M-100 0 L-30 10 L0 -6 L50 12 L100 0"/></g></g>';
     c += '<g class="i-curse"><path class="i-curse-beam" d="M1500 160 Q1200 260 820 330" stroke="#22C55E" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="820" cy="330" r="90" fill="url(#' + g + 'curse)"/></g>';
@@ -476,12 +480,13 @@
       crystalShape('#8B5CF6', 'class="logo-crystal lc2" transform="translate(790,190) scale(1.6)"') +
       crystalShape('#FFD76A', 'class="logo-crystal lc3" transform="translate(180,90) scale(.9)"') +
       crystalShape('#10B981', 'class="logo-crystal lc4" transform="translate(720,90) scale(.9)"') +
+      crystalShape('#F472B6', 'class="logo-crystal lc5" transform="translate(450,40) scale(.8)"') +
       '<text class="logo-razona" x="450" y="205" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="140" letter-spacing="8" fill="url(#' + g + 'gold)" stroke="#5A3E0E" stroke-width="2" filter="url(#' + g + 'glow)">RAZONA</text>' +
       '<g class="logo-stem"><path d="M300 236 L380 236 M520 236 L600 236" stroke="url(#' + g + 'stem)" stroke-width="2"/>' +
       '<text x="450" y="262" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="58" letter-spacing="22" fill="url(#' + g + 'stem)" filter="url(#' + g + 'glow)">STEAM</text></g>' +
       '<g class="logo-sub"><path d="M330 306 L432 306 M468 306 L570 306" stroke="#D4AF37" stroke-opacity=".7" stroke-width="1.5"/><path d="M450 296 L460 306 L450 316 L440 306 Z" fill="#FFD76A"/><circle cx="326" cy="306" r="2.5" fill="#D4AF37"/><circle cx="574" cy="306" r="2.5" fill="#D4AF37"/></g>' +
       '<g class="logo-sparks" fill="#FFF6D8"><path d="M250 120 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/><path d="M660 300 l2 7 7 2 -7 2 -2 7 -2 -7 -7 -2 7 -2z"/><path d="M640 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><circle cx="300" cy="320" r="2"/><circle cx="600" cy="140" r="2"/></g>' +
-      (opts.subtitle ? '<text x="450" y="370" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" fill="#D4AF37">El misterio de los cuatro cristales de Hogwarts</text>' : '') +
+      (opts.subtitle ? '<text x="450" y="370" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="22" fill="#D4AF37">El misterio de los cinco cristales de Hogwarts</text>' : '') +
       '</svg>';
   }
 
@@ -555,7 +560,7 @@
     'great-hall': {
       intro: [
         { who: 'dumbledore', text: 'Las puertas de Hogwarts han sido selladas. Solo aquellos que demuestren su capacidad de razonar podrán recuperar los cristales.' },
-        { who: 'dumbledore', text: 'Antes de partir, recibe lo que necesitarás: una varita, un libro de hechizos, el mapa del castillo, tu energía mágica y un espacio para los cuatro cristales.' }
+        { who: 'dumbledore', text: 'Antes de partir, recibe lo que necesitarás: una varita, un libro de hechizos, el mapa del castillo, tu energía mágica y un espacio para los cinco cristales.' }
       ]
     },
     library: {

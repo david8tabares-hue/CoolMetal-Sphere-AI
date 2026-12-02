@@ -1210,3 +1210,24 @@ html.mode-auto .results-grid { grid-template-columns: 1fr; max-width: 720px; mar
 html.mode-auto .grade-diff { display: none; }
 html.mode-auto .challenge:has(.learn-fail) .ch-visual, html.mode-auto .challenge:has(.learn-fail) .rune-option:not(.is-solution):not(.is-right):not(.is-wrong) { display: none; } /* v1.11: espacio para la solución paso a paso */
 .menu-links { position: relative; z-index: 3; } .menu-links .link-btn { background: rgba(10, 8, 24, .55); border-radius: 10px; }
+
+/* v2.2 — premio del cristal compacto (no se corta bajo el HUD) e intro sin botonera */
+html.mode-auto .crystal-award .crystal-big { width: 96px; height: 140px; position: relative; }
+html.mode-auto .crystal-award .crystal-big .crystal-icon { width: 96px; height: 140px; }
+.crystal-award .crystal-big::before { content: ""; position: absolute; inset: -40px -70px; z-index: -1; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--crystal) 45%, transparent) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent);
+  animation: spinSlow 14s linear infinite; }
+.crystal-award .crystal-big.is-inactive::before { display: none; }
+@keyframes spinSlow { to { rotate: 360deg; } }
+.stage-center > .crystal-award { max-height: calc(100% - 8px); overflow: hidden auto; padding-top: 22px; }
+.crystal-award h2 { font-size: clamp(1.4rem, 2.6vw, 2.1rem); color: var(--crystal, #FFC93C); text-shadow: 0 3px 0 var(--ink); }
+html.mode-auto .cine-timer, html.mode-auto #intro-sound { display: none; }
+#intro-skip { font-family: var(--font-display); font-weight: 700; color: var(--ink); background: #FFC93C; padding-inline: 1.2em; }
+#intro-skip::after { content: " ⏭"; }
+@media (prefers-reduced-motion: reduce) { .crystal-award .crystal-big::before { animation: none; } }
+/* v2.2 — preguntas largas caben sin cortarse; batalla con 5 cristales en fila */
+html.mode-auto .challenge.long-q .ch-question { font-size: clamp(1rem, 1.7vw, 1.22rem); line-height: 1.32; }
+html.mode-auto .challenge.long-q .ch-visual svg, html.mode-auto .challenge.long-q .ch-visual .vis { max-height: 150px; width: auto; }
+.battle-intro .crystal-row { grid-template-columns: repeat(5, 1fr); }
+.stage-center > .battle-intro { animation-delay: 1.5s; }

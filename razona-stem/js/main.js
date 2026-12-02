@@ -585,20 +585,27 @@
     sub.textContent = '';
     function cls(n) { stage.classList.add('i-' + n); }
     function say(t) { sub.textContent = prefs.subtitles && !auto() ? t : ''; }
+    var capEl = $('intro-caption');
+    function cap(t) {   // v2.2: rótulos cinematográficos cortos (modo automático)
+      if (!capEl) return;
+      capEl.classList.remove('show'); void capEl.offsetWidth;
+      capEl.textContent = t; if (t) capEl.classList.add('show');
+    }
+    if (capEl) cap('');
     var steps = [
-      { at: 0, fn: function () { cls(1); say('Hogwarts, medianoche.'); } },
+      { at: 0, fn: function () { cls(1); say('Hogwarts, medianoche.'); cap('Medianoche en el castillo…'); } },
       { at: 1000, fn: function () { cls(2); } },
       { at: 2500, fn: function () { cls(3); } },
       { at: 3600, fn: function () { cls(4); RS.Audio.play('thunder'); } },
-      { at: 4800, fn: function () { cls(5); say('El Núcleo STEAM protege el conocimiento del castillo.'); RS.Audio.play('crystal'); } },
-      { at: 6500, fn: function () { cls(6); say('Lord Voldemort lanza una poderosa maldición…'); RS.Audio.play('curse'); } },
+      { at: 4800, fn: function () { cls(5); cap('El Núcleo STEAM brilla'); say('El Núcleo STEAM protege el conocimiento del castillo.'); RS.Audio.play('crystal'); } },
+      { at: 6500, fn: function () { cls(6); cap('¡Una maldición!'); say('Lord Voldemort lanza una poderosa maldición…'); RS.Audio.play('curse'); } },
       { at: 7900, fn: function () { cls(7); RS.Audio.play('shatter'); } },
-      { at: 8700, fn: function () { cls(8); say('…y los cinco cristales se dispersan por Hogwarts.'); RS.Audio.play('whoosh'); } },
+      { at: 8700, fn: function () { cls(8); cap('¡5 cristales perdidos!'); say('…y los cinco cristales se dispersan por Hogwarts.'); RS.Audio.play('whoosh'); } },
       { at: 9700, fn: function () { cls(9); } },
-      { at: 10600, fn: function () { cls(10); say('Dumbledore: «Una poderosa maldición amenaza con destruir el conocimiento de Hogwarts. Los cinco cristales del Núcleo STEM han desaparecido.»'); } },
+      { at: 10600, fn: function () { cls(10); cap('Solo tu mente puede salvarlos'); say('Dumbledore: «Una poderosa maldición amenaza con destruir el conocimiento de Hogwarts. Los cinco cristales del Núcleo STEM han desaparecido.»'); } },
       { at: 13600, fn: function () { cls(11); mission.classList.add('show'); say('Dumbledore: «Ningún hechizo podrá recuperarlos sin inteligencia. Tu capacidad de razonar será tu mayor arma.»'); } },
       { at: 16300, fn: function () { say('Dumbledore: «Hogwarts necesita de ti.»'); } },
-      { at: 17500, fn: function () { cls(12); mission.classList.remove('show'); RS.Audio.play('crystal'); } }
+      { at: 17500, fn: function () { cls(12); cap('¡Tu misión empieza!'); mission.classList.remove('show'); RS.Audio.play('crystal'); } }
     ];
     pauseClock();
     ui.intro = RS.Cinematic.run(steps, C.introMaxMs, function () {
@@ -1504,7 +1511,7 @@
     var play = auto() ? playStyle(q, s.currentIndex) : null;
     if (auto()) [0, 1, 2, 3].forEach(function (i) { setTimeout(function () { RS.Audio.play('pop'); }, 250 + i * 90); });
     var visual = RS.Visuals.render(q);
-    var article = h('article', { className: 'challenge panel-ornate appear' + (isFinal ? ' combat' : '') + ' cat-' + q.category, 'aria-labelledby': 'ch-title' }, [
+    var article = h('article', { className: 'challenge panel-ornate appear' + (isFinal ? ' combat' : '') + ' cat-' + q.category + ((q.question || q.text || '').length > 150 ? ' long-q' : ''), 'aria-labelledby': 'ch-title' }, [
       h('header', { className: 'ch-head' }, [
         h('p', { className: 'ch-meta', text: 'Desafío ' + (s.currentIndex + 1) + ' de ' + C.totalChallenges + ' · ' + C.categories[q.category].label + (isFinal ? ' · Combate intelectual' : '') }),
         h('h2', { id: 'ch-title', className: 'ch-title', text: q.title })
@@ -1524,7 +1531,8 @@
       if (qp) highlightData(qp);
       var col = (C.crystals[q.category] || {}).color || '#FFC93C';
       article.style.setProperty('--cat', col);
-      article.insertBefore(h('div', { className: 'ch-emblem', 'aria-hidden': 'true', html: q.category !== 'final' ? RS.Art.crystalIcon(col, 'active') : '⚡' }), article.firstChild);
+      var chip = h('div', { className: 'ch-emblem', 'aria-hidden': 'true' }, [h('span', { className: 'che-ico', html: q.category !== 'final' ? RS.Art.crystalIcon(col, 'active') : '⚡' }), h('span', { text: C.categories[q.category].label })]);
+      article.insertBefore(chip, article.firstChild);
     }
     if (play) {
       if (play.kind === 'bubbles') play.tip = '🌀 ¡Arrastra la burbuja correcta al portal… o tócala!';
@@ -1794,7 +1802,7 @@
     center.appendChild(h('article', { className: 'crystal-award panel-ornate appear', style: { '--crystal': cr.color } }, [
       big,
       h('p', { className: 'eyebrow', text: 'Accio · Cristal recuperado' }),
-      h('h2', { text: cr.name + (st === 'active' ? ' (activo)' : ' (inactivo)') }),
+      h('h2', { text: st === 'active' ? '¡' + cr.name + '!' : cr.name + ' (apagado)' }),
       h('p', { text: st === 'active' ? 'Brilla con luz ' + cr.colorName + '. Recuperas 10 puntos de energía.' : 'Llega apagado porque no se resolvió ningún desafío de la sala. Revisa las explicaciones: el conocimiento también se recupera.' }),
       h('p', { className: 'fb-voice', text: guardian.name + ': «' + (st === 'active' ? script.outroActive : script.outroInactive) + '»' }),
       expl, btn
@@ -2108,7 +2116,7 @@
         if (st[1] === 'e-6') { title.textContent = texts[0]; lead.textContent = texts[1]; announce(texts[0]); }
       }, RS.FX.isReduced() ? 0 : st[0]));
     });
-    if (o !== 'pending') RS.FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#FFD76A', '#10B981', '#8B5CF6', '#38BDF8'], 50, 4);
+    if (o !== 'pending') RS.FX.burst(window.innerWidth / 2, window.innerHeight / 2, ['#FFD76A', '#10B981', '#8B5CF6', '#38BDF8', '#F472B6'], 60, 4);
     updateMusic();
     setTimeout(function () { $('btn-ending-results').focus(); }, 80);
     var eb = $('btn-ending-results'); eb.classList.remove('auto-hidden'); eb.removeAttribute('tabindex');
@@ -2126,7 +2134,7 @@
     RS.Results.render($('results-content'), record, { fromTeacher: fromTeacher });
     if (RS.State.go('RESULTS')) {
       $('screen-results').scrollTop = 0;
-      setTimeout(function () { var t = $('results-title'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); } }, 60);
+      setTimeout(function () { var t = $('results-title'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); $('screen-results').scrollTop = 0; } }, 60);
     }
   }
 
