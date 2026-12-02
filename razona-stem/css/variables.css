@@ -1,0 +1,72 @@
+/* =========================================================================
+   RAZONA STEM — variables.css
+   Paleta cromática oficial del proyecto (sección 07) y tokens de diseño.
+   ========================================================================= */
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/fonts/fredoka-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/fredoka-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/nunito-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/nunito-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  /* Paleta */
+  --negro-magico: #050814;      /* fondos profundos */
+  --azul-nocturno: #080D20;     /* escenarios */
+  --azul-hogwarts: #121B36;     /* paneles */
+  --dorado-antiguo: #D4AF37;    /* títulos y recompensas */
+  --dorado-luminoso: #FFD76A;   /* cristales y efectos */
+  --marfil: #F5E6C8;            /* textos */
+  --verde-esmeralda: #10B981;   /* ciencia */
+  --azul-electrico: #38BDF8;    /* tecnología */
+  --purpura-arcano: #8B5CF6;    /* magia e ingeniería */
+  --rojo-carmesi: #DC2626;      /* peligro */
+  --verde-oscuro: #14532D;      /* energía enemiga */
+
+  /* Derivados */
+  --panel: rgba(18, 27, 54, 0.92);
+  --panel-solid: #121B36;
+  --panel-edge: rgba(212, 175, 55, 0.55);
+  --panel-edge-soft: rgba(212, 175, 55, 0.25);
+  --text: var(--marfil);
+  --text-dim: #C9BFA8;
+  --text-faint: #9E9580;
+  --focus: #FFD76A;
+  --ok: #34D399;
+  --warn: #F59E0B;
+  --danger: #F87171;
+
+  /* Tipografía (v1.4): fuentes redondeadas de estilo caricatura incluidas en
+     el sitio (assets/fonts, licencia OFL): se ven igual en todos los equipos. */
+  --font-display: 'Fredoka', 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+  --fs-base: 16px;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.88rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.2rem;
+  --fs-xl: 1.6rem;
+  --fs-xxl: 2.2rem;
+
+  /* Espaciado y forma */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --gap: 16px;
+  --hud-h: 86px;
+  --hud-b: 78px;
+  --tap: 44px;   /* área táctil mínima */
+
+  /* Sombras y brillos */
+  --glow-gold: 0 0 18px rgba(255, 215, 106, 0.45);
+  --glow-purple: 0 0 22px rgba(139, 92, 246, 0.5);
+  --shadow-deep: 0 18px 50px rgba(0, 0, 0, 0.55);
+
+  /* Movimiento */
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 700ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+html[data-text-size="large"] { --fs-base: 18px; }
+html[data-text-size="xlarge"] { --fs-base: 20.5px; }

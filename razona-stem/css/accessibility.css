@@ -1,0 +1,66 @@
+/* =========================================================================
+   RAZONA STEM — accessibility.css
+   Foco visible, contraste elevado, movimiento reducido y colores forzados.
+   La información nunca depende solo del color: los estados llevan texto,
+   iconos o formas además del color.
+   ========================================================================= */
+
+/* Foco visible en todos los controles */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.btn-magic:focus-visible, .tool-btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 6px rgba(5, 8, 20, .9), var(--glow-gold); }
+.rune-option:focus-visible, .multi-option:focus-visible, .weight-btn:focus-visible, .switch-btn:focus-visible, .char-card:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+h2[tabindex="-1"]:focus { outline: none; }
+
+/* Estados con texto/forma además del color */
+.pdot.st-correct::after { content: ''; }
+.rune-option.is-wrong::after { content: '✗'; position: absolute; right: 10px; color: #FCA5A5; font-weight: 700; }
+.rune-option.is-right::after { content: '✓'; position: absolute; right: 10px; color: #6EE7B7; font-weight: 700; }
+
+/* ---------- Contraste elevado ---------- */
+html.high-contrast {
+  --marfil: #FFFFFF;
+  --text: #FFFFFF;
+  --text-dim: #F1F1F1;
+  --text-faint: #E0E0E0;
+  --panel-edge: #FFD76A;
+  --panel-edge-soft: #FFD76A;
+  --dorado-antiguo: #FFE08A;
+}
+html.high-contrast .panel-ornate, html.high-contrast .parchment, html.high-contrast .dialog-inner,
+html.high-contrast .tab-panel, html.high-contrast .teacher-head { background: #000 !important; border: 2px solid #FFD76A; }
+html.high-contrast .btn-magic { background: #000; border: 2px solid #FFD76A; color: #FFF; }
+html.high-contrast .btn-primary { background: #FFD76A; color: #000; }
+html.high-contrast .btn-primary::before, html.high-contrast .btn-primary::after { color: #000; }
+html.high-contrast .rune-option, html.high-contrast .multi-option, html.high-contrast .weight-btn, html.high-contrast .order-item,
+html.high-contrast .switch-btn, html.high-contrast .tool-btn, html.high-contrast .char-card { background: #000; border: 2px solid #FFFFFF; }
+html.high-contrast .rune-option[aria-checked="true"], html.high-contrast .multi-option[aria-checked="true"], html.high-contrast .weight-btn[aria-checked="true"] { background: #FFD76A; color: #000; }
+html.high-contrast .rune-option[aria-checked="true"] .rune-glyph, html.high-contrast .rune-option[aria-checked="true"] code.rune-text { color: #000; text-shadow: none; }
+html.high-contrast .atmo-fog, html.high-contrast .atmo-vignette { display: none; }
+html.high-contrast .scene-bg { filter: brightness(.45); }
+html.high-contrast .hud-top, html.high-contrast .hud-bottom { background: #000; }
+html.high-contrast .ch-question, html.high-contrast .dlg-text { color: #FFF; }
+html.high-contrast .guardian-line { background: #000; border: 1px solid #FFF; }
+html.high-contrast .field-note { color: #FFF; }
+
+/* ---------- Movimiento reducido (preferencia del sistema u opción del juego) ---------- */
+html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+html.reduced-motion .atmo-fog, html.reduced-motion .atmo-lightning { display: none; }
+html.reduced-motion .scene-svg .layer { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .atmo-lightning { display: none; }
+}
+
+/* ---------- Colores forzados (Windows Alto contraste) ---------- */
+@media (forced-colors: active) {
+  .btn-magic, .tool-btn, .rune-option, .multi-option, .weight-btn, .switch-btn, .order-item, .char-card { border: 2px solid ButtonText; }
+  .energy-fill, .enemy-fill { background: Highlight; }
+  .rune-option[aria-checked="true"], .multi-option[aria-checked="true"], .weight-btn[aria-checked="true"] { outline: 3px solid Highlight; }
+  .fx-canvas, .atmo { display: none; }
+}

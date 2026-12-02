@@ -1,0 +1,17 @@
+{
+  "name": "RAZONA STEAM — El misterio de los cinco cristales",
+  "short_name": "RAZONA STEAM",
+  "description": "Videojuego educativo de razonamiento STEAM para Bachillerato General Unificado.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050814",
+  "theme_color": "#1F2552",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
