@@ -508,6 +508,7 @@
     RS.Timer.stop();
     var el = $('hud-timer'); el.dataset.paused = 'true'; el.title = 'Reloj en pausa durante el diálogo';
   }
+  RS.Clock = { pause: function () { pauseClock(); }, resume: function () { resumeClock(); } };
   function resumeClock() {
     var s = G.session;
     if (!s || !s.pausedAt) return;
@@ -1249,6 +1250,7 @@
   /* v1.10: en automático, solo la primera frase de las dos primeras líneas */
   function firstSentence(t) { var m = String(t).match(/^.*?[.!?…»](\s|$)/); return m ? m[0].trim() : String(t); }
   function showDialogue(lines, onDone, onShow) {
+    if (RS.Cameos && RS.Cameos.busy()) { RS.Cameos.after(function () { showDialogue(lines, onDone, onShow); }); return; }
     // v1.11: en automático no hay diálogos de relleno; el cartel de la sala da el contexto
     if (auto()) { closePanel(); setTimeout(onDone, 350); return; }
     var center = $('stage-center');
@@ -1292,6 +1294,7 @@
   }
 
   function simpleCard() {
+    if (RS.Cameos && RS.Cameos.busy()) { RS.Cameos.after(simpleCard); return; }
     var center = openPanel('card');
     var ok = h('button', { type: 'button', className: 'btn-magic btn-primary', text: '¡Vamos!' });
     center.appendChild(h('article', { className: 'tutorial simple-card panel-ornate appear', 'aria-labelledby': 'tut-h' }, [
@@ -1351,6 +1354,7 @@
   }
 
   function autoWalkToChallenge() {
+    if (RS.Cameos && RS.Cameos.busy()) { RS.Cameos.after(autoWalkToChallenge); return; }
     var s = G.session;
     explore();
     RS.World.objective(null);
@@ -1453,6 +1457,7 @@
 
   /* ---------- Cristales antes de la batalla ---------- */
   function showCrystalsBeforeBattle(next) {
+    if (RS.Cameos && RS.Cameos.busy()) { RS.Cameos.after(function () { showCrystalsBeforeBattle(next); }); return; }
     var s = G.session, center = openPanel('card');
     var row = h('div', { className: 'crystal-row' });
     C.crystalOrder.forEach(function (cat) {
@@ -1479,6 +1484,7 @@
 
   /* ---------- Presentación de desafíos ---------- */
   function presentChallenge() {
+    if (RS.Cameos && RS.Cameos.busy()) { RS.Cameos.after(presentChallenge); return; }
     var s = G.session;
     var q = G.presentQuestion();
     if (!q) return;

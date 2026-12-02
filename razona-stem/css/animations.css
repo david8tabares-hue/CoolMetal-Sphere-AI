@@ -922,11 +922,11 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 .gc { position: fixed; inset: 0; z-index: 186; pointer-events: none; overflow: hidden; }
 .gc-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 68% 45%, color-mix(in srgb, var(--gc) 45%, #0b0a1e), rgba(6, 6, 18, .96) 64%);
   animation: gcFade .35s ease-out both; }
-.gc-rays { position: absolute; left: 68%; top: 42%; width: 170vmax; height: 170vmax; translate: -50% -50%; border-radius: 50%;
+.gc-rays { position: absolute; left: 68%; top: 42%; animation-duration: 8s !important; width: 170vmax; height: 170vmax; translate: -50% -50%; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--gc) 40%, transparent) 0 6deg, transparent 6deg 16deg);
   -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%); mask: radial-gradient(closest-side, #000 8%, transparent 62%);
   animation: gcRays 3.6s linear both; }
-@keyframes gcRays { 0% { opacity: 0; rotate: 0deg; scale: .3; } 12% { opacity: 1; scale: 1; } 100% { opacity: .8; rotate: 60deg; } }
+@keyframes gcRays { 0% { opacity: 0; rotate: 0deg; scale: .3; } 6% { opacity: 1; scale: 1; } 100% { opacity: .8; rotate: 120deg; } }
 @keyframes gcFade { from { opacity: 0; } to { opacity: 1; } }
 .gc-bar { position: absolute; left: 0; right: 0; height: 11vh; background: #05040C; z-index: 4; }
 .gc-bar-t { top: 0; animation: gcBarT .4s cubic-bezier(.2, .9, .3, 1) both; }
@@ -1054,7 +1054,7 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 @media (prefers-reduced-motion: reduce) { .gc { display: none; } .stage-guardian.sig .figure svg, .stage-guardian.sig .wand-arm, .stage-guardian.sig .toon-hat { animation: none !important; } }
 
 /* =====================  v2.7 · Esencia de cada personaje secundario  ===================== */
-.gc-scene { position: absolute; inset: 0; z-index: 2; animation: gcSceneOut .45s 2.2s ease-in forwards; }
+.gc-scene { position: absolute; inset: 0; z-index: 2; animation: gcSceneOut .5s 3.4s ease-in forwards; }
 @keyframes gcSceneOut { to { opacity: 0; transform: scale(1.25); } }
 .gc-ess { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .gc-ess-front { z-index: 3; }
@@ -1062,13 +1062,13 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
   filter: drop-shadow(0 0 26px color-mix(in srgb, var(--gc) 70%, transparent)); }
 .gc-full svg { width: 100%; height: 100%; overflow: visible; display: block; }
 /* la segunda parte (primer plano) llega después */
-.gc-seq .gc-cam { animation-delay: 2.4s; }
-.gc-seq .gc-plate { animation-delay: 2.7s; }
-.gc-seq .gc-plate span { animation-delay: 3.1s; }
-.gc-seq .gc-fx span { animation-delay: calc(var(--d, 0s) + 2.4s); }
+.gc-seq .gc-cam { animation-delay: 3.6s; animation-duration: 4.2s; }
+.gc-seq .gc-plate { animation-delay: 3.9s; }
+.gc-seq .gc-plate span { animation-delay: 4.3s; }
+.gc-seq .gc-fx span { animation-delay: calc(var(--d, 0s) + 3.6s); animation-duration: 3.2s; }
 .gc-seq .gc-rays { animation-delay: 0s; }
-.gc-seq .gc-cam .gc-fig { animation-delay: 2.4s; }
-.gc-seq .gc-bolt { animation-delay: 2.9s; }
+.gc-seq .gc-cam .gc-fig { animation-delay: 3.6s; }
+.gc-seq .gc-bolt { animation-delay: 4.1s; }
 
 /* piezas reutilizables */
 .es-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: esDraw .9s ease-out forwards; }
@@ -1147,3 +1147,10 @@ html.mode-auto .stage-center > .challenge { margin-top: 46px; }
 .es-wing { transform-box: fill-box; transform-origin: 100% 100%; animation: esFlap .22s ease-in-out infinite alternate; }
 .es-wing2 { transform-origin: 100% 0%; }
 @keyframes esFlap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+
+/* v2.8 · segundo gesto propio a mitad de la escena (la escena dura más) */
+.gc-dumbledore .gc-full .wand-tip { animation: gcTip .5s 2s ease-in-out 4 alternate; transform-box: fill-box; transform-origin: center; }
+.gc-mcgonagall .gc-full { animation: gfPop .8s 1.05s cubic-bezier(.3, 1.7, .5, 1) both, gcLevitate .6s 2.2s ease-in-out 2 alternate; }
+.gc-snape .gc-full .wand-arm { animation: gcWandUp 1s 2.1s cubic-bezier(.3, 1.5, .5, 1) both; }
+.gc-hagrid .gc-full .free-arm, .gc-hagrid .gc-full .wand-arm { animation: hmFist .5s 2s ease-in-out 3 alternate; }
+.gc-voldemort .gc-full .wand-arm { animation: gcWandUp 1s 2.1s cubic-bezier(.3, 1.5, .5, 1) both; }
