@@ -22,6 +22,10 @@ export interface MissionProgress {
   reconstruction: 'none' | 'partial' | 'full';
   timeMs: number;
   hintsUsed: number;
+  /** Personajes con los que ya habló (para las tareas de los niveles). */
+  talked?: string[];
+  /** Último nivel cuya pantalla de inicio ya se mostró. */
+  levelShown?: number;
 }
 export interface Appearance { skin: number; hair: number; hairColor: number; jacket: number; accent: number; accessory: number }
 

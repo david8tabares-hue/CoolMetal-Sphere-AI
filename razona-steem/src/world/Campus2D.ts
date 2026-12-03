@@ -7,7 +7,9 @@ import {
   type BoxBuilding, type SectorId, type Vec2,
 } from './CampusLayout';
 import { CollisionWorld } from './Collision';
-import { C, DOME_TINT, HEIGHT_K as K, INK, T, circle, gloss, hash, ink, lw, shadow } from '../render/Toon';
+import { C, DOME_TINT, INK, T, circle, hash, ink, lw, shadow } from '../render/Toon';
+/** Vista 2D plana desde arriba (como un mapa): las construcciones no tienen altura en pantalla. */
+const K = 0;
 import type { View } from '../render/View';
 
 export interface Interactable {
@@ -295,7 +297,7 @@ export class Campus2D {
       draw: (ctx, t) => {
         const hh = H + 1.6;
         // torre hexagonal
-        const hex = (zOff: number) => Array.from({ length: 6 }, (_, i) => ({ x: c.x + Math.cos(i * Math.PI / 3) * R, z: c.z + Math.sin(i * Math.PI / 3) * R * 0.75 - zOff }));
+        const hex = (zOff: number) => Array.from({ length: 6 }, (_, i) => ({ x: c.x + Math.cos(i * Math.PI / 3) * R, z: c.z + Math.sin(i * Math.PI / 3) * R - zOff }));
         const bot = hex(0), top = hex(hh * K);
         for (let i = 0; i < 6; i++) { const p1 = bot[i], p2 = bot[(i + 1) % 6]; if ((p1.z + p2.z) / 2 < c.z - 0.1) continue; ctx.beginPath(); ctx.moveTo(p1.x, p1.z); ctx.lineTo(p2.x, p2.z); ctx.lineTo(top[(i + 1) % 6].x, top[(i + 1) % 6].z); ctx.lineTo(top[i].x, top[i].z); ctx.closePath(); ink(ctx, i % 2 ? C.wall : C.wallShade); }
         ctx.beginPath(); top.forEach((p, i) => (i ? ctx.lineTo(p.x, p.z) : ctx.moveTo(p.x, p.z))); ctx.closePath(); ink(ctx, '#c8d2f0');
@@ -319,34 +321,30 @@ export class Campus2D {
     const ring = SECTOR_COLOR(d.sector);
     this.collision.add({ type: 'circle', x: c.x, z: c.z, r: R + 0.1, tag: d.id === 'null' ? 'nullDome' : undefined });
     this.entities.push({
-      x: c.x, z: c.z + R * 0.6, r: R + 3,
+      x: c.x, z: c.z - R, r: R + 3,
       draw: (ctx, _t, v) => {
-        if (v.P.shadows) shadow(ctx, c.x + 1.2, c.z + 0.8, R * 1.05, R * 0.75);
+        if (v.P.shadows) shadow(ctx, c.x + 0.8, c.z + 0.8, R * 1.02, R * 1.02);
         if (d.sides) {
           const n = d.sides, wallH = 2.4;
-          const ring0 = Array.from({ length: n }, (_, i) => ({ x: c.x + Math.cos(i * 2 * Math.PI / n + 0.3) * R, z: c.z + Math.sin(i * 2 * Math.PI / n + 0.3) * R * 0.8 }));
+          const ring0 = Array.from({ length: n }, (_, i) => ({ x: c.x + Math.cos(i * 2 * Math.PI / n + 0.3) * R, z: c.z + Math.sin(i * 2 * Math.PI / n + 0.3) * R }));
           const ringT = ring0.map(p => ({ x: p.x, z: p.z - wallH * K }));
           for (let i = 0; i < n; i++) { const p1 = ring0[i], p2 = ring0[(i + 1) % n]; if ((p1.z + p2.z) / 2 < c.z) continue; ctx.beginPath(); ctx.moveTo(p1.x, p1.z); ctx.lineTo(p2.x, p2.z); ctx.lineTo(ringT[(i + 1) % n].x, ringT[(i + 1) % n].z); ctx.lineTo(ringT[i].x, ringT[i].z); ctx.closePath(); ink(ctx, i % 2 ? C.wall : C.wallShade); }
           const apex = { x: c.x, z: c.z - (wallH + R * 0.7) * K };
           for (let i = 0; i < n; i++) { const p1 = ringT[i], p2 = ringT[(i + 1) % n]; ctx.beginPath(); ctx.moveTo(p1.x, p1.z); ctx.lineTo(p2.x, p2.z); ctx.lineTo(apex.x, apex.z); ctx.closePath(); ink(ctx, i % 2 ? col : dark, undefined, 2.5); }
           circle(ctx, apex.x, apex.z, 0.4, '#4b4570', 2);
         } else {
-          // domo geodésico: banda base + casquete
-          const bh = 0.6, top = c.z - bh * K;
-          ctx.beginPath(); ctx.ellipse(c.x, c.z, R, R * 0.8, 0, 0, Math.PI); ctx.lineTo(c.x - R, top); ctx.ellipse(c.x, top, R, R * 0.8, 0, Math.PI, 0, true); ctx.closePath(); ink(ctx, '#4b4570');
-          const g = ctx.createRadialGradient(c.x - R * 0.35, top - R * 0.75, R * 0.1, c.x, top - R * 0.3, R * 1.2);
-          g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, col); g.addColorStop(1, dark);
-          ctx.beginPath(); ctx.ellipse(c.x, top, R, R * 0.8, 0, 0, Math.PI); ctx.bezierCurveTo(c.x - R, top - R * 1.5 * K - R * 0.4, c.x + R, top - R * 1.5 * K - R * 0.4, c.x + R, top); ctx.closePath();
-          ink(ctx, g);
-          // nervaduras geodésicas
-          ctx.strokeStyle = 'rgba(35,29,58,0.3)'; lw(ctx, 1.5);
-          for (const k of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(c.x + k * R * 1.6, top + R * 0.7 * Math.sqrt(1 - k * k * 0.6)); ctx.quadraticCurveTo(c.x + k * R * 0.9, top - R * 0.9, c.x + k * 0.3, top - R * 1.05); ctx.stroke(); }
-          ctx.beginPath(); ctx.ellipse(c.x, top - R * 0.35, R * 0.92, R * 0.45, 0, 0, Math.PI); ctx.stroke();
-          gloss(ctx, c.x - R * 0.35, top - R * 0.7, R * 0.22, R * 0.12);
+          // domo visto desde arriba: círculo con degradado y nervaduras radiales
+          const g = ctx.createRadialGradient(c.x - R * 0.3, c.z - R * 0.3, R * 0.1, c.x, c.z, R);
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, col); g.addColorStop(1, dark);
+          ctx.beginPath(); ctx.arc(c.x, c.z, R, 0, Math.PI * 2); ink(ctx, g);
+          ctx.strokeStyle = 'rgba(35,29,58,0.28)'; lw(ctx, 1.5);
+          for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(c.x, c.z); ctx.lineTo(c.x + Math.cos(an) * R, c.z + Math.sin(an) * R); ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(c.x, c.z, R * 0.55, 0, Math.PI * 2); ctx.stroke();
+          circle(ctx, c.x, c.z, R * 0.14, '#4b4570', 2);
         }
         // anillo luminoso del sector y puerta
-        ctx.strokeStyle = ring; lw(ctx, 3); ctx.beginPath(); ctx.ellipse(c.x, c.z, R + 0.1, R * 0.8 + 0.1, 0, 0.15, Math.PI - 0.15); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(c.x - 0.6, c.z + R * 0.8 - 2.2 * K - 0.05, 1.2, 2.2 * K, [0.5, 0.5, 0, 0]); ink(ctx, ring, undefined, 2);
+        ctx.strokeStyle = ring; lw(ctx, 3); ctx.beginPath(); ctx.arc(c.x, c.z, R + 0.25, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(c.x - 0.7, c.z + R - 0.2, 1.4, 0.7, 0.2); ink(ctx, ring, undefined, 2);
       },
     });
     if (d.id === 'null') this.addNullCore(c.x, c.z, R);
@@ -357,18 +355,18 @@ export class Campus2D {
     this.nullCore = { x, z, r };
     this.collision.add({ type: 'circle', x, z, r, tag: 'nullBarrier' });
     this.entities.push({
-      x, z: z + r * 0.8, r: r + 4, dynamic: true,
+      x, z: z - r, r: r + 4, dynamic: true,
       draw: (ctx, t) => {
         if (this.nullUnlocked) return;
         const h = 9 * K;
         ctx.fillStyle = 'rgba(226,50,74,0.16)';
-        ctx.beginPath(); ctx.ellipse(x, z, r, r * 0.8, 0, 0, Math.PI); ctx.lineTo(x - r, z - h); ctx.ellipse(x, z - h, r, r * 0.8, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, z, r, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = C.nullRed; lw(ctx, 3); ctx.setLineDash([1, 0.6]); ctx.lineDashOffset = -t * 2;
-        ctx.beginPath(); ctx.ellipse(x, z, r, r * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(x, z - h, r, r * 0.8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.ellipse(x, z, r, r, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x, z - h, r, r, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         for (let i = 0; i < 14; i++) {
           const a = t * 0.4 + i * 0.45, rr = r * (0.7 + hash(i) * 0.3);
-          const px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr * 0.8 - (2 + hash(i + 3) * 6) * K;
+          const px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr - (2 + hash(i + 3) * 6) * K;
           ctx.save(); ctx.translate(px, pz); ctx.rotate(t + i);
           ctx.fillStyle = i % 3 ? C.nullRed : INK; ctx.fillRect(-0.3, -0.3, 0.6 + hash(i) * 0.6, 0.4); ctx.restore();
         }

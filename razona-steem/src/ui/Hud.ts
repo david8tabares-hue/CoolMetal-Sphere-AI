@@ -7,6 +7,7 @@ import { i18n, t, L } from '../systems/I18n';
 import { keyLabel } from '../systems/Settings';
 import { Minimap, type MapMarker } from './Minimap';
 import { h } from './dom';
+import { LEVELS, currentTask } from '../systems/Levels';
 import type { PerfMonitor } from '../systems/Perf';
 import type { View } from '../render/View';
 
@@ -95,6 +96,7 @@ export class Hud {
 
   private barAction() {
     const m = this.game.mission; if (!m) return;
+    if (this.game.levelsOn && !m.prog.completed) { const k = currentTask(this.game)?.task?.kind; if (k === 'board') this.game.openBoard(); else if (k === 'challenge' && m.prog.phase === 7) this.game.startChallenge(); else this.game.lumiHelp(); return; }
     if (m.prog.phase === 5 || m.prog.phase === 6) this.game.openBoard();
     else if (m.prog.phase === 7 && !m.prog.completed) this.game.startChallenge();
   }
@@ -124,22 +126,40 @@ export class Hud {
         else keys = [[touch ? (es ? 'Tablero' : 'Board') : keyLabel(k.board), es ? 'abrir tablero' : 'open board']];
       }
       if (ci === 3) { prog = `${Math.min(p.answers.length, 5)}/5`; keys = [['▸', es ? 'clic aquí' : 'click here']]; }
+      let chapLabel = '';
+      const ct = g.levelsOn && !p.completed ? currentTask(g) : null;
+      if (ct?.task) {
+        // modo niveles: «NIVEL n/9 · título» + la tarea actual (en orden) + progreso del nivel
+        const tk = ct.task, I = touch ? (es ? 'Usar' : 'Use') : keyLabel(k.interact), S = touch ? (es ? 'Escáner' : 'Scan') : keyLabel(k.scan);
+        chapLabel = `${es ? 'NIVEL' : 'LEVEL'} ${ct.level.n}/${LEVELS.length} · ${ct.level.title[i18n.lang].toUpperCase()}`;
+        text = tk.text[i18n.lang]; prog = `${ct.done}/${ct.level.tasks.length}`;
+        const tg = g.objectiveTarget(), d = tg ? Math.hypot(tg.x - g.player.pos.x, tg.z - g.player.pos.z) : 0;
+        const far = tg && d > (tk.kind === 'reveal' ? 6 : 4);
+        if (far) keys = [['➜', es ? 'sigue la flecha' : 'follow arrow']];
+        else if (tk.kind === 'reveal') keys = [[S, es ? 'escanear' : 'scan']];
+        else if (tk.kind === 'board') keys = [[touch ? (es ? 'Tablero' : 'Board') : keyLabel(k.board), es ? 'abrir tablero' : 'open board']];
+        else if (tk.kind === 'talk') keys = [[I, es ? 'hablar' : 'talk']];
+        else if (tk.kind === 'go') keys = [['➜', es ? 'sigue a Lumi' : 'follow Lumi']];
+        else keys = [[I, tk.kind === 'collect' ? (es ? 'examinar' : 'examine') : (es ? 'abrir' : 'open')]];
+        if (tk.kind === 'flags') prog = `${g.reportFlags()}/3`;
+        if (tk.kind === 'challenge') prog = `${Math.min(p.answers.length, 5)}/5`;
+      }
       if (threat) { text = es ? '¡Criatura NULL! Purifícala con el escáner' : 'NULL creature! Purify it with the scanner'; keys = [[keyLabel(k.scan), es ? 'escanear' : 'scan']]; }
       if (!touch && !threat) keys.push([keyLabel(k.help), 'Lumi']);
-      const key = `${ci}|${text}|${prog}|${keys.join()}|${i18n.lang}|${threat}`;
+      const key = `${chapLabel}|${ci}|${text}|${prog}|${keys.join()}|${i18n.lang}|${threat}`;
       if (key !== this.barKey) {
         this.barKey = key;
-        this.barChap.textContent = ci < 4 ? `${es ? 'CAPÍTULO' : 'CHAPTER'} ${ch.n} · ${ch.title[i18n.lang].toUpperCase()}` : ch.title[i18n.lang].toUpperCase();
+        this.barChap.textContent = chapLabel ? chapLabel : ci < 4 ? `${es ? 'CAPÍTULO' : 'CHAPTER'} ${ch.n} · ${ch.title[i18n.lang].toUpperCase()}` : ch.title[i18n.lang].toUpperCase();
         if (this.barText.textContent !== text && !threat && g.mode === 'play') setTimeout(() => g.lumi.sayOnce(text), 900); // Lumi lo repite junto al jugador
         this.barText.textContent = text;
         this.barProg.textContent = prog; this.barProg.classList.toggle('hidden', !prog);
         this.barKeys.innerHTML = ''; this.barKeys.append(...keys.map(([a, b]) => h('span', null, h('kbd', null, a), b)));
         this.bar.classList.toggle('alert', threat);
-        this.bar.classList.toggle('clickable', ci === 2 || ci === 3);
+        this.bar.classList.toggle('clickable', !g.levelsOn && (ci === 2 || ci === 3));
       }
       // nueva etapa de la historia → tarjeta de capítulo (espera a que no haya paneles abiertos)
       if (ci !== this.lastChapter && !g.modal && !document.querySelector('.modal') && g.mode === 'play') {
-        if (this.lastChapter === undefined || ci > this.lastChapter) this.chapterCard(ci, this.lastChapter !== undefined);
+        if ((this.lastChapter === undefined || ci > this.lastChapter) && !g.levelsOn) this.chapterCard(ci, this.lastChapter !== undefined);
         this.lastChapter = ci;
       }
     } else if (this.barKey !== 'free' + i18n.lang) {

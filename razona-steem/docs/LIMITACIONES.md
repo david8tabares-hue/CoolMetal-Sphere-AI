@@ -195,3 +195,14 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
   elasticidad al saltar; en reposo alterna mirar el escáner, estirarse y saludar.
 - **Mundo:** mariposas que revolotean y huyen al acercarte, dos estudiantes jugando a la pelota en la cancha de
   fútbol, confeti en las celebraciones.
+
+## Cambio de versión 0.10 → 0.11 — 2D plano y secuencia por niveles
+
+- **Vista 2D plana desde arriba (como un mapa)**: edificios, domos, torre central y núcleo NULL se dibujan sin altura; los domos son círculos vistos desde arriba. Los personajes siguen como figuras (estilo RPG cenital).
+- **Historia por niveles** (`src/systems/Levels.ts`): cada lugar del colegio es un nivel con mini-historia y tareas EN ORDEN:
+  1. La alarma (Central de Operaciones) · 2. La anomalía (Canchas) · 3. Los domos (Lab Beta) · 4. El laboratorio lateral (Lab Omega) · 5. El jardín (pista oculta) · 6. El archivo · 7. La cancha de fútbol (pista oculta) · 8. La verdad (informe ARCH-7 + tablero) · 9. El desafío de NULL.
+- **Pantalla entre niveles** (`src/ui/LevelCard.ts`): «✓ Nivel n completado», barra de progreso de 9 niveles, lugar, historia, lista de tareas y botón «¡Vamos!».
+- Las pistas de niveles futuros permanecen escondidas; el tablero solo se abre en el nivel 8.
+- La barra superior muestra «NIVEL n/9 · título», la tarea actual y el progreso del nivel; la flecha, Lumi y la ayuda (H) siguen la tarea actual. Hablar con los personajes cuenta como tarea.
+- El modo concurso (showcase) conserva su recorrido compacto sin niveles.
+- Verificado: Vitest 23/23, E2E completo por niveles (`tests/e2e/smoke.mjs`), recorrido de los 9 niveles en escritorio e iPhone sin errores de consola, modo concurso OK.

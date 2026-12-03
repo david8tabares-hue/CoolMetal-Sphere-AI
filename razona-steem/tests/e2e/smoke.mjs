@@ -21,7 +21,18 @@ p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}.png` }); };
 const G = (fn, arg) => p.evaluate(fn, arg);
 // Con el puntero capturado (pointer lock) el jugador avanza el diálogo con Enter, como en el juego real.
-const advanceDialog = async () => { for (let i = 0; i < 8; i++) { if (!(await p.$('#dialog'))) return; await p.keyboard.press('Enter'); await p.waitForTimeout(150); } };
+const advanceDialog = async () => {
+  for (let i = 0; i < 12; i++) {
+    if (await p.$('.lvlcard')) { await p.click('.lvlcard .btn.primary'); await p.waitForTimeout(250); continue; } // pantalla entre niveles
+    if (!(await p.$('#dialog'))) return; await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  }
+};
+const level = () => G(() => document.querySelector('.ob-chap')?.textContent);
+/** Hablar de verdad con un personaje (acercarse + E). */
+const talk = async id => {
+  await G(id => { const g = window.__game; const n = g.npcs.list.find(x => x.def.id === id); const f = g.campus.collision.nearestFree(n.pos.x + 1.2, n.pos.z + 0.4, 0.4, 3); g.player.setPosition(f.x, f.z); }, id);
+  await p.waitForTimeout(200); await p.keyboard.press('KeyE'); await p.waitForTimeout(200); await advanceDialog(); await p.waitForTimeout(300); await advanceDialog();
+};
 
 try {
   await p.goto(URL);
@@ -46,21 +57,10 @@ try {
   await advanceDialog();
   log('fase', await G(() => window.__game.mission.prog.phase));
 
-  // Escáner real (tecla Q) cerca de las evidencias ocultas
-  await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E7'); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); });
-  await p.keyboard.press('KeyQ'); await p.waitForTimeout(1100);
-  await G(() => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === 'E5'); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); });
-  await p.keyboard.press('KeyQ'); await p.waitForTimeout(1100);
-  await advanceDialog();
-  const revealed = await G(() => window.__game.mission.prog.revealed);
-  if (revealed.length !== 2) fail('el escáner no reveló E5 y E7: ' + revealed); else log('escáner OK', revealed);
-  await shot('03-scan');
-
-  // Recoger cada evidencia acercándose y pulsando E
-  const ids = await G(() => window.__game.mission.def.evidences.map(e => e.id));
-  for (const id of ids) {
+  // Niveles en orden: cada lugar es un nivel; las pistas de niveles futuros siguen escondidas
+  const collect = async id => {
     await G(id => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === id); const pos = g.campus.collision.nearestFree(e.pos.x + 1.2, e.pos.z, 0.4, 3); g.player.setPosition(pos.x, pos.z); }, id);
-    await p.waitForTimeout(150);
+    await p.waitForTimeout(250);
     await p.keyboard.press('KeyE');
     await p.waitForSelector('.modal .fragment', { timeout: 5000 });
     if (id === 'E6') {
@@ -72,8 +72,28 @@ try {
     }
     await p.waitForTimeout(400); // la evidencia se guarda sola al examinarla
     await p.keyboard.press('Escape');
-    await p.waitForTimeout(150);
-  }
+    await p.waitForTimeout(250);
+    await advanceDialog();
+  };
+  const scan = async id => {
+    await G(id => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === id); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); }, id);
+    await p.waitForTimeout(200); await p.keyboard.press('KeyQ'); await p.waitForTimeout(1100); await advanceDialog();
+  };
+  const hiddenEarly = await G(() => window.__game.mission.evidences.filter(e => ['E1', 'E2', 'E4'].includes(e.def.id) && e.visible).length);
+  if (hiddenEarly) fail('pistas de niveles futuros visibles en el nivel 2'); else log('pistas futuras ocultas OK');
+  await talk('quishpe'); await advanceDialog(); log('nivel', await level());
+  await talk('mateo');
+  await collect('E3'); await collect('E6'); log('nivel', await level());
+  await collect('E1'); await collect('E2');
+  await talk('valeria'); await scan('E7'); await collect('E7');
+  await talk('cevallos'); await collect('E4');
+  await scan('E5'); await collect('E5');
+  const revealed = await G(() => window.__game.mission.prog.revealed);
+  if (revealed.length !== 2) fail('el escáner no reveló E5 y E7: ' + revealed); else log('escáner OK', revealed);
+  await shot('03-scan');
+  const ids = await G(() => window.__game.mission.def.evidences.map(e => e.id));
+  const lv = await level(); log('nivel', lv);
+  if (!lv?.includes('NIVEL 8')) fail('no se llegó al nivel 8: ' + lv);
   await advanceDialog();
   const prog = await G(() => window.__game.mission.prog);
   log('evidencias', prog.collected.join(','), 'fase', prog.phase);

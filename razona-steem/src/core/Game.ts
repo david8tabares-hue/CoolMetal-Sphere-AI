@@ -24,6 +24,8 @@ import { newGameState, newMissionProgress, type GameState, type MissionProgress 
 import { MissionRuntime } from '../systems/MissionRuntime';
 import type { Lang, Loc, MissionDef } from '../systems/types';
 import { Hud, CHAPTERS } from '../ui/Hud';
+import { CLUE_LEVEL, LEVELS, currentTask, levelIndex, taskTarget } from '../systems/Levels';
+import { openLevelCard } from '../ui/LevelCard';
 import { openEvidencePanel } from '../ui/EvidencePanel';
 import { openBoard } from '../ui/Board';
 import { runChallenge } from '../ui/Challenge';
@@ -90,7 +92,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.10.0';
+  version = '0.11.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -275,6 +277,28 @@ export class Game {
     v.overlay();
   }
 
+  /** Modo historia por niveles (no en el modo concurso). */
+  get levelsOn() { return !!this.mission && !this.showcase; }
+  private lastLevel = -1;
+  /** Detecta el paso de nivel: actualiza qué pistas se ven y muestra la pantalla entre niveles. */
+  private levelTick(blocked: boolean) {
+    const m = this.mission; if (!m || !this.levelsOn) return;
+    const li = levelIndex(this);
+    if (li !== this.lastLevel) { this.lastLevel = li; m.syncVisibility(); }
+    if (li >= LEVELS.length || blocked || this.mode !== 'play' || document.getElementById('dialog')) return;
+    const shown = m.prog.levelShown ?? -1;
+    if (li > shown) {
+      m.prog.levelShown = li; this.persist();
+      if (li > 0) { this.player.play('cheer', 1.2); this.lumi.setMood('trick', 2); this.ambient.confetti(this.player.pos.x, this.player.pos.z, 4, 50); }
+      this.setModal(openLevelCard(this, li, li > 0 && shown >= 0, () => {
+        this.clearModal();
+        if (li === 0) setTimeout(() => this.lumiIntro(), 500);
+        else if (LEVELS[li].tasks[0].kind === 'challenge' && m.prog.phase === 7 && !m.prog.completed) this.startChallenge();
+        else { const tg = this.objectiveTarget(); if (tg) { this.lumi.setMood('point', 2); this.lumi.lookAt(tg, 3); } }
+      }));
+    }
+  }
+
   private updatePlay(dt: number) {
     const blocked = !!this.modal;
     const look = this.input.consumeLook();
@@ -338,6 +362,7 @@ export class Game {
     // variedad en reposo: mira su escáner de vez en cuando
     if (this.player.speed < 0.1 && this.player.action === 'none' && !blocked) { this.idleT += dt; if (this.idleT > 7) { this.idleT = 0; const r = Math.random(); this.player.play(r < 0.45 ? 'look' : r < 0.8 ? 'stretch' : 'wave', r < 0.45 ? 1.6 : 1.4); } } else this.idleT = 0;
     this.missionTick();
+    this.levelTick(blocked);
     this.hud.update(dt);
     this.hud.updateHint();
     this.autosaveT += dt;
@@ -506,7 +531,20 @@ export class Game {
     if (!m) lines = [es ? 'Ve a la Central de Operaciones (sigue mi flecha) y elige una investigación.' : 'Go to the Operations Centre (follow my arrow) and pick an investigation.'];
     else {
       const p = m.prog;
-      if (p.completed) lines = [es ? '¡Investigación completa! Puedes recorrer la aldea reconstruida, hablar con todos o entrenar en el Centro de Entrenamiento.' : 'Investigation complete! Walk through the rebuilt village, talk to everyone or train at the Training Centre.'];
+      const ct = this.levelsOn && !p.completed ? currentTask(this) : null;
+      if (ct?.task) {
+        const k = ct.task.kind;
+        lines = [es ? `Nivel ${ct.level.n}: ${ct.level.title.es} (${ct.level.place.es}).` : `Level ${ct.level.n}: ${ct.level.title.en} (${ct.level.place.en}).`, ct.level.story[i18n.lang],
+          (es ? 'Tarea ahora: ' : 'Task now: ') + ct.task.text[i18n.lang] + ` (${ct.done + 1}/${ct.level.tasks.length}).`];
+        if (k === 'talk') lines.push(es ? `Sigue mi flecha hasta la persona con «!» naranja y pulsa ${E}.` : `Follow my arrow to the person with the orange «!» and press ${E}.`);
+        if (k === 'go') lines.push(es ? 'Yo voy delante: sígueme hasta la luz roja.' : 'I fly ahead: follow me to the red light.');
+        if (k === 'collect') lines.push(es ? `Sigue la flecha, acércate a la pista brillante y pulsa ${E}. Lee las frases: se guarda sola.` : `Follow the arrow, get close to the glowing clue and press ${E}. Read the sentences: it saves itself.`);
+        if (k === 'reveal') lines.push(es ? `Ve al círculo punteado con «?» y pulsa ${Q} (escáner) dentro de él.` : `Go to the dotted circle with «?» and press ${Q} (scanner) inside it.`);
+        if (k === 'flags') lines.push(es ? `Abre el Informe ARCH-7 con ${E}. Toca cada frase que ninguna pista respalde y pulsa «⚠ Contradicción». Llevas ${this.reportFlags()} de 3.` : `Open the ARCH-7 report with ${E}. Tap each sentence no clue supports and press «⚠ Contradiction». You have ${this.reportFlags()} of 3.`);
+        if (k === 'board') lines.push(es ? `Abre el tablero con ${TAB}: toca una pista, luego una hipótesis y elige la relación. Cuando todo esté en verde, pulsa «Comprobar».` : `Open the board with ${TAB}: tap a clue, then a hypothesis, and choose the relation. When everything is green, press «Check».`);
+        if (k === 'challenge') lines.push(es ? `Vuelve al Informe ARCH-7 y pulsa ${E} para empezar. No hay límite de tiempo.` : `Go back to the ARCH-7 report and press ${E} to start. There is no time limit.`);
+      }
+      else if (p.completed) lines = [es ? '¡Investigación completa! Puedes recorrer la aldea reconstruida, hablar con todos o entrenar en el Centro de Entrenamiento.' : 'Investigation complete! Walk through the rebuilt village, talk to everyone or train at the Training Centre.'];
       else if (p.phase <= 3) lines = [
         es ? 'Paso 1: ve a las canchas, donde está la anomalía roja. Yo voy delante: sígueme.' : 'Step 1: go to the courts, where the red anomaly is. I fly ahead: follow me.',
         es ? `Por el camino, si una criatura roja te persigue, pulsa ${Q}.` : `On the way, if a red creature chases you, press ${Q}.`];
@@ -552,7 +590,7 @@ export class Game {
   nextClue() {
     const m = this.mission; if (!m) return null;
     let best: (typeof m.evidences)[number] | null = null, bd = Infinity;
-    for (const e of m.evidences) if (!m.prog.collected.includes(e.def.id)) { const d = dist(e.pos, this.player.pos); if (d < bd) { bd = d; best = e; } }
+    for (const e of m.evidences) if (!m.prog.collected.includes(e.def.id) && m.allowed(e.def.id)) { const d = dist(e.pos, this.player.pos); if (d < bd) { bd = d; best = e; } }
     return best ? { e: best, d: bd, hidden: !best.visible } : null;
   }
   /** Frases falsas del informe ARCH-7 ya marcadas como contradicción (0–3). */
@@ -565,6 +603,7 @@ export class Game {
   objectivePlace(): string {
     const m = this.mission; if (!m) return '';
     const p = m.prog;
+    if (this.levelsOn && !p.completed) { const ct = currentTask(this); if (ct?.task?.kind === 'talk') return this.npcs?.list.find(n => n.def.id === ct.task!.ref)?.def.name[i18n.lang] ?? ''; if (ct) return L(ct.level.place); }
     if (p.phase <= 3) return i18n.lang === 'es' ? 'Canchas · anomalía' : 'Courts · anomaly';
     if (p.phase === 4) { const nc = this.nextClue(); return nc?.e.def.place ? L(nc.e.def.place) : ''; }
     if (p.phase === 5 || p.phase === 6 || p.phase === 7) return i18n.lang === 'es' ? 'Informe ARCH-7' : 'ARCH-7 report';
@@ -578,6 +617,7 @@ export class Game {
     if (!m) return ops;
     const p = m.prog;
     if (p.completed) return p.phase >= 10 ? ops : null;
+    if (this.levelsOn) { const ct = currentTask(this); return ct?.task ? taskTarget(this, ct.task) : null; }
     if (p.phase <= 3) return m.anomalyPos;
     if (p.phase === 4) return this.nextClue()?.e.pos ?? m.anomalyPos;
     if ((p.phase === 5 || p.phase === 6) && this.reportFlags() < 3) return m.evidences.find(e => e.def.id === 'E6')!.pos;
@@ -673,6 +713,7 @@ export class Game {
       case 'archive': this.player.play('terminal'); Screens.openArchive(this); break;
       case 'npc': {
         const r = this.npcs.talk(it.id, this.hud.chapterIndex(), i18n.lang);
+        if (r && this.mission) { const pr = this.mission.prog; pr.talked ??= []; if (!pr.talked.includes(it.id)) { pr.talked.push(it.id); this.persist(); } }
         if (r) {
           this.player.play('talk', 2.2); this.lumi.lookAt(it.pos, 2);
           this.hud.dialog(r.lines, () => { this.lumi.setMood('happy', 1); this.lumi.say(lumiComment(it.id, i18n.lang)); }, { name: r.name, role: r.role, id: it.id });
@@ -745,6 +786,7 @@ export class Game {
   openBoard() {
     if (!this.mission) { this.toast(i18n.lang === 'es' ? 'No hay una investigación activa' : 'No active investigation', 'warn'); return; }
     const prog = this.mission.prog;
+    if (this.levelsOn && levelIndex(this) < 7) { const es = i18n.lang === 'es'; this.lumi.setMood('point', 1.5); this.say([es ? 'El tablero se abre en el NIVEL 8, cuando tengas las 7 pistas. Ahora termina las tareas de este nivel (mira la barra de arriba).' : 'The board opens at LEVEL 8, once you have all 7 clues. Finish this level’s tasks first (see the top bar).']); return; }
     if (!prog.collected.length) { this.say([i18n.lang === 'es' ? 'El tablero está vacío. Primero necesitas evidencias: no se construye una hipótesis sin datos.' : 'The board is empty. You need evidence first: hypotheses are not built without data.']); return; }
     if (prog.phase < 6) prog.phase = 6;
     this.setModal(openBoard(this.mission.def, prog, {
@@ -828,7 +870,7 @@ export class Game {
     const p = m.prog;
     if (p.phase === 2 && dist(m.anomalyPos, this.player.pos) < 30) {
       p.phase = 3; this.audio.glitch();
-      if (!this.showcase && m.def.evidences.some(e => e.spot)) {
+      if (!this.showcase && !this.levelsOn && m.def.evidences.some(e => e.spot)) {
         const es = i18n.lang === 'es';
         this.say([es ? 'La anomalía está aquí… pero NULL dispersó los 7 fragmentos de la excavación por TODO el colegio.' : 'The anomaly is here… but NULL scattered the 7 dig fragments across the WHOLE school.',
           es ? 'Sigue la flecha naranja: te lleva a la pista más cercana y te dice dónde está. Las que tienen «?» están ocultas: acércate y pulsa Q.' : 'Follow the orange arrow: it leads to the nearest clue and tells you where it is. Those marked «?» are hidden: get close and press Q.',
@@ -842,7 +884,7 @@ export class Game {
       p.phase = 5;
 
     }
-    if (p.phase === 4 && p.collected.length >= 5 && !p.revealed.length && !this.hintedScan) {
+    if (p.phase === 4 && !this.levelsOn && p.collected.length >= 5 && !p.revealed.length && !this.hintedScan) {
       this.hintedScan = true;
       this.say([i18n.lang === 'es' ? 'Faltan evidencias que no se ven a simple vista. ¿Probaste el STEEM SCANNER (Q) cerca de las zonas de excavación?' : 'Some evidence is not visible to the naked eye. Have you tried the STEEM SCANNER (Q) near the dig areas?']);
     }
@@ -857,12 +899,14 @@ export class Game {
     const prog: MissionProgress = this.state.missions[id] ?? (this.state.missions[id] = newMissionProgress());
     this.state.activeMission = id;
     this.mission = new MissionRuntime(def, this.campus, prog, i18n.lang, !this.showcase);
+    if (!this.showcase) this.mission.gate = id => (CLUE_LEVEL[id] ?? 0) <= levelIndex(this) + 1;
+    this.lastLevel = -1;
     this.enterPlay();
     if (prog.phase <= 1) {
       if (this.showcase) { prog.phase = 2; this.persist(); }
       else {
         this.mode = 'story'; this.hud.show(false);
-        this.prologue = new Prologue(this, () => { this.prologue = null; prog.phase = 2; this.persist(); this.mode = 'play'; this.hud.show(true); setTimeout(() => this.lumiIntro(), 2600); });
+        this.prologue = new Prologue(this, () => { this.prologue = null; prog.phase = 2; this.persist(); this.mode = 'play'; this.hud.show(true); });
       }
     } else if (prog.phase === 7 && !prog.completed) {
       setTimeout(() => this.startChallenge(), 400);

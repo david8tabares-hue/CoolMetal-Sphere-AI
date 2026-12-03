@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.10.0 — conversa con Lumi (menú con 6 opciones), muchas más animaciones; Lumi, la guía que te acompaña; pistas repartidas por todo el colegio con instrucciones claras en cada tarea. Primera investigación completamente jugable.**
+> **Versión 0.11.0 — mapa 2D plano visto desde arriba y una historia por NIVELES (9 niveles, uno por lugar del colegio, con pantalla entre niveles y tareas en orden); conversa con Lumi (menú con 6 opciones), muchas animaciones; Lumi, la guía que te acompaña; pistas repartidas por todo el colegio con instrucciones claras en cada tarea. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---

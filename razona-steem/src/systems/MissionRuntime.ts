@@ -20,6 +20,9 @@ export class MissionRuntime {
   private scanOrigin: Vec2 = { x: 0, z: 0 };
   entities: Entity[] = [];
   reduceFlashes = false;
+  /** Modo niveles: las pistas de niveles futuros no se muestran todavía. */
+  gate: ((id: string) => boolean) | null = null;
+  allowed(id: string) { return !this.gate || this.gate(id) || this.prog.collected.includes(id); }
 
   constructor(public def: MissionDef, private campus: Campus2D, public prog: MissionProgress, lang: 'es' | 'en', spread = true) {
     this.anomalyPos = toWorld(...def.anomaly.px);
@@ -37,7 +40,7 @@ export class MissionRuntime {
         draw: (ctx, t) => {
           if (!obj.visible) {
             // pista oculta: señal punteada con «?» para saber DÓNDE escanear
-            if (ev.hidden && !this.prog.collected.includes(ev.id)) {
+            if (ev.hidden && !this.prog.collected.includes(ev.id) && this.allowed(ev.id)) {
               const k = (t * 0.6) % 1;
               ctx.strokeStyle = C.cyan; lw(ctx, 3); ctx.setLineDash([0.5, 0.4]); ctx.lineDashOffset = -t;
               ctx.beginPath(); ctx.arc(pos.x, pos.z, 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
@@ -78,7 +81,7 @@ export class MissionRuntime {
   }
 
   private scanRadius() { return Math.min(22, (6 - this.scanT) * 26); }
-  isVisible(ev: EvidenceDef) { return !ev.hidden || this.prog.revealed.includes(ev.id); }
+  isVisible(ev: EvidenceDef) { return this.allowed(ev.id) && (!ev.hidden || this.prog.revealed.includes(ev.id)); }
 
   syncVisibility() {
     for (const e of this.evidences) {
@@ -95,7 +98,7 @@ export class MissionRuntime {
     const revealed: EvidenceDef[] = [], nearby: EvidenceDef[] = [];
     for (const e of this.evidences) {
       const d = Math.hypot(e.pos.x - origin.x, e.pos.z - origin.z);
-      if (d > 22) continue;
+      if (d > 22 || !this.allowed(e.def.id)) continue;
       if (e.def.hidden && d > 12) { nearby.push(e.def); continue; } // las ocultas se revelan de cerca (donde está la señal «?»)
       if (e.def.hidden && !this.prog.revealed.includes(e.def.id)) { this.prog.revealed.push(e.def.id); revealed.push(e.def); }
       nearby.push(e.def);
