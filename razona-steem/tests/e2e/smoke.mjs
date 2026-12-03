@@ -29,8 +29,7 @@ try {
   log('menú cargado');
   await shot('01-menu');
   await p.click('.play-btn'); // JUGAR
-  await p.waitForSelector('.how-go', { timeout: 10000 }); await p.click('.how-go'); // Cómo se juega → ¡A jugar!
-  await p.waitForSelector('#dialog', { timeout: 10000 });
+  for (let i = 0; i < 3; i++) { await p.waitForSelector('.pr-actions .btn.primary', { timeout: 10000 }); await p.click('.pr-actions .btn.primary'); await p.waitForTimeout(200); } // prólogo narrado
   await shot('02-briefing');
   await advanceDialog();
   if ((await G(() => window.__game.mission.prog.phase)) !== 2) fail('fase 2 no alcanzada tras el informe');
@@ -102,7 +101,7 @@ try {
   await advanceDialog();
 
   // Desafío: responder (primero una respuesta incorrecta para probar la ayuda)
-  await p.waitForSelector('.challenge .opt', { timeout: 8000 });
+  await p.waitForSelector('.challenge .opt', { timeout: 15000 });
   let first = true, guard = 0;
   while ((await p.$('.challenge .opt')) && guard++ < 20) {
     const qid = (await p.textContent('.modal .panel')).match(/A01-Q\d\d/)?.[0];

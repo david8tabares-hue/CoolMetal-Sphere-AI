@@ -10,6 +10,7 @@ import { h, Modal, download, escapeHtml } from './dom';
 import { radarChart, lineChart, legend, dataTable } from './Charts';
 import { SKIN_TONES, HAIR_COLORS, JACKETS, ACCENTS, HAIR_STYLES, ACCESSORIES } from '../player/Player2D';
 import { Showcase } from './Showcase';
+import { CHAPTERS } from './Hud';
 
 const es = () => i18n.lang === 'es';
 
@@ -24,7 +25,6 @@ export function mainMenu(g: Game) {
   const small = (label: string, fn: () => void) => h('button', { class: 'chip', on: { click: go(fn) } }, label);
   const chips = h('div', { class: 'chips' },
     hasSave ? small(es() ? 'Nueva partida' : 'New game', () => g.newGame()) : null,
-    small(t('training'), () => g.setModal(openTraining(g))),
     small(t('showcase'), () => Showcase.start(g)),
     small(t('settings'), () => g.setModal(openSettings(g))),
     small(i18n.lang === 'es' ? 'EN' : 'ES', () => g.setLang(i18n.lang === 'es' ? 'en' : 'es')));
@@ -363,15 +363,11 @@ export function openPause(g: Game) {
   const b = (l: string, fn: () => void, cls = '') => h('button', { class: `btn ${cls}`, on: { click: fn } }, l);
   m.panel.append(h('nav', null,
     b(t('resume'), () => m.close(), 'primary'),
-    b(es() ? 'Cómo se juega' : 'How to play', () => { m.close(); openHowTo(g); }),
-    b(t('saveNow'), async () => { const ok = await g.persist(); g.toast(ok ? t('saved') : 'Error', ok ? 'good' : 'warn'); }),
-    b(t('unstuck'), () => { g.player.recover(g.campus.collision); m.close(); }),
-    b(t('profile'), () => { m.close(); g.setModal(openProfile(g)); }),
-    b(t('selectCourse'), () => { m.close(); g.openCourses(); }),
-    b(t('archive'), () => { m.close(); g.setModal(openArchive(g)); }),
-    b(t('customize'), () => { m.close(); openCustomize(g); }),
+    b(es() ? 'Diario de la investigación' : 'Investigation journal', () => { m.close(); g.setModal(openJournal(g)); }),
+    b(t('training'), () => { m.close(); g.setModal(openTraining(g)); }),
     b(t('settings'), () => { m.close(); g.setModal(openSettings(g)); }),
-    b(t('mainMenu'), async () => { await g.persist(); m.close(); g.showMenu(); })));
+    b(t('mainMenu'), async () => { await g.persist(); m.close(); g.showMenu(); })),
+    h('button', { class: 'btn ghost', style: 'margin-top:10px;width:100%;font-size:.8em', on: { click: () => { g.player.recover(g.campus.collision); m.close(); } } }, t('unstuck')));
   m.focusFirst();
   return m;
 }
@@ -450,5 +446,51 @@ export function openHowTo(g: Game, onClose?: () => void) {
       card('4', es() ? 'Demuestra tu razonamiento' : 'Prove your reasoning', es() ? 'Responde 5 preguntas. Si fallas, IRIS te da pistas. ¡Luego verás la historia reconstruida!' : 'Answer 5 questions. If you miss, IRIS gives hints. Then watch history rebuilt!', ['1-4'])),
     h('button', { class: 'play-btn how-go', on: { click: () => m.close() }, autofocus: true }, h('span', { class: 'play-ico' }, '▶'), h('span', null, h('b', null, es() ? '¡A JUGAR!' : "LET'S PLAY!"))));
   g.setModal(m); m.focusFirst();
+  return m;
+}
+
+// ————————————————— Epílogo: lo que pasó, en orden cronológico —————————————————
+export function openTimeline(g: Game, onClose?: () => void) {
+  const m = new Modal('timeline', es() ? 'Lo que realmente pasó' : 'What really happened');
+  m.onClose = () => { g.clearModal(); onClose?.(); };
+  const steps = es() ? [
+    ['Hace más tiempo', 'Recolectaban cereales silvestres', 'Las hojas de sílex con brillo muestran que cortaban tallos de gramíneas.', 'E1'],
+    ['Después', 'Guardaban comida y se quedaron a vivir', 'Vasijas pesadas para almacenar y casas reconstruidas una y otra vez en el mismo lugar.', 'E2 · E3'],
+    ['Más tarde', 'Los campos crecen, el bosque retrocede', 'El polen muestra más cereal y menos árboles.', 'E7'],
+    ['Al final', 'Una aldea agrícola, no un imperio', 'Nueve casas de tamaño parecido: ningún palacio, ningún ejército.', 'E3'],
+  ] : [
+    ['Earliest', 'They gathered wild cereals', 'Glossy flint blades show they cut grass stems.', 'E1'],
+    ['Then', 'They stored food and settled', 'Heavy storage jars and houses rebuilt again and again in the same spot.', 'E2 · E3'],
+    ['Later', 'Fields grow, the forest shrinks', 'The pollen shows more cereal and fewer trees.', 'E7'],
+    ['In the end', 'A farming village, not an empire', 'Nine houses of similar size: no palace, no army.', 'E3'],
+  ];
+  m.panel.append(
+    h('div', { class: 'tl-eyebrow' }, es() ? 'EPÍLOGO · SITIO A' : 'EPILOGUE · SITE A'),
+    h('h2', null, es() ? 'Lo que realmente pasó' : 'What really happened'),
+    h('ol', { class: 'tl' }, ...steps.map(([when, title, text, ev], i) => h('li', { style: `animation-delay:${0.15 + i * 0.18}s` },
+      h('div', { class: 'tl-when' }, when), h('div', { class: 'tl-title' }, title), h('p', null, text), h('span', { class: 'tl-ev' }, (es() ? 'Pistas: ' : 'Clues: ') + ev)))),
+    h('div', { class: 'tl-side' },
+      h('div', null, h('b', null, es() ? 'Mientras tanto, en el Sitio B: ' : 'Meanwhile, at Site B: '), es() ? 'un grupo de cazadores, pescadores y recolectores acampaba por temporadas (E4, E5).' : 'a group of hunters, fishers and gatherers camped seasonally (E4, E5).'),
+      h('div', { class: 'tl-null' }, h('b', null, es() ? 'Lo que NULL inventó: ' : 'What NULL invented: '), es() ? 'un palacio, un rey y un imperio, sin ninguna evidencia (E6).' : 'a palace, a king and an empire, with no evidence at all (E6).')),
+    h('p', { class: 'muted', style: 'font-size:.78em;margin:10px 0 0' }, es() ? 'Los Sitios A y B son yacimientos ficticios creados para aprender; los tipos de evidencia son reales.' : 'Sites A and B are fictional sites made for learning; the kinds of evidence are real.'),
+    h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px' }, h('button', { class: 'btn primary', autofocus: true, on: { click: () => m.close() } }, es() ? 'Ver mis resultados ▸' : 'See my results ▸')));
+  g.setModal(m); m.focusFirst();
+  return m;
+}
+
+// ————————————————— Diario: la historia hasta ahora —————————————————
+export function openJournal(g: Game) {
+  const m = closeHook(g, new Modal('narrow', es() ? 'Diario' : 'Journal'));
+  head(m, es() ? 'DIARIO DE LA INVESTIGACIÓN' : 'INVESTIGATION JOURNAL', es() ? 'Misión 01 · El asentamiento desaparecido' : 'Mission 01 · The Vanished Settlement');
+  const ci = g.hud.chapterIndex();
+  const chapters = CHAPTERS;
+  m.panel.append(
+    h('ol', { class: 'journal' }, ...chapters.map((c, i) => h('li', { class: i < ci || (i === 4 && g.mission?.prog.completed) ? 'done' : i === ci ? 'now' : '' },
+      h('span', { class: 'j-dot' }, i < ci ? '✓' : String(c.n)), h('div', null, h('b', null, c.title[i18n.lang]), h('p', null, c.story[i18n.lang]))))),
+    h('div', { class: 'row', style: 'margin-top:12px' },
+      h('button', { class: 'btn', on: { click: () => { m.close(); g.setModal(openProfile(g)); } } }, t('profile')),
+      h('button', { class: 'btn', on: { click: () => { m.close(); g.setModal(openArchive(g)); } } }, t('archive')),
+      h('button', { class: 'btn', on: { click: () => { m.close(); openCustomize(g); } } }, t('customize'))));
+  m.focusFirst();
   return m;
 }

@@ -31,8 +31,8 @@ async function start() {
   }
   document.getElementById('loading')!.remove();
   const params = new URLSearchParams(location.search);
-  if (params.has('skipintro') || game.state.introSeen) game.showMenu();
-  else game.playIntro();
+  void params;
+  game.showMenu();
 }
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

@@ -29,9 +29,10 @@ import * as Screens from '../ui/Screens';
 import { MapView } from '../ui/MapView';
 import { Intro } from '../cinematic/Intro';
 import { Showcase } from '../ui/Showcase';
+import { Prologue } from '../cinematic/Prologue';
 import type { Modal } from '../ui/dom';
 
-export type GameMode = 'loading' | 'intro' | 'menu' | 'play' | 'map' | 'custom';
+export type GameMode = 'loading' | 'intro' | 'menu' | 'play' | 'map' | 'custom' | 'story';
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Game {
@@ -57,6 +58,7 @@ export class Game {
   showcase: Showcase | null = null;
   mode: GameMode = 'loading';
   intro: Intro | null = null;
+  prologue: Prologue | null = null;
   modal: Modal | null = null;
   menuEl: HTMLElement | null = null;
   private last = performance.now();
@@ -78,7 +80,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.6.0';
+  version = '0.7.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -147,6 +149,7 @@ export class Game {
       case 'play': this.updatePlay(dt); break;
       case 'map': this.mapView.update(dt); break;
       case 'custom': this.updateCustomCamera(dt); break;
+      case 'story': this.prologue?.update(dt); break;
     }
     if (this.mode !== 'loading') this.ambient.update(dt, this.player.pos);
     this.updateIris(dt);
@@ -480,9 +483,7 @@ export class Game {
         this.audio.success(); this.persist();
         prog.phase = 7;
         if (this.showcase) { this.showcase.goStep(4); return; }
-        this.say([i18n.lang === 'es' ? 'Excelente. Tu red de evidencias es coherente y la afirmación de NULL quedó refutada.' : 'Excellent. Your evidence network is coherent and NULL\'s claim has been refuted.',
-          i18n.lang === 'es' ? 'Antes de reconstruir, el comité quiere comprobar tu razonamiento. Abre el desafío en el núcleo de la anomalía (E) o en la terminal.' : 'Before rebuilding, the committee wants to test your reasoning. Open the challenge at the anomaly core (E) or the terminal.'],
-          () => this.startChallenge());
+        // la tarjeta del capítulo 4 cuenta la historia y luego comienza el desafío (ver Hud.chapterCard)
       },
       onClose: () => this.clearModal(),
     }));
@@ -539,10 +540,9 @@ export class Game {
         if (!this.state.rewards.cosmetics.includes('accent-alpha')) this.state.rewards.cosmetics.push('accent-alpha', 'jacket-4');
       }
       this.persist();
-      this.say([
-        i18n.lang === 'es' ? 'Reconstrucción estabilizada. Puedes recorrerla: recuerda que es una recreación interpretativa, no una fotografía del pasado.' : 'Reconstruction stabilized. You can walk through it: remember it is an interpretive recreation, not a photograph of the past.',
-        i18n.lang === 'es' ? `Fragmento de archivo ${rw.fragment} recuperado. Nuevos documentos disponibles en el Archivo Histórico.` : `Archive fragment ${rw.fragment} recovered. New documents available in the Historical Archive.`,
-      ], () => { prog.phase = 10; this.persist(); if (this.showcase) this.showcase.goStep(5); else this.setModal(Screens.openResults(this)); });
+      if (this.showcase) { setTimeout(() => { prog.phase = 10; this.showcase?.goStep(5); }, 4500); return; }
+      // epílogo: tarjeta del capítulo, la aldea aparece y luego la línea de tiempo de lo que pasó de verdad
+      setTimeout(() => { prog.phase = 10; this.persist(); Screens.openTimeline(this, () => this.setModal(Screens.openResults(this))); }, 7500);
     }
   }
 
@@ -551,13 +551,13 @@ export class Game {
     const p = m.prog;
     if (p.phase === 2 && dist(m.anomalyPos, this.player.pos) < 30) {
       p.phase = 3; this.audio.glitch();
-      this.say([i18n.lang === 'es' ? 'Ahí está la anomalía. NULL alteró la reconstrucción del Laboratorio Alpha. Explora y examina cada objeto con E.' : 'There\'s the anomaly. NULL altered Laboratory Alpha\'s reconstruction. Explore and examine each object with E.']);
+
       this.audio.setMood('investigate');
     }
     if (p.phase === 3 && p.collected.length > 0) p.phase = 4;
     if (p.phase === 4 && m.essentialCollected()) {
       p.phase = 5;
-      this.say([i18n.lang === 'es' ? 'Tienes todas las evidencias esenciales. ¿Qué evidencia respalda directamente cada conclusión? Abre el tablero con Tab.' : 'You have all the essential evidence. Which evidence directly supports each conclusion? Open the board with Tab.']);
+
     }
     if (p.phase === 4 && p.collected.length >= 5 && !p.revealed.length && !this.hintedScan) {
       this.hintedScan = true;
@@ -576,10 +576,13 @@ export class Game {
     this.mission = new MissionRuntime(def, this.campus, prog, i18n.lang);
     this.enterPlay();
     if (prog.phase <= 1) {
-      const brief = () => { prog.phase = 2; this.persist(); this.say(def.briefing[i18n.lang]); };
-      if (this.showcase) brief(); else { Screens.openHowTo(this, brief); }
+      if (this.showcase) { prog.phase = 2; this.persist(); }
+      else {
+        this.mode = 'story'; this.hud.show(false);
+        this.prologue = new Prologue(this, () => { this.prologue = null; prog.phase = 2; this.persist(); this.mode = 'play'; this.hud.show(true); });
+      }
     } else if (prog.phase === 7 && !prog.completed) {
-      this.say([i18n.lang === 'es' ? 'Tu tablero ya está resuelto. Continuemos con el desafío de razonamiento.' : 'Your board is already solved. Let\'s continue with the reasoning challenge.'], () => this.startChallenge());
+      setTimeout(() => this.startChallenge(), 400);
     }
     this.audio.setMood(prog.phase >= 3 ? 'investigate' : 'explore');
     this.persist();

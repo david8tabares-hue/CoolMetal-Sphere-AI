@@ -32,7 +32,7 @@ export function defaultSettings(): Settings {
     lang: nav.startsWith('en') ? 'en' : 'es', gfx: 'balanced',
     volume: { master: 0.8, music: 0.5, voice: 0.8, ambient: 0.6, sfx: 0.8 },
     ttsVoice: false, subtitles: true, textScale: 1, highContrast: false, reduceMotion: false, reduceFlashes: false,
-    camSensitivity: 1, invertY: false, flexibleTime: true, mobs: 'normal', showFps: true, keys: { ...DEFAULT_KEYS },
+    camSensitivity: 1, invertY: false, flexibleTime: true, mobs: 'normal', showFps: false, keys: { ...DEFAULT_KEYS },
   };
 }
 

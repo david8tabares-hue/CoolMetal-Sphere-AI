@@ -128,3 +128,19 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
   recogerlas, logotipo y botón JUGAR con brillo animado, entrada escalonada del menú.
 - **Rendimiento:** se retiró el desenfoque de fondo de los paneles (muy costoso en iOS) y la capa de
   luz se limita a las 14 luces más cercanas (desactivada en el perfil Rendimiento).
+
+## Cambio de versión 0.6 → 0.7 — historia clara, orden cronológico, interfaz simple
+
+- **Trama en orden:** Prólogo (3 escenas narradas con la cámara recorriendo el colegio: el año 2045 y
+  HISTORY PROTOCOL → NULL altera la aldea → tu misión) → Capítulo 1 «La alarma» → Capítulo 2 «Las
+  pistas» → Capítulo 3 «La verdad» → Capítulo 4 «El desafío de NULL» → Epílogo. Cada capítulo abre con
+  una tarjeta de una frase que luego se encoge hacia la barra de objetivo.
+- **Epílogo cronológico:** «Lo que realmente pasó», línea de tiempo del Sitio A (recolección → almacenamiento
+  y vida fija → expansión de cultivos → aldea agrícola, no imperio), el Sitio B en paralelo y lo que NULL inventó.
+- **Interfaz mínima:** una sola barra arriba (capítulo, objetivo, progreso y teclas útiles), minimapa y
+  flecha. Se retiraron la barra de herramientas, la lista de pasos, los avisos duplicados y el contador
+  de FPS (opcional en Configuración). La integridad solo aparece si recibes daño. IRIS habla con
+  subtítulos breves sin botones. Menú de pausa con 5 opciones (Continuar, Diario, Entrenamiento,
+  Configuración, Menú principal). Menú principal: JUGAR, Modo concurso, Configuración e idioma.
+- **Diario de la investigación:** los capítulos en orden con su estado.
+- La introducción cinematográfica ya no se impone al abrir: el prólogo cuenta la historia al empezar.
