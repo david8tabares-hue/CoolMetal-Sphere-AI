@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.9.0 — Lumi, la guía que te acompaña; pistas repartidas por todo el colegio con instrucciones claras en cada tarea. Primera investigación completamente jugable.**
+> **Versión 0.10.0 — conversa con Lumi (menú con 6 opciones), muchas más animaciones; Lumi, la guía que te acompaña; pistas repartidas por todo el colegio con instrucciones claras en cada tarea. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
@@ -63,8 +63,17 @@ personalización están en el menú de pausa (**Esc**) para no estorbar al jugar
 ### Lumi, tu guía
 Esfera holográfica que te acompaña desde el principio: se presenta al empezar, **va delante con una flecha**
 cuando el objetivo está lejos, repite la tarea en un globo cada vez que cambia, celebra las pistas, avisa de las
-criaturas y de los personajes que quieren hablarte, y comenta lo que te dicen. Pulsa **H** (o tócala, o el botón
-«✦ Lumi» en móvil) y te explica paso a paso qué hacer ahora.
+criaturas y de los personajes que quieren hablarte, y comenta lo que te dicen.
+
+**Hablar con Lumi:** pulsa **H**, haz clic/toca sobre ella o el botón «✦ Lumi». Se abre su menú (teclas 1–6):
+1. **¿Qué hago ahora?** — instrucciones paso a paso del momento actual.
+2. **Muéstrame dónde** — vuela hasta el objetivo y la cámara lo enseña.
+3. **Resumen de la historia** — lo que ha pasado hasta ahora, en orden.
+4. **¿Quién es quién?** — los personajes del colegio y quién tiene algo nuevo; luego te lleva al más cercano.
+5. **¡Chócala!** — chocan los cinco con confeti.
+6. **¡Haz un truco!** — Lumi hace un rizo con notas musicales y tu personaje baila.
+
+Tocarla tres veces seguidas le hace cosquillas. Si te quedas quieto mucho rato, Lumi te llama la atención.
 
 ### Qué hay que hacer en cada tarea
 - **Pistas:** al examinar una, un recuadro «PISTA GUARDADA» explica qué leer y que puedes marcar el dato clave (opcional).

@@ -13,7 +13,7 @@ export const ACCENTS = ['#00E5FF', '#3478FF', '#F2A33A', '#9B6BFF', '#5cff9b'];
 export const HAIR_STYLES = 4;
 export const ACCESSORIES = 3;
 
-type Action = 'none' | 'scan' | 'examine' | 'terminal' | 'pickup' | 'talk' | 'cast' | 'hurt' | 'cheer' | 'wave' | 'look';
+type Action = 'none' | 'scan' | 'examine' | 'terminal' | 'pickup' | 'talk' | 'cast' | 'hurt' | 'cheer' | 'wave' | 'look' | 'stretch' | 'dance' | 'highfive';
 type V2 = { x: number; z: number };
 
 export class Player2D {
@@ -156,11 +156,16 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, x: number, z: numbe
   const ramp = Math.min(0.22, dur * 0.3);
   const k = (a: string) => (o.action === a ? Math.max(0, Math.min(1, (dur - o.actionT) / ramp + 0.5, o.actionT / ramp)) : 0);
   const scanK = k('scan'), pickK = k('pickup'), termK = k('terminal'), exK = k('examine') + k('look'), talkK = k('talk');
-  const castK = k('cast'), hurtK = k('hurt'), cheerK = k('cheer'), waveK = k('wave');
+  const castK = k('cast'), hurtK = k('hurt'), cheerK = k('cheer'), waveK = k('wave') + k('highfive') * 0.0;
+  const stretchK = k('stretch'), danceK = k('dance'), hiK = k('highfive');
   const of = o.outfit;
   const prop = of?.prop;
   const pants = of?.pants ?? (o.student ? '#2f3550' : '#26304a');
   // poses de cuerpo completo
+  if (!grounded) { const st = Math.max(-1, Math.min(1, o.y * 0.6)); ctx.scale(1 - 0.05 * st, 1 + 0.07 * st); } // estiramiento en el aire
+  if (danceK > 0) { const b = Math.sin(o.t * 8); ctx.translate(b * 0.12 * danceK, -Math.abs(Math.cos(o.t * 8)) * 0.15 * danceK); ctx.rotate(b * 0.08 * danceK); }
+  if (stretchK > 0) ctx.scale(1 - 0.03 * stretchK, 1 + 0.05 * stretchK);
+  if (hiK > 0) ctx.translate(0, -Math.sin(Math.min(1, hiK) * Math.PI) * 0.12);
   if (hurtK > 0) { ctx.translate(0, -0.05 * hurtK); ctx.rotate(-0.22 * hurtK * (side ? 1 : 0.5)); ctx.scale(1 + 0.06 * hurtK, 1 - 0.08 * hurtK); }
   if (cheerK > 0) ctx.translate(0, -Math.abs(Math.sin(o.t * 9)) * 0.22 * cheerK);
   if (castK > 0) { ctx.rotate(0.12 * castK * (side ? 1 : 0)); ctx.scale(1 - 0.04 * castK, 1 + 0.05 * castK); }
@@ -224,7 +229,7 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, x: number, z: numbe
   };
   const aSw = sw * 0.75;
   const holding = prop === 'tablet' || prop === 'book' || prop === 'clipboard';
-  if (side) arm(-0.02, -aSw * 0.9 - termK * 1.1 + hurtK * 0.9 - cheerK * 2.8 - (holding ? 0.9 : 0), true, false);
+  if (side) arm(-0.02, -aSw * 0.9 - termK * 1.1 + hurtK * 0.9 - stretchK * 3.0 - danceK * (2 - Math.sin(o.t * 8)) - cheerK * 2.8 - (holding ? 0.9 : 0), true, false);
   // —— mochila ——
   if (o.dir === 'up' || side) {
     const bp = new Path2D(); const bx = side ? -0.46 : -0.31, bw = side ? 0.24 : 0.62;
@@ -265,10 +270,10 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, x: number, z: numbe
   const wav = waveK * (2.3 + Math.sin(o.t * 12) * 0.35);
   const hold = holding && !moving ? 1 : holding ? 0.6 : 0;
   if (!side) {
-    const lRot = (o.dir === 'up' ? aSw : -aSw) * 0.6 * (1 - hold) + 0.1 - scanK * 1.9 - termK * 0.9 - talkK * 0.4 + castK * 1.45 + hurtK * 1.1 + cheerK * 2.7 - hold * 0.85;
-    const rRot = (o.dir === 'up' ? -aSw : aSw) * 0.6 * (1 - hold) - 0.1 + pickK * 0.4 + termK * 0.9 + exK * 0.6 - hurtK * 1.1 - cheerK * 2.7 - wav + hold * 0.85 + talkK * Math.sin(o.t * 5) * 0.25;
+    const lRot = (o.dir === 'up' ? aSw : -aSw) * 0.6 * (1 - hold) + 0.1 - scanK * 1.9 - termK * 0.9 - talkK * 0.4 + castK * 1.45 + hurtK * 1.1 + cheerK * 2.7 - hold * 0.85 + stretchK * 2.9 + danceK * (1.6 + Math.sin(o.t * 8) * 1.2);
+    const rRot = (o.dir === 'up' ? -aSw : aSw) * 0.6 * (1 - hold) - 0.1 + pickK * 0.4 + termK * 0.9 + exK * 0.6 - hurtK * 1.1 - cheerK * 2.7 - wav + hold * 0.85 - stretchK * 2.9 - danceK * (1.6 - Math.sin(o.t * 8) * 1.2) - hiK * 2.9 + talkK * Math.sin(o.t * 5) * 0.25;
     arm(-0.37, lRot, false, o.dir === 'down'); arm(0.37, rRot, false, o.dir === 'up');
-  } else arm(0.02, aSw * 0.9 * (1 - hold) - scanK * 1.8 - termK * 1.2 - pickK * 0.7 - exK * 0.5 - castK * 1.65 + hurtK * 0.9 - cheerK * 2.8 - waveK * (3.0 + Math.sin(o.t * 12) * 0.25) - hold * 1.0, false, true);
+  } else arm(0.02, aSw * 0.9 * (1 - hold) - scanK * 1.8 - termK * 1.2 - pickK * 0.7 - exK * 0.5 - castK * 1.65 + hurtK * 0.9 - cheerK * 2.8 - waveK * (3.0 + Math.sin(o.t * 12) * 0.25) - hold * 1.0 - stretchK * 3.0 - hiK * 2.6 - danceK * (2 + Math.sin(o.t * 8)), false, true);
   // —— objetos en las manos ——
   if (holding && o.dir !== 'up') {
     ctx.save(); ctx.translate(side ? 0.42 : 0, -1.2 + breathe + (moving ? Math.sin(o.phase) * 0.02 : 0));
@@ -311,7 +316,7 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, x: number, z: numbe
     const blink = (Math.sin(o.t * 1.9 + x) > 0.985) ? 0.15 : 1;
     const eye = (ex: number) => {
       if (hurtK > 0.35) { ctx.strokeStyle = '#2a1a22'; lw(ctx, 1.6); ctx.lineCap = 'round'; const d = ex < 0 || side ? 1 : -1; ctx.beginPath(); ctx.moveTo(ex - 0.05 * d, -0.01); ctx.lineTo(ex + 0.04 * d, 0.035); ctx.lineTo(ex - 0.05 * d, 0.08); ctx.stroke(); return; }
-      if (cheerK > 0.35) { ctx.strokeStyle = '#2a1a22'; lw(ctx, 1.6); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex, 0.06, 0.045, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); return; }
+      if (cheerK > 0.35 || stretchK > 0.5 || danceK > 0.4 || hiK > 0.4) { ctx.strokeStyle = '#2a1a22'; lw(ctx, 1.6); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex, 0.06, 0.045, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); return; }
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, 0.03, 0.06, 0.065 * blink, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#4a2e1f'; ctx.beginPath(); ctx.ellipse(ex + (side ? 0.015 : 0), 0.035, 0.038, 0.048 * blink, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#120c18'; ctx.beginPath(); ctx.arc(ex + (side ? 0.015 : 0), 0.035, 0.018 * blink, 0, Math.PI * 2); ctx.fill();
@@ -324,7 +329,7 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, x: number, z: numbe
     if (of?.glasses) { ctx.strokeStyle = '#2b2f3a'; lw(ctx, 1.3); ctx.beginPath(); if (side) ctx.arc(0.19, 0.03, 0.085, 0, Math.PI * 2); else { ctx.arc(-0.12, 0.03, 0.085, 0, Math.PI * 2); ctx.moveTo(0.205, 0.03); ctx.arc(0.12, 0.03, 0.085, 0, Math.PI * 2); ctx.moveTo(-0.035, 0.02); ctx.lineTo(0.035, 0.02); } ctx.stroke(); }
     if (of?.beard) { const bd = new Path2D(); if (side) { bd.moveTo(0.02, 0.08); bd.quadraticCurveTo(0.08, 0.4, 0.26, 0.3); bd.quadraticCurveTo(0.33, 0.2, 0.3, 0.13); bd.quadraticCurveTo(0.18, 0.2, 0.02, 0.08); } else { bd.moveTo(-0.29, 0.06); bd.quadraticCurveTo(-0.26, 0.42, 0, 0.42); bd.quadraticCurveTo(0.26, 0.42, 0.29, 0.06); bd.quadraticCurveTo(0.2, 0.22, 0, 0.14); bd.quadraticCurveTo(-0.2, 0.22, -0.29, 0.06); } part(bd, of.beard, 1.2); }
     ctx.strokeStyle = '#8a3b33'; lw(ctx, 1.3); ctx.beginPath();
-    if ((cheerK > 0.3 || hurtK > 0.3)) { ctx.fillStyle = '#6a2a26'; ctx.ellipse(side ? 0.21 : 0, 0.19, cheerK > 0.3 ? 0.07 : 0.04, cheerK > 0.3 ? 0.05 : 0.05, 0, 0, Math.PI * 2); ctx.fill(); }
+    if ((cheerK > 0.3 || hurtK > 0.3 || danceK > 0.3 || hiK > 0.3 || stretchK > 0.6)) { ctx.fillStyle = '#6a2a26'; ctx.ellipse(side ? 0.21 : 0, 0.19, cheerK > 0.3 ? 0.07 : 0.04, cheerK > 0.3 ? 0.05 : 0.05, 0, 0, Math.PI * 2); ctx.fill(); }
     else if (talkK > 0 && Math.sin(o.t * 18) > 0) { ctx.fillStyle = '#6a2a26'; ctx.ellipse(side ? 0.21 : 0, 0.19, 0.045, 0.035, 0, 0, Math.PI * 2); ctx.fill(); }
     else { ctx.moveTo(side ? 0.15 : -0.06, 0.18); ctx.quadraticCurveTo(side ? 0.21 : 0, 0.22, side ? 0.26 : 0.06, 0.18); ctx.stroke(); }
     ctx.fillStyle = 'rgba(255,120,120,.18)'; if (!side) { ctx.beginPath(); ctx.ellipse(-0.19, 0.13, 0.06, 0.035, 0, 0, Math.PI * 2); ctx.ellipse(0.19, 0.13, 0.06, 0.035, 0, 0, Math.PI * 2); ctx.fill(); }

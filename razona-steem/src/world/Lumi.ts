@@ -9,7 +9,7 @@
 import type { View } from '../render/View';
 import { HEIGHT_K as K } from '../render/Toon';
 
-export type LumiMood = 'idle' | 'hello' | 'happy' | 'alert' | 'point' | 'sad';
+export type LumiMood = 'idle' | 'hello' | 'happy' | 'alert' | 'point' | 'sad' | 'trick' | 'highfive' | 'show' | 'giggle';
 type V2 = { x: number; z: number };
 
 export class Lumi {
@@ -25,7 +25,18 @@ export class Lumi {
   leading = false;
   trail: { x: number; z: number; life: number }[] = [];
 
-  setMood(m: LumiMood, dur = 1.6) { this.mood = m; this.moodT = dur; }
+  /** Punto que Lumi va a enseñar (modo «muéstrame»). */
+  showPos: V2 | null = null;
+  private pokes = 0; private pokeT = 0;
+  /** Notas/estrellas que suelta en los trucos. */
+  notes: { x: number; z: number; h: number; vx: number; life: number; ch: string }[] = [];
+  setMood(m: LumiMood, dur = 1.6) { this.mood = m; this.moodT = dur; this.moodDur = dur; }
+  moodDur = 1;
+  /** Progreso 0→1 del estado de ánimo actual. */
+  get moodK() { return 1 - Math.max(0, this.moodT) / (this.moodDur || 1); }
+  /** Tocar a Lumi varias veces seguidas: le hace cosquillas. Devuelve true si fue «cosquilla». */
+  poke(): boolean { this.pokes = this.pokeT > 0 ? this.pokes + 1 : 1; this.pokeT = 1.2; if (this.pokes >= 3) { this.pokes = 0; this.setMood('giggle', 1.4); return true; } return false; }
+  showMe(p: V2, dur = 3) { this.showPos = { ...p }; this.setMood('show', dur); }
   say(text: string, dur = 0) {
     if (!text) return;
     this.bubble = { text, t: 0, dur: dur || Math.max(3.2, Math.min(7, text.length * 0.075)) };
@@ -37,7 +48,10 @@ export class Lumi {
 
   update(dt: number, player: { x: number; z: number; y: number; facing: number }, target: V2 | null, talking: boolean, reduceMotion: boolean) {
     this.t += dt;
-    this.moodT -= dt; if (this.moodT <= 0 && this.mood !== 'idle') this.mood = 'idle';
+    this.moodT -= dt; if (this.moodT <= 0 && this.mood !== 'idle') { if (this.mood === 'show') this.showPos = null; this.mood = 'idle'; }
+    this.pokeT -= dt;
+    for (const n of this.notes) { n.life += dt; n.h += dt * 1.2; n.x += n.vx * dt; }
+    this.notes = this.notes.filter(n => n.life < 1.4);
     if (this.bubble) { this.bubble.t += dt; if (this.bubble.t > this.bubble.dur) this.bubble = null; }
     if (this.focus && this.t > this.focus.until) this.focus = null;
 
@@ -48,7 +62,23 @@ export class Lumi {
     const look = this.focus ?? (target && td > 6 ? target : null);
     if (look) this.pointAng = Math.atan2(look.z - player.z, look.x - player.x);
 
-    if (this.mood === 'hello' && !reduceMotion) {
+    if (this.mood === 'show' && this.showPos) {
+      // vuela hasta el lugar y lo rodea para enseñarlo
+      const a = this.t * 3;
+      tx = this.showPos.x + Math.cos(a) * 1.2; tz = this.showPos.z + Math.sin(a) * 0.8 - 0.5; th = 4.5;
+    } else if (this.mood === 'trick' && !reduceMotion) {
+      // gran rizo + espiral ascendente alrededor del jugador
+      const k = this.moodK, a = k * Math.PI * 6;
+      tx = player.x + Math.cos(a) * (1.6 - k * 0.6); tz = player.z + Math.sin(a) * 0.9 - 0.3; th = 3.6 + Math.sin(k * Math.PI) * 2.5;
+      if (Math.random() < dt * 6) this.notes.push({ x: this.x, z: this.z, h: this.h, vx: (Math.random() - 0.5) * 1.5, life: 0, ch: Math.random() > 0.5 ? '♪' : '✦' });
+    } else if (this.mood === 'highfive') {
+      // se lanza a la mano levantada del jugador y rebota
+      const k = this.moodK, hand = { x: player.x + side * -0.5, z: player.z - 0.2 };
+      const d = k < 0.45 ? k / 0.45 : 1 - (k - 0.45) / 0.55 * 0.8;
+      tx = player.x + side * 1.4 + (hand.x - player.x - side * 1.4) * d; tz = player.z - 0.3; th = 3.8 - d * 0.8;
+    } else if (this.mood === 'giggle') {
+      tx = player.x + side * 1.1 + Math.sin(this.t * 30) * 0.15; tz = player.z - 0.4; th = 3.8 + Math.abs(Math.sin(this.t * 12)) * 0.6;
+    } else if (this.mood === 'hello' && !reduceMotion) {
       // vuelo en espiral alrededor del jugador (saludo)
       const a = this.t * 5, r = 1.3 + Math.sin(this.t * 2) * 0.3;
       tx = player.x + Math.cos(a) * r; tz = player.z + Math.sin(a) * r * 0.6 - 0.3; th = 3.6 + Math.sin(this.t * 7) * 0.4;
@@ -70,11 +100,12 @@ export class Lumi {
       tz = player.z + Math.sin(a) * lead - 0.2 + Math.sin(a + Math.PI / 2) * Math.sin(this.t * 2.2) * 0.35;
       th = 4.2; this.leading = true;
     }
-    const k = 1 - Math.exp(-(this.mood === 'hello' || this.mood === 'happy' ? 8 : 3.5) * dt);
+    const fast = this.mood === 'hello' || this.mood === 'happy' || this.mood === 'trick' || this.mood === 'highfive' || this.mood === 'giggle';
+    const k = 1 - Math.exp(-(fast ? 9 : this.mood === 'show' ? 4.5 : 3.5) * dt);
     this.x += (tx - this.x) * k; this.z += (tz - this.z) * k;
     this.h += (th + Math.sin(this.t * 1.6) * 0.15 + player.y - this.h) * k;
     // estela de luz cuando guía
-    if ((this.leading || this.mood === 'hello' || this.mood === 'happy') && !reduceMotion) {
+    if ((this.leading || fast || this.mood === 'show') && !reduceMotion) {
       if (this.trail.length < 40) this.trail.push({ x: this.x, z: this.z - this.h * K, life: 0 });
     }
     for (const p of this.trail) p.life += dt;
@@ -87,6 +118,10 @@ export class Lumi {
       const k = p.life / 0.7;
       ctx.globalAlpha = (1 - k) * 0.7; ctx.fillStyle = k < 0.3 ? '#ffffff' : '#7ff3ff';
       ctx.beginPath(); ctx.arc(p.x, p.z, 0.16 * (1 - k) + 0.03, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const n of this.notes) {
+      const k = n.life / 1.4; ctx.globalAlpha = 1 - k; ctx.fillStyle = n.ch === '♪' ? '#ffffff' : '#ffe14d';
+      ctx.font = '900 0.55px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(n.ch, n.x, n.z - n.h * K);
     }
     ctx.globalAlpha = 1;
   }

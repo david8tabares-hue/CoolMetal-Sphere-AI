@@ -692,3 +692,21 @@ body:has(.modal)::before, body:has(.modal)::after { height: 0 !important; }
 .task-box ol { margin: 4px 0 0; padding-left: 20px; } .task-box li { margin: 2px 0; }
 .task-box .count { float: right; font-family: var(--mono); color: #FFB866; font-weight: 700; }
 .task-box.done { border-color: rgba(61,220,151,.6); background: rgba(61,220,151,.1); } .task-box.done .count, .task-box.done b { color: var(--ok); }
+
+#lumimenu { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(440px, calc(100% - 24px)); background: rgba(8,14,26,.95); border: 1px solid rgba(127,243,255,.55); border-radius: 18px; padding: 12px; z-index: 40; box-shadow: 0 10px 40px rgba(0,0,0,.45), 0 0 30px rgba(0,229,255,.18); animation: lmIn .22s cubic-bezier(.2,1.4,.4,1); pointer-events: auto; }
+#lumimenu.out { animation: lmOut .18s forwards; }
+@keyframes lmIn { from { opacity: 0; transform: translate(-50%, 18px) scale(.92); } }
+@keyframes lmOut { to { opacity: 0; transform: translate(-50%, 12px) scale(.95); } }
+.lm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lm-head b { display: block; color: #7ff3ff; letter-spacing: .18em; font-size: .78em; } .lm-head span { color: #dff8ff; font-size: .95em; }
+.lm-orb { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #7ff3ff 35%, #00b8d4 70%); box-shadow: 0 0 16px #00E5FF; animation: lmBob 1.6s ease-in-out infinite; flex: none; }
+@keyframes lmBob { 50% { transform: translateY(-4px) scale(1.06); } }
+.lm-x { margin-left: auto; background: none; border: 0; color: #9fb0c8; font-size: 1.1em; cursor: pointer; }
+.lm-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lm-opt { display: flex; align-items: center; gap: 8px; text-align: left; padding: 10px 11px; border-radius: 12px; border: 1px solid rgba(127,243,255,.25); background: rgba(127,243,255,.07); color: #eafcff; cursor: pointer; font-size: .9em; animation: lmOpt .3s backwards; transition: transform .1s, background .15s; }
+.lm-opt:hover, .lm-opt:focus-visible { background: rgba(127,243,255,.18); transform: translateY(-2px); }
+.lm-opt:active { transform: scale(.96); }
+.lm-opt kbd { margin-left: auto; opacity: .55; font-size: .78em; }
+.lm-ico { font-size: 1.25em; width: 1.4em; text-align: center; }
+@keyframes lmOpt { from { opacity: 0; transform: translateY(8px); } }
+body.touch #lumimenu { bottom: 190px; }

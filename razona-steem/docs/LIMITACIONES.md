@@ -183,3 +183,15 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
 - **Personajes secundarios más vivos:** saludan con la mano al acercarte, gesticulan mientras hablan (con puntos
   «…»), y tienen gestos propios en reposo (mirar la tableta, pasar página, celebrar, escanear, saludar).
 - Las criaturas NULL rondan la pista que estás buscando.
+
+## Cambio de versión 0.9 → 0.10 — más interacción con Lumi y más animación
+
+- **Menú de conversación con Lumi** (H, tocarla o botón «✦ Lumi»), sin bloquear el juego: ¿Qué hago ahora?,
+  Muéstrame dónde (vuelo + plano de cámara), Resumen de la historia, ¿Quién es quién?, ¡Chócala!, ¡Haz un truco!
+- **Lumi reacciona a todo:** escanea contigo, salta cuando saltas, celebra cada pista con confeti y un mensaje con el
+  contador, celebra cada capítulo, se ríe con cosquillas (3 toques), te llama la atención si estás quieto 14 s.
+  Nuevas expresiones: rizo con notas musicales, choque de manos, risa con mejillas sonrosadas.
+- **Personaje:** nuevas animaciones de estirarse, bailar, chocar los cinco, celebrar al guardar una pista y
+  elasticidad al saltar; en reposo alterna mirar el escáner, estirarse y saludar.
+- **Mundo:** mariposas que revolotean y huyen al acercarte, dos estudiantes jugando a la pelota en la cancha de
+  fútbol, confeti en las celebraciones.

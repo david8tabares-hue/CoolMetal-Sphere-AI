@@ -107,14 +107,14 @@ export function drawIris(ctx: CanvasRenderingContext2D, x: number, z: number, t:
   }
   ctx.strokeStyle = C.electric; lw(ctx, 2.5); ctx.beginPath(); ctx.ellipse(x, z, 0.62, 0.2, Math.sin(t * (mood === 'happy' || mood === 'hello' ? 4 : 1)) * 0.4, 0, Math.PI * 2); ctx.stroke();
   const pulse = talking ? Math.abs(Math.sin(t * 14)) * 0.05 : Math.sin(t * 2) * 0.02;
-  const sq = mood === 'happy' ? Math.sin(t * 12) * 0.04 : mood === 'alert' ? (Math.random() - 0.5) * 0.04 : 0;
+  const sq = mood === 'happy' || mood === 'giggle' || mood === 'trick' ? Math.sin(t * (mood === 'giggle' ? 30 : 12)) * (mood === 'giggle' ? 0.09 : 0.05) : mood === 'alert' ? (Math.random() - 0.5) * 0.04 : 0;
   ctx.save(); ctx.translate(x, z); ctx.scale(1 + sq, 1 - sq); ctx.translate(-x, -z);
   circle(ctx, x, z, 0.38 + pulse, mood === 'alert' ? '#ffd0d8' : '#bff6ff', 3);
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, z, 0.3 + pulse, 0, Math.PI * 2); ctx.fill();
   const blink = Math.sin(t * 1.3) > 0.97 ? 0.2 : 1;
   ctx.fillStyle = INK; ctx.strokeStyle = INK;
   const ex = (dx: number) => x + dx + lookX * 0.08;
-  if (mood === 'happy' || mood === 'hello') {
+  if (mood === 'happy' || mood === 'hello' || mood === 'trick' || mood === 'highfive' || mood === 'giggle') {
     lw(ctx, 2.2); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex(-0.1), z + 0.01, 0.05, Math.PI * 1.1, Math.PI * 1.9); ctx.moveTo(ex(0.1) + 0.05, z + 0.01); ctx.arc(ex(0.1), z + 0.01, 0.05, Math.PI * 1.9, Math.PI * 1.1, true); ctx.stroke();
     ctx.beginPath(); ctx.arc(x + lookX * 0.08, z + 0.09, 0.07, 0, Math.PI); ctx.fill();
   } else if (mood === 'sad') {
@@ -129,7 +129,8 @@ export function drawIris(ctx: CanvasRenderingContext2D, x: number, z: number, t:
   ctx.restore();
   gloss(ctx, x - 0.15, z - 0.17, 0.08, 0.05, 0.8);
   ctx.strokeStyle = C.ice; lw(ctx, 2); ctx.beginPath(); ctx.ellipse(x, z, 0.55, 0.16, -Math.sin(t * 0.8) * 0.6 + 0.4, Math.PI * 0.1, Math.PI * 1.1); ctx.stroke();
-  if (mood === 'happy') for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57; ctx.fillStyle = '#ffe14d'; ctx.font = '900 0.4px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', x + Math.cos(a) * 0.95, z + Math.sin(a) * 0.6); }
+  if (mood === 'giggle') { ctx.fillStyle = 'rgba(255,120,150,.55)'; ctx.beginPath(); ctx.ellipse(x - 0.2, z + 0.08, 0.07, 0.04, 0, 0, Math.PI * 2); ctx.ellipse(x + 0.2, z + 0.08, 0.07, 0.04, 0, 0, Math.PI * 2); ctx.fill(); }
+  if (mood === 'happy' || mood === 'trick') for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57; ctx.fillStyle = '#ffe14d'; ctx.font = '900 0.4px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', x + Math.cos(a) * 0.95, z + Math.sin(a) * 0.6); }
   if (mood === 'alert') { ctx.fillStyle = '#ff2d55'; ctx.font = '900 0.6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', x + 0.55, z - 0.45); }
 }
 

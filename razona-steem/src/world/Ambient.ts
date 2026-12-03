@@ -2,7 +2,7 @@
  * Vida ambiental y efectos: estudiantes que caminan por el campus, aves, sombras de nubes,
  * hojas que caen y un sistema de partículas (polvo, chispas, textos flotantes).
  */
-import { PATHS, toWorld, type Vec2 } from './CampusLayout';
+import { FIELD, PATHS, toWorld, type Vec2 } from './CampusLayout';
 import type { Entity } from './Campus2D';
 import { drawCharacter } from '../player/Player2D';
 import { hash, lw } from '../render/Toon';
@@ -10,7 +10,7 @@ import type { View } from '../render/View';
 import type { Appearance } from '../systems/GameState';
 
 interface Walker { route: Vec2[]; seg: number; t: number; dir: 1 | -1; speed: number; ap: Appearance; pause: number; phase: number; pos: Vec2; facing: number; chat: number }
-interface Particle { x: number; z: number; h: number; vx: number; vz: number; vh: number; life: number; max: number; kind: 'dust' | 'spark' | 'leaf' | 'text' | 'ring' | 'bolt' | 'burst'; color: string; size: number; text?: string; rot?: number; x2?: number; z2?: number; h2?: number }
+interface Particle { x: number; z: number; h: number; vx: number; vz: number; vh: number; life: number; max: number; kind: 'dust' | 'spark' | 'leaf' | 'text' | 'ring' | 'bolt' | 'burst' | 'confetti'; color: string; size: number; text?: string; rot?: number; x2?: number; z2?: number; h2?: number }
 
 export class Ambient {
   walkers: Walker[] = [];
@@ -18,6 +18,9 @@ export class Ambient {
   private birds: { x: number; z: number; vx: number; vz: number; phase: number; n: number }[] = [];
   private clouds: { x: number; z: number; r: number; s: number }[] = [];
   private leafT = 0;
+  private butterflies: { x: number; z: number; h: number; tx: number; tz: number; t: number; col: string }[] = [];
+  /** Dos estudiantes jugando a la pelota en la cancha de fútbol. */
+  private ball = { t: 0, a: toWorld(FIELD.cx - 30, FIELD.cy - 10), b: toWorld(FIELD.cx + 30, FIELD.cy + 4) };
   private birdT = 4;
 
   constructor(private trees: Vec2[], private enabled: () => boolean) {
@@ -36,11 +39,26 @@ export class Ambient {
   /** Entidades ordenables (estudiantes). */
   entities(): Entity[] {
     if (!this.enabled()) return [];
-    return this.walkers.map(w => ({
+    const B = this.ball, cyc = 1.6, ph = (B.t % (cyc * 2)) / cyc; // 0→1 de A a B, 1→2 de B a A
+    const players: Entity[] = [B.a, B.b].map((p, i) => ({
+      x: p.x, z: p.z, r: 2.5, draw: (ctx: CanvasRenderingContext2D, t: number) => {
+        const kicking = (i === 0 && ph < 0.15) || (i === 1 && ph >= 1 && ph < 1.15);
+        const catching = (i === 1 && ph > 0.85 && ph < 1) || (i === 0 && ph > 1.85);
+        drawCharacter(ctx, p.x, p.z, { ap: { skin: i + 1, hair: i * 2, hairColor: i, jacket: 2 + i * 2, accent: 0, accessory: 0 }, dir: i === 0 ? 'right' : 'left', phase: B.t * 6, speed: kicking ? 2.5 : 0, y: 0, crouch: false, dodge: 0, action: catching ? 'cheer' : kicking ? 'pickup' : 'none', actionT: 0.5, actionDur: 0.9, t: t + i, scale: 1.35, grounded: true, student: true });
+      },
+    }));
+    const bk = ph < 1 ? ph : 2 - ph, bx = B.a.x + (B.b.x - B.a.x) * bk, bz = B.a.z + (B.b.z - B.a.z) * bk, bh = Math.sin(bk * Math.PI) * 2.4 + 0.25;
+    players.push({ x: bx, z: bz, r: 1, draw: (ctx: CanvasRenderingContext2D) => {
+      ctx.fillStyle = 'rgba(20,16,40,0.25)'; ctx.beginPath(); ctx.ellipse(bx, bz, 0.25, 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      const y = bz - bh * 0.62 - 0.25; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1a1028'; ctx.lineWidth = 0.05;
+      ctx.beginPath(); ctx.arc(bx, y, 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1a1028'; ctx.save(); ctx.translate(bx, y); ctx.rotate(B.t * 8); ctx.beginPath(); ctx.arc(0, 0, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(0.1, -0.03, 0.12, 0.06); ctx.restore();
+    } });
+    return [...players, ...this.walkers.map(w => ({
       x: w.pos.x, z: w.pos.z, r: 2, draw: (ctx: CanvasRenderingContext2D, t: number) => {
         drawCharacter(ctx, w.pos.x, w.pos.z, { ap: w.ap, dir: dirOf(w.facing), phase: w.phase, speed: w.pause > 0 ? 0 : w.speed, y: 0, crouch: false, dodge: 0, action: w.chat > 0 ? 'wave' : 'none', actionT: w.chat, t: t + w.phase, scale: 1.35, grounded: true, student: true });
       },
-    }));
+    }))];
   }
 
   update(dt: number, player: Vec2) {
@@ -64,12 +82,28 @@ export class Ambient {
         if (Math.hypot(player.x - w.pos.x, player.z - w.pos.z) < 2.2 && hash(w.phase) > 0.5) { w.pause = 1.5; w.chat = 1.5; w.facing = Math.atan2(player.x - w.pos.x, player.z - w.pos.z); }
       }
     }
+    this.ball.t += dt;
+    // mariposas cerca del jugador (revolotean entre árboles y flores)
+    if (this.enabled() && this.butterflies.length < 7 && this.trees.length && Math.random() < dt * 0.8) {
+      const near = this.trees.filter(tr => Math.hypot(tr.x - player.x, tr.z - player.z) < 22);
+      if (near.length) { const tr = near[Math.floor(Math.random() * near.length)]; this.butterflies.push({ x: tr.x, z: tr.z + 2, h: 1.5, tx: tr.x, tz: tr.z, t: Math.random() * 5, col: ['#ffd23f', '#ff8fb1', '#9ad0ff', '#ffffff', '#c39bff'][Math.floor(Math.random() * 5)] }); }
+    }
+    for (const b of this.butterflies) {
+      b.t += dt;
+      if (Math.hypot(b.tx - b.x, b.tz - b.z) < 0.5) { b.tx = b.x + (Math.random() - 0.5) * 8; b.tz = b.z + (Math.random() - 0.5) * 6; }
+      const d = Math.hypot(b.tx - b.x, b.tz - b.z) || 1; b.x += (b.tx - b.x) / d * 1.6 * dt + Math.sin(b.t * 5) * 0.02; b.z += (b.tz - b.z) / d * 1.6 * dt;
+      b.h = 1.2 + Math.sin(b.t * 2.3) * 0.6;
+      // huyen del jugador
+      const pd = Math.hypot(player.x - b.x, player.z - b.z); if (pd < 2.5) { b.tx = b.x + (b.x - player.x) * 3; b.tz = b.z + (b.z - player.z) * 3; b.h += 0.5; }
+    }
+    this.butterflies = this.butterflies.filter(b => Math.hypot(b.x - player.x, b.z - player.z) < 35);
     // partículas
     for (const p of this.particles) {
       p.life += dt; p.x += p.vx * dt; p.z += p.vz * dt; p.h += p.vh * dt;
       if (p.kind === 'leaf') { p.vh = -0.9; p.vx = Math.sin(p.life * 3 + p.size * 9) * 0.8; p.rot = (p.rot ?? 0) + dt * 3; if (p.h <= 0) { p.h = 0; p.vh = 0; p.vx = 0; } }
       else if (p.kind === 'spark') { p.vh -= 6 * dt; }
       else if (p.kind === 'text') { p.vh = 1.2; }
+      else if (p.kind === 'confetti') { p.vh -= 5 * dt; p.vh = Math.max(p.vh, -1.2); p.vx *= 0.98; p.rot = (p.rot ?? 0) + dt * 8; if (p.h < 0) { p.h = 0; p.vh = 0; p.vx = 0; p.vz = 0; } }
     }
     this.particles = this.particles.filter(p => p.life < p.max);
     if (!this.enabled()) return;
@@ -101,6 +135,11 @@ export class Ambient {
   ring(x: number, z: number, color: string, radius = 2.6, dur = 0.6) { this.add({ kind: 'ring', x, z, h: 0, vx: 0, vz: 0, vh: 0, max: dur, color, size: radius }); }
   /** Rayo quebrado entre dos puntos (con altura). */
   bolt(x: number, z: number, h: number, x2: number, z2: number, h2: number, color = '#7ff3ff') { this.add({ kind: 'bolt', x, z, h, x2, z2, h2, vx: 0, vz: 0, vh: 0, max: 0.28, color, size: Math.random() * 100 }); }
+  /** Lluvia de confeti (celebraciones). */
+  confetti(x: number, z: number, h = 2.5, n = 40) {
+    const cols = ['#ff5a7a', '#ffd23f', '#00E5FF', '#5cff9b', '#9B6BFF', '#FF8A34', '#ffffff'];
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 3.5; this.add({ kind: 'confetti', x, z, h, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp * 0.6, vh: 3 + Math.random() * 4, max: 1.8 + Math.random(), color: cols[i % cols.length], size: 0.1 + Math.random() * 0.08, rot: Math.random() * 6 }); }
+  }
   /** Destello circular (impacto). */
   burst(x: number, z: number, h: number, color: string, size = 1) { this.add({ kind: 'burst', x, z, h, vx: 0, vz: 0, vh: 0, max: 0.3, color, size }); }
 
@@ -124,12 +163,22 @@ export class Ambient {
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         path(); ctx.strokeStyle = p.color; ctx.globalAlpha = (1 - k) * 0.45; ctx.lineWidth = 0.45; ctx.stroke();
         path(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1 - k; ctx.lineWidth = 0.14; ctx.stroke();
+      } else if (p.kind === 'confetti') {
+        ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.save(); ctx.translate(p.x, y); ctx.rotate(p.rot ?? 0); ctx.scale(1, Math.abs(Math.cos((p.rot ?? 0) * 1.3)) + 0.2);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); ctx.restore();
       } else if (p.kind === 'burst') {
         ctx.fillStyle = p.color; ctx.globalAlpha = (1 - k) * 0.8; ctx.beginPath(); ctx.arc(p.x, y, p.size * (0.3 + k * 1.2), 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.globalAlpha = (1 - k); ctx.beginPath(); ctx.arc(p.x, y, p.size * 0.35 * (1 - k), 0, Math.PI * 2); ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
+    // mariposas
+    for (const b of this.butterflies) {
+      const y = b.z - b.h * 0.62, f = Math.abs(Math.sin(b.t * 18));
+      ctx.fillStyle = b.col; ctx.strokeStyle = 'rgba(30,20,40,.6)'; ctx.lineWidth = 0.03;
+      ctx.beginPath(); ctx.ellipse(b.x - 0.1 * f, y, 0.11 * f + 0.02, 0.09, -0.4, 0, Math.PI * 2); ctx.ellipse(b.x + 0.1 * f, y, 0.11 * f + 0.02, 0.09, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2a1a22'; ctx.fillRect(b.x - 0.015, y - 0.08, 0.03, 0.16);
+    }
   }
 
   /** Textos flotantes, aves y sombras de nubes (en pantalla). */

@@ -23,7 +23,7 @@ import { QuestionEngine } from '../systems/QuestionEngine';
 import { newGameState, newMissionProgress, type GameState, type MissionProgress } from '../systems/GameState';
 import { MissionRuntime } from '../systems/MissionRuntime';
 import type { Lang, Loc, MissionDef } from '../systems/types';
-import { Hud } from '../ui/Hud';
+import { Hud, CHAPTERS } from '../ui/Hud';
 import { openEvidencePanel } from '../ui/EvidencePanel';
 import { openBoard } from '../ui/Board';
 import { runChallenge } from '../ui/Challenge';
@@ -76,6 +76,9 @@ export class Game {
   mobs!: Mobs;
   npcs!: Npcs;
   lumi = new Lumi();
+  private pendingCheer = 0;
+  private lumiIdleT = 0;
+  private lastCi = -1;
   private npcPointed = new Set<string>();
   private scanQueued = false;
   private idleT = 0;
@@ -87,7 +90,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.9.0';
+  version = '0.10.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -278,7 +281,7 @@ export class Game {
     if (!blocked && look.wheel) this.userZoom = Math.max(0.9, Math.min(2.8, this.userZoom * (1 - look.wheel * 0.1)));
     const click = this.input.consumeClick();
     const ls = this.v.toScreen(this.lumi.x, this.lumi.z, this.lumi.h);
-    if (click && !blocked && Math.hypot(click.x - ls.x, click.y - ls.y) < 34) this.lumiHelp(); // tocar a Lumi = pedir ayuda
+    if (click && !blocked && Math.hypot(click.x - ls.x, click.y - ls.y) < 38) { if (this.lumi.poke()) this.lumiGiggle(); else this.lumiMenu(); } // tocar a Lumi = hablar con ella
     else if (click && !blocked) {
       const w = this.v.toWorld(click.x, click.y);
       const hit = this.findInteractableAt(w.x, w.z);
@@ -290,7 +293,7 @@ export class Game {
     const jump = !blocked && this.input.pressed('jump');
     const crouchTap = !blocked && this.input.pressed('crouch');
     this.player.update(dt, mv, run, jump, this.input.held('crouch'), crouchTap, this.campus.collision, blocked);
-    if (jump) { this.audio.jump(); this.ambient.dust(this.player.pos.x, this.player.pos.z + 0.1, 5); }
+    if (jump) { this.audio.jump(); this.ambient.dust(this.player.pos.x, this.player.pos.z + 0.1, 5); if (this.lumi.mood === 'idle') this.lumi.setMood('happy', 0.5); }
     this.followCamera(dt);
     this.state.stats.playTimeMs += dt * 1000;
     if (this.mission && !this.mission.prog.completed) this.mission.prog.timeMs += dt * 1000;
@@ -304,14 +307,36 @@ export class Game {
       if (this.input.pressed('files')) this.openCourses();
       if (this.input.pressed('inventory')) this.openInventory();
       if (this.input.pressed('pause')) this.openPause();
-      if (this.input.pressed('help')) this.lumiHelp();
+      if (this.input.pressed('help')) this.lumiMenu();
       this.lumiWatchNpcs();
     } else this.input.clearPressed();
     if (!this.hud.moved && Math.hypot(this.player.vel.x, this.player.vel.z) > 1) this.moveTime += dt;
     if (this.moveTime > 0.8) this.hud.moved = true;
     this.updateMobs(dt, blocked);
+    // celebración al cerrar el panel de una pista recién guardada
+    if (this.pendingCheer && !blocked) {
+      const n = this.pendingCheer, total = this.mission?.def.evidences.length ?? 7, es = i18n.lang === 'es'; this.pendingCheer = 0;
+      const p = this.player.pos;
+      this.player.play('cheer', 1.1); this.lumi.setMood('happy', 1.6);
+      this.ambient.confetti(p.x, p.z, 3, n === total ? 60 : 22);
+      this.lumi.say(n === total ? (es ? '¡LAS 7 PISTAS! ¡Eres increíble! Ahora a pensar…' : 'ALL 7 CLUES! You are amazing! Now let’s think…') : (es ? [`¡${n} de ${total}! ¡Vamos por la siguiente!`, `¡Bien visto! Llevas ${n} de ${total}.`, `¡Otra más! ${n}/${total}.`][n % 3] : [`${n} of ${total}! On to the next one!`, `Well spotted! ${n} of ${total}.`, `Another one! ${n}/${total}.`][n % 3]), 2.6);
+    }
+    // cambio de capítulo: Lumi lo celebra
+    const ciNow = this.mission ? this.hud.chapterIndex() : -1;
+    if (ciNow !== this.lastCi) { if (this.lastCi >= 0 && ciNow > this.lastCi && !blocked) { this.lumi.setMood('trick', 2); this.ambient.confetti(this.player.pos.x, this.player.pos.z, 4, 40); } this.lastCi = ciNow; }
+    // si el jugador se queda quieto mucho rato, Lumi hace algo para llamar la atención
+    if (this.player.speed < 0.1 && !blocked && !document.getElementById('dialog')) {
+      this.lumiIdleT += dt;
+      if (this.lumiIdleT > 14) {
+        this.lumiIdleT = 0; const es = i18n.lang === 'es';
+        const r = Math.random();
+        if (r < 0.4) { this.lumi.setMood('trick', 2.2); this.lumi.say(es ? '¿Seguimos? Pulsa H si quieres que te ayude.' : 'Shall we go on? Press H if you want help.'); }
+        else if (r < 0.7) this.lumiShow();
+        else { this.lumi.setMood('hello', 1.5); this.lumi.say(es ? '¡Psst! Tócame o pulsa H para hablar conmigo.' : 'Psst! Tap me or press H to talk to me.'); }
+      }
+    } else this.lumiIdleT = 0;
     // variedad en reposo: mira su escáner de vez en cuando
-    if (this.player.speed < 0.1 && this.player.action === 'none' && !blocked) { this.idleT += dt; if (this.idleT > 7) { this.idleT = 0; this.player.play('look', 1.6); } } else this.idleT = 0;
+    if (this.player.speed < 0.1 && this.player.action === 'none' && !blocked) { this.idleT += dt; if (this.idleT > 7) { this.idleT = 0; const r = Math.random(); this.player.play(r < 0.45 ? 'look' : r < 0.8 ? 'stretch' : 'wave', r < 0.45 ? 1.6 : 1.4); } } else this.idleT = 0;
     this.missionTick();
     this.hud.update(dt);
     this.hud.updateHint();
@@ -397,12 +422,82 @@ export class Game {
     this.say([
       es ? '¡Hola! Soy Lumi, tu guía holográfica. Te acompaño en toda la investigación.' : "Hi! I'm Lumi, your holographic guide. I'll be with you for the whole investigation.",
       es ? 'Cuando el objetivo esté lejos, iré DELANTE de ti con una flecha: solo sígueme.' : "When the goal is far away, I'll fly AHEAD of you with an arrow: just follow me.",
-      es ? (touch ? '¿No sabes qué hacer? Toca el botón «Lumi» o tócame a mí y te lo explico paso a paso.' : '¿No sabes qué hacer? Pulsa H (o haz clic sobre mí) y te lo explico paso a paso.') : (touch ? "Not sure what to do? Tap the «Lumi» button or tap me and I'll explain step by step." : "Not sure what to do? Press H (or click me) and I'll explain step by step."),
+      es ? (touch ? 'Toca el botón «✦ Lumi» o tócame para hablar conmigo: te digo qué hacer, te enseño el camino… ¡y hasta hago trucos!' : 'Pulsa H o haz clic sobre mí para hablar conmigo: te digo qué hacer, te enseño el camino… ¡y hasta hago trucos!') : (touch ? 'Tap the «✦ Lumi» button or tap me to talk: I’ll tell you what to do, show you the way… and even do tricks!' : 'Press H or click me to talk: I’ll tell you what to do, show you the way… and even do tricks!'),
       es ? 'Las personas con un «!» naranja tienen algo que contarte. ¡La Dra. Quishpe está aquí al lado!' : 'People with an orange «!» have something to tell you. Dr. Quishpe is right next to us!',
     ], () => { if (q) { this.lumi.lookAt(q.pos, 3); this.lumi.say(es ? 'Habla con ella (E) o ve directo a las canchas.' : 'Talk to her (E) or head straight to the courts.'); } }, true);
   }
 
-  /** Ayuda de Lumi (H, tocarla o botón): qué hacer ahora, paso a paso. */
+  /** Menú de conversación con Lumi (H, tocarla o botón «Lumi»). */
+  lumiMenu() {
+    const es = i18n.lang === 'es';
+    this.lumi.setMood('hello', 0.8); this.audio.click();
+    this.hud.lumiMenu([
+      { icon: '🧭', label: es ? '¿Qué hago ahora?' : 'What do I do now?', fn: () => this.lumiHelp() },
+      { icon: '📍', label: es ? 'Muéstrame dónde' : 'Show me where', fn: () => this.lumiShow() },
+      { icon: '📖', label: es ? 'Resumen de la historia' : 'Story so far', fn: () => this.lumiRecap() },
+      { icon: '👥', label: es ? '¿Quién es quién?' : "Who's who?", fn: () => this.lumiPeople() },
+      { icon: '✋', label: es ? '¡Chócala!' : 'High five!', fn: () => this.lumiHighFive() },
+      { icon: '✨', label: es ? '¡Haz un truco!' : 'Do a trick!', fn: () => this.lumiTrick() },
+    ]);
+  }
+  /** Lumi vuela hasta el objetivo y la cámara lo enseña. */
+  lumiShow(p?: { x: number; z: number }, label?: string) {
+    const es = i18n.lang === 'es';
+    const tg = p ?? this.objectiveTarget();
+    if (!tg) { this.lumi.say(es ? 'Ahora no hay que ir a ningún sitio: ¡mira la barra de arriba!' : "There's nowhere to go right now: check the top bar!"); return; }
+    const pl = this.player.pos, d = dist(tg, pl);
+    const zoom = Math.max(0.55, Math.min(this.userZoom, this.v.W / (16 * (d + 18))));
+    this.camFocus = { x: (tg.x + pl.x) / 2, z: (tg.z + pl.z) / 2 - 1, zoom, until: this.elapsed + 3.2 };
+    this.lumi.showMe(tg, 3.2); this.audio.reveal();
+    this.ambient.ring(tg.x, tg.z, '#FF8A34', 3, 1.2);
+    const place = label ?? this.objectivePlace();
+    this.lumi.say(es ? `¡Es aquí${place ? ': ' + place : ''}! A ${Math.round(d)} m. Sigue mi flecha.` : `It's here${place ? ': ' + place : ''}! ${Math.round(d)} m away. Follow my arrow.`, 3.4);
+  }
+  lumiRecap() {
+    const es = i18n.lang === 'es', m = this.mission, ci = this.hud.chapterIndex();
+    const L1 = es ? 'Estamos en 2045. HISTORY PROTOCOL reconstruye el pasado, pero el virus NULL alteró la historia de una aldea antigua.' : "It's 2045. HISTORY PROTOCOL rebuilds the past, but the NULL virus altered the history of an ancient village.";
+    const lines = [L1];
+    if (!m) lines.push(es ? 'Elige una investigación en la Central de Operaciones.' : 'Pick an investigation at the Operations Centre.');
+    else {
+      if (ci >= 1) lines.push(es ? `Llegamos a las canchas y NULL había dispersado las pistas por el colegio. Llevas ${m.prog.collected.length} de 7.` : `We reached the courts and NULL had scattered the clues across the school. You have ${m.prog.collected.length} of 7.`);
+      if (ci >= 2) lines.push(es ? 'Con las pistas, toca demostrar qué pasó de verdad en el tablero y desenmascarar las frases falsas de NULL.' : "With the clues, it's time to prove what really happened on the board and unmask NULL's false statements.");
+      if (ci >= 3) lines.push(es ? 'NULL se resiste: ahora te pone a prueba con preguntas de razonamiento.' : 'NULL resists: now it tests you with reasoning questions.');
+      if (ci >= 4) lines.push(es ? '¡Y lo venciste! La aldea quedó reconstruida con lo que las evidencias permiten afirmar.' : 'And you beat it! The village is rebuilt with what the evidence allows us to claim.');
+      lines.push(es ? `Ahora: ${CHAPTERS_GOAL(ci, 'es')}` : `Now: ${CHAPTERS_GOAL(ci, 'en')}`);
+    }
+    this.lumi.setMood('point', 1.5); this.say(lines);
+  }
+  lumiPeople() {
+    const es = i18n.lang === 'es';
+    if (!this.npcs) return;
+    const ci = this.hud.chapterIndex();
+    const lines = this.npcs.list.map(n => `${n.def.name[i18n.lang]} — ${n.def.role[i18n.lang]}${this.npcs.hasNews(n, ci) ? (es ? ' (tiene algo nuevo «!»)' : ' (has news «!»)') : ''}`);
+    const news = this.npcs.list.filter(n => this.npcs.hasNews(n, ci)).sort((a, b) => dist(a.pos, this.player.pos) - dist(b.pos, this.player.pos))[0];
+    this.say([es ? 'Estas son las personas del colegio que nos ayudan:' : 'These are the people at school who help us:', ...lines], () => { if (news) this.lumiShow(news.pos, news.def.name[i18n.lang]); });
+  }
+  lumiHighFive() {
+    const es = i18n.lang === 'es';
+    this.player.play('highfive', 1.1); this.lumi.setMood('highfive', 1.1);
+    setTimeout(() => {
+      const p = this.player.pos;
+      this.ambient.burst(p.x, p.z, 3.2, '#ffffff', 1.4); this.ambient.confetti(p.x, p.z, 3.2, 26); this.ambient.ring(p.x, p.z, '#7ff3ff', 3, 0.5);
+      this.audio.pickup(); this.v.shake = this.settings.reduceMotion ? 0 : 0.12;
+      this.lumi.say(es ? ['¡Choca esos cinco!', '¡Equipo imparable!', '¡Eso es trabajo en equipo!'][Math.floor(Math.random() * 3)] : ['High five!', 'Unstoppable team!', "That's teamwork!"][Math.floor(Math.random() * 3)], 2.2);
+    }, 480);
+  }
+  lumiTrick() {
+    const es = i18n.lang === 'es';
+    this.lumi.setMood('trick', 2.6); this.player.play('dance', 2.6); this.audio.reveal();
+    this.lumi.say(es ? '¡Mira esto! ♪ ¡Baila conmigo!' : 'Watch this! ♪ Dance with me!', 2.6);
+    setTimeout(() => { const p = this.player.pos; this.ambient.confetti(p.x, p.z, 4, 34); this.audio.pickup(); }, 2300);
+  }
+  lumiGiggle() {
+    const es = i18n.lang === 'es';
+    this.lumi.say(es ? ['¡Jiji! ¡Me haces cosquillas!', '¡Eh, que soy un holograma! Jaja', '¡Para, para! ¡Jijiji!'][Math.floor(Math.random() * 3)] : ['Hehe! That tickles!', "Hey, I'm a hologram! Haha", 'Stop, stop! Hehehe!'][Math.floor(Math.random() * 3)], 2);
+    this.ambient.sparks(this.lumi.x, this.lumi.z, this.lumi.h, '#ff9ec0', 12);
+  }
+
+  /** Ayuda de Lumi: qué hacer ahora, paso a paso. */
   lumiHelp() {
     const es = i18n.lang === 'es', touch = this.input.usingTouch, m = this.mission;
     const E = touch ? (es ? 'el botón «Usar»' : 'the «Use» button') : 'E', Q = touch ? (es ? 'el botón «Escáner»' : 'the «Scan» button') : 'Q', TAB = touch ? (es ? 'el botón «Tablero»' : 'the «Board» button') : 'Tab';
@@ -605,6 +700,7 @@ export class Game {
     if (hits || zapped) this.v.shake = this.settings.reduceMotion ? 0 : 0.18;
     const combat = hits > 0 || !!zapped || this.mobs.list.some(m => Math.hypot(m.x - px, m.z - pz) < 18);
     this.ambient.ring(px, pz, '#00E5FF', PULSE_R, 0.45); this.ambient.sparks(px, pz, 1.6, '#00E5FF', 10);
+    this.ambient.ring(this.lumi.x, this.lumi.z, '#7ff3ff', 1.6, 0.35); this.lumi.setMood(combat ? 'alert' : 'point', 0.6); // Lumi escanea contigo
     this.audio.scan();
     this.hud.scanFx();
     if (!this.mission) { this.toast(i18n.lang === 'es' ? 'Sin anomalías activas en el rango del escáner' : 'No active anomalies in scanner range'); return; }
@@ -632,7 +728,8 @@ export class Game {
     this.setModal(openEvidencePanel(def, ev, prog, {
       onCollect: eid => {
         if (!prog.collected.includes(eid)) {
-          prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.lumi.setMood('happy', 1.4); this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist();
+          prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.lumi.setMood('happy', 1.4);
+          this.pendingCheer = prog.collected.length; this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist();
           const e = this.mission!.evidences.find(x => x.def.id === eid)!;
           const sp = this.v.toScreen(e.pos.x, e.pos.z, 1.2);
           setTimeout(() => this.hud.flyToMission(sp.x, sp.y, `${eid} · ${L(e.def.title)}`), 350);
@@ -916,3 +1013,5 @@ function lumiComment(id: string, lang: 'es' | 'en') {
   const v = c[id] ?? ['¡Sigamos!', 'Let’s keep going!'];
   return lang === 'es' ? v[0] : v[1];
 }
+
+function CHAPTERS_GOAL(ci: number, lang: 'es' | 'en') { return CHAPTERS[Math.min(ci, CHAPTERS.length - 1)].goal[lang].toLowerCase(); }

@@ -219,6 +219,30 @@ export class Hud {
     show();
   }
 
+  private lumiEl: HTMLElement | null = null;
+  /** Menú de conversación con Lumi: no bloquea el juego; 1–6 o clic para elegir, Esc o H para cerrar. */
+  lumiMenu(opts: { icon: string; label: string; fn: () => void }[]) {
+    if (this.lumiEl) { this.closeLumiMenu(); return; }
+    const es = i18n.lang === 'es';
+    const close = () => this.closeLumiMenu();
+    const el = h('div', { id: 'lumimenu', role: 'menu', 'aria-label': 'Lumi' },
+      h('div', { class: 'lm-head' }, h('span', { class: 'lm-orb' }), h('div', null, h('b', null, 'LUMI'), h('span', null, es ? '¿En qué te ayudo?' : 'How can I help?')),
+        h('button', { class: 'lm-x', 'aria-label': es ? 'Cerrar' : 'Close', on: { click: close } }, '✕')),
+      h('div', { class: 'lm-opts' }, ...opts.map((o, i) => h('button', { class: 'lm-opt', role: 'menuitem', style: `animation-delay:${i * 45}ms`, on: { click: (e: Event) => { e.stopPropagation(); close(); o.fn(); } } },
+        h('span', { class: 'lm-ico' }, o.icon), h('span', null, o.label), this.game.input.usingTouch ? null : h('kbd', null, String(i + 1))))));
+    const onKey = (e: KeyboardEvent) => {
+      if (!el.isConnected) { window.removeEventListener('keydown', onKey, true); return; }
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= opts.length) { e.preventDefault(); e.stopPropagation(); close(); opts[n - 1].fn(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    (el as any)._off = () => window.removeEventListener('keydown', onKey, true);
+    document.getElementById('ui')!.appendChild(el);
+    this.lumiEl = el;
+  }
+  closeLumiMenu() { if (!this.lumiEl) return; (this.lumiEl as any)._off?.(); const el = this.lumiEl; this.lumiEl = null; el.classList.add('out'); setTimeout(() => el.remove(), 180); }
+
   setIntegrity(v: number, show: boolean) {
     // solo se ve cuando importa: hay criaturas y has recibido daño
     this.integEl.classList.toggle('hidden', !show || v >= 99.5);
