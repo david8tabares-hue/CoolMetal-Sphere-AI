@@ -1,0 +1,41 @@
+{
+  "note": "Catálogo de expedientes. Solo las investigaciones con status 'playable' tienen contenido completo y validado internamente. Las demás están planificadas; sus temas son PROPUESTAS que requieren validación curricular con los documentos oficiales del Ministerio de Educación antes de producirse.",
+  "courses": [
+    { "id": "alpha", "code": "ALPHA", "grade": { "es": "1.º BGU", "en": "1st BGU" },
+      "name": { "es": "Los orígenes del conocimiento", "en": "The Origins of Knowledge" },
+      "color": "#F2A33A", "sector": "S02",
+      "skills": ["documentary", "causal", "comparison", "hypothesis"],
+      "missions": [
+        { "id": "A01", "status": "playable", "title": { "es": "El asentamiento desaparecido", "en": "The Vanished Settlement" } },
+        { "id": "A02", "status": "planned", "title": { "es": "El enigma de los primeros agricultores", "en": "The Enigma of the First Farmers" } },
+        { "id": "A03", "status": "planned", "title": { "es": "Las evidencias contradictorias", "en": "Contradictory Evidence" } },
+        { "id": "A04", "status": "planned", "title": { "es": "El origen de las jerarquías", "en": "The Origin of Hierarchies" } },
+        { "id": "A05", "status": "planned", "title": { "es": "La civilización fragmentada", "en": "The Fragmented Civilization" } },
+        { "id": "A06", "status": "planned", "final": true, "title": { "es": "El código del origen", "en": "The Origin Code" } }
+      ] },
+    { "id": "beta", "code": "BETA", "grade": { "es": "2.º BGU", "en": "2nd BGU" },
+      "name": { "es": "El mundo en transformación", "en": "A World in Transformation" },
+      "color": "#3478FF", "sector": "S03",
+      "skills": ["documentary", "perspective", "argument", "contradiction"],
+      "missions": [
+        { "id": "B07", "status": "planned", "title": { "es": "La biblioteca prohibida", "en": "The Forbidden Library" } },
+        { "id": "B08", "status": "planned", "title": { "es": "El poder de las ideas", "en": "The Power of Ideas" } },
+        { "id": "B09", "status": "planned", "title": { "es": "La sociedad dividida", "en": "The Divided Society" } },
+        { "id": "B10", "status": "planned", "title": { "es": "El conflicto de las versiones", "en": "The Conflict of Versions" } },
+        { "id": "B11", "status": "planned", "title": { "es": "La decisión que cambió el mundo", "en": "The Decision That Changed the World" } },
+        { "id": "B12", "status": "planned", "final": true, "title": { "es": "El código de la transformación", "en": "The Transformation Code" } }
+      ] },
+    { "id": "omega", "code": "OMEGA", "grade": { "es": "3.º BGU", "en": "3rd BGU" },
+      "name": { "es": "El legado de las decisiones", "en": "The Legacy of Decisions" },
+      "color": "#9B6BFF", "sector": "S04",
+      "skills": ["perspective", "continuity", "causal", "argument"],
+      "missions": [
+        { "id": "O13", "status": "planned", "title": { "es": "La memoria de los Andes", "en": "The Memory of the Andes" } },
+        { "id": "O14", "status": "planned", "title": { "es": "Los archivos de la conquista", "en": "The Conquest Archives" } },
+        { "id": "O15", "status": "planned", "title": { "es": "Una sociedad, dos perspectivas", "en": "One Society, Two Perspectives" } },
+        { "id": "O16", "status": "planned", "title": { "es": "Independencia y continuidad", "en": "Independence and Continuity" } },
+        { "id": "O17", "status": "planned", "title": { "es": "Las decisiones de una nación", "en": "A Nation's Decisions" } },
+        { "id": "O18", "status": "planned", "final": true, "title": { "es": "El código del legado", "en": "The Legacy Code" } }
+      ] }
+  ]
+}
