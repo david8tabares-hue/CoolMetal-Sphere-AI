@@ -79,15 +79,30 @@ try {
     await G(id => { const g = window.__game; const e = g.mission.evidences.find(x => x.def.id === id); g.player.setPosition(e.pos.x + 3, e.pos.z + 3); }, id);
     await p.waitForTimeout(200); await p.keyboard.press('KeyQ'); await p.waitForTimeout(1100); await advanceDialog();
   };
+  /** Puerta de razonamiento al final de cada nivel: hay que acertar para avanzar. */
+  const gate = async () => {
+    await p.waitForTimeout(2200); await advanceDialog();
+    if (!(await p.$('.challenge .opt'))) await p.keyboard.press('KeyE');
+    await p.waitForSelector('.challenge .opt', { timeout: 6000 });
+    const qid = (await p.textContent('.modal .panel')).match(/A01-Q\d\d/)?.[0];
+    const correct = await G(id => { const q = window.__game.questions.byId(id); return q.es.options[q.answer]; }, qid);
+    await p.locator('.challenge .opt:not([disabled])', { hasText: correct }).first().click();
+    await p.click('.challenge .btn.primary'); await p.waitForTimeout(200);
+    await p.click('.challenge .btn.primary'); await p.waitForTimeout(400);
+    await advanceDialog();
+  };
   const hiddenEarly = await G(() => window.__game.mission.evidences.filter(e => ['E1', 'E2', 'E4'].includes(e.def.id) && e.visible).length);
   if (hiddenEarly) fail('pistas de niveles futuros visibles en el nivel 2'); else log('pistas futuras ocultas OK');
   await talk('quishpe'); await advanceDialog(); log('nivel', await level());
   await talk('mateo');
-  await collect('E3'); await collect('E6'); log('nivel', await level());
-  await collect('E1'); await collect('E2');
-  await talk('valeria'); await scan('E7'); await collect('E7');
-  await talk('cevallos'); await collect('E4');
-  await scan('E5'); await collect('E5');
+  await collect('E3'); await collect('E6');
+  const lockedLv = await level(); if (!lockedLv?.includes('NIVEL 2')) fail('se avanzó sin la puerta de razonamiento: ' + lockedLv);
+  await gate(); log('nivel', await level());
+  await collect('E1'); await gate(); await collect('E2'); await gate();
+  await talk('valeria'); await scan('E7'); await collect('E7'); await gate();
+  await talk('cevallos'); await collect('E4'); await gate();
+  await scan('E5'); await collect('E5'); await gate();
+  const gates = await G(() => window.__game.mission.prog.gates || []); if (gates.length !== 6) fail('puertas superadas: ' + gates); else log('puertas de razonamiento OK', gates.join(','));
   const revealed = await G(() => window.__game.mission.prog.revealed);
   if (revealed.length !== 2) fail('el escáner no reveló E5 y E7: ' + revealed); else log('escáner OK', revealed);
   await shot('03-scan');
@@ -119,6 +134,7 @@ try {
   await p.waitForTimeout(1500);
   if (!(await G(() => window.__game.mission.prog.boardSolved))) fail('tablero no resuelto: ' + (await p.textContent('.side')) + JSON.stringify(await G(() => [window.__game.mission.prog.links, window.__game.mission.prog.flagged]))); else log('tablero OK');
   await advanceDialog();
+  await gate();
 
   // Desafío: responder (primero una respuesta incorrecta para probar la ayuda)
   await p.waitForSelector('.challenge .opt', { timeout: 15000 });

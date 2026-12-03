@@ -214,3 +214,11 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
 - Vista más plana: sin sombras proyectadas de edificios, domos y árboles; techos de un solo color.
 - Mateo espera junto a las canchas (escena del nivel 2).
 - El service worker revalida siempre con el servidor (evita ver versiones viejas en caché).
+
+## Cambio de versión 0.12 → 0.13 — puertas de razonamiento
+
+- Los niveles 2 a 8 terminan con una **Puerta de razonamiento**: una pregunta del banco A01 (no se inventó contenido nuevo) que hay que **acertar a la primera** para pasar al siguiente nivel.
+- Si se falla, se muestra por qué cada opción no es correcta, una pista de Lumi y una **pregunta equivalente**; si se acierta esa, la puerta se abre. Si se cierra sin responder, E/«Usar» o la barra superior la vuelven a abrir con otra pregunta.
+- Preguntas iniciales por nivel: L2 A01-Q01 · L3 Q02 · L4 Q03 · L5 Q05 · L6 Q07 · L7 Q08 · L8 Q10 (las ya vistas se sustituyen por otras no vistas del banco). El nivel 9 sigue siendo el desafío final de NULL con las preguntas restantes.
+- Las respuestas de las puertas se guardan en `gateAnswers` y alimentan el perfil de destrezas.
+- Verificado: E2E con las 7 puertas (incluido un fallo seguido de la equivalente), recorrido de niveles sin errores, modo concurso OK, Vitest 23/23.

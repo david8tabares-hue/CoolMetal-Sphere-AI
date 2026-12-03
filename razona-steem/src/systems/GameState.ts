@@ -26,6 +26,9 @@ export interface MissionProgress {
   talked?: string[];
   /** Último nivel cuya pantalla de inicio ya se mostró. */
   levelShown?: number;
+  /** Puertas de razonamiento superadas (L2…L8) y sus respuestas. */
+  gates?: string[];
+  gateAnswers?: AnswerRecord[];
 }
 export interface Appearance { skin: number; hair: number; hairColor: number; jacket: number; accent: number; accessory: number }
 

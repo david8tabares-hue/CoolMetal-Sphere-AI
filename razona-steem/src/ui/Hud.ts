@@ -96,7 +96,7 @@ export class Hud {
 
   private barAction() {
     const m = this.game.mission; if (!m) return;
-    if (this.game.levelsOn && !m.prog.completed) { const k = currentTask(this.game)?.task?.kind; if (k === 'board') this.game.openBoard(); else if (k === 'challenge' && m.prog.phase === 7) this.game.startChallenge(); else this.game.lumiHelp(); return; }
+    if (this.game.levelsOn && !m.prog.completed) { const k = currentTask(this.game)?.task?.kind; if (k === 'board') this.game.openBoard(); else if (k === 'quiz') this.game.openGate(); else if (k === 'challenge' && m.prog.phase === 7) this.game.startChallenge(); else this.game.lumiHelp(); return; }
     if (m.prog.phase === 5 || m.prog.phase === 6) this.game.openBoard();
     else if (m.prog.phase === 7 && !m.prog.completed) this.game.startChallenge();
   }
@@ -139,6 +139,7 @@ export class Hud {
         else if (tk.kind === 'reveal') keys = [[S, es ? 'escanear' : 'scan']];
         else if (tk.kind === 'board') keys = [[touch ? (es ? 'Tablero' : 'Board') : keyLabel(k.board), es ? 'abrir tablero' : 'open board']];
         else if (tk.kind === 'talk') keys = [[I, es ? 'hablar' : 'talk']];
+        else if (tk.kind === 'quiz') keys = [[I, es ? 'responder' : 'answer']];
         else if (tk.kind === 'go') keys = [['➜', es ? 'sigue a Lumi' : 'follow Lumi']];
         else keys = [[I, tk.kind === 'collect' ? (es ? 'examinar' : 'examine') : (es ? 'abrir' : 'open')]];
         if (tk.kind === 'flags') prog = `${g.reportFlags()}/3`;

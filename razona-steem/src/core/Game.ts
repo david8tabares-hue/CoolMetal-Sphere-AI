@@ -92,7 +92,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.12.0';
+  version = '0.13.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -307,6 +307,41 @@ export class Game {
     }
   }
   private edgeT = -10;
+  private gateAsked = new Set<string>();
+  private gateWait = 0;
+  /** Puerta de razonamiento del nivel: pregunta del banco que hay que acertar para avanzar. */
+  openGate() {
+    const m = this.mission; if (!m || !this.levelsOn) return false;
+    const ct = currentTask(this); const tk = ct?.task; if (!tk || tk.kind !== 'quiz') return false;
+    const prog = m.prog, es = i18n.lang === 'es';
+    this.gateAsked.add(tk.ref!);
+    for (const a of prog.gateAnswers ?? []) this.seenQuestions.add(a.qid);
+    const forced = tk.qid && !this.seenQuestions.has(tk.qid) ? [tk.qid] : undefined;
+    this.player.play('look', 1.2); this.lumi.setMood('show', 1.5);
+    this.setModal(runChallenge(this.questions, {
+      title: es ? `Puerta de razonamiento · Nivel ${ct!.level.n}` : `Reasoning gate · Level ${ct!.level.n}`,
+      pool: this.questions.bank(m.def.challenge.bank), count: 1,
+      skills: this.state.skills, helped: this.state.helpedSkills, seen: this.seenQuestions, context: 'mission', forced,
+      onAnswer: rec => { (prog.gateAnswers ??= []).push(rec); this.state.rewards.points += rec.firstCorrect ? 30 : 5; this.persist(); },
+      onHint: () => { prog.hintsUsed++; this.audio.click(); },
+      onFeedbackSound: ok => (ok ? this.audio.success() : this.audio.error()),
+      onDone: recs => {
+        this.clearModal();
+        if (recs.some(r => r.firstCorrect)) {
+          (prog.gates ??= []).push(tk.ref!); this.persist();
+          this.player.play('cheer', 1.2); this.lumi.setMood('happy', 1.6); this.ambient.confetti(this.player.pos.x, this.player.pos.z, 3, 40);
+          this.lumi.say(es ? '¡Razonaste muy bien! La puerta se abre: ¡al siguiente nivel!' : 'Great reasoning! The gate opens: on to the next level!', 3);
+        } else {
+          this.lumi.setMood('sad', 1.5);
+          this.say(recs.length
+            ? [es ? 'Casi. Para pasar de nivel tienes que acertar A LA PRIMERA.' : 'Almost. To move on you must get it right on the FIRST try.',
+               es ? 'Vuelve a leer la evidencia: ¿qué permite afirmar y qué NO? Cuando estés listo, pulsa E (o «Usar») y te pondré otra pregunta parecida.' : 'Re-read the evidence: what does it allow you to claim, and what NOT? When ready, press E (or «Use») and I will give you a similar question.']
+            : [es ? 'La puerta sigue cerrada. Pulsa E (o «Usar») cuando quieras responder.' : 'The gate is still closed. Press E (or «Use») when you want to answer.']);
+        }
+      },
+    }));
+    return true;
+  }
   /** Oscurece todo lo que está fuera de la escena del nivel. */
   private drawSceneMask(ctx: CanvasRenderingContext2D) {
     const sc = this.scene; if (!sc || !this.levelsOn || this.mode !== 'play') return;
@@ -326,6 +361,11 @@ export class Game {
     if (li >= LEVELS.length) this.scene = null;
     else if ((m.prog.levelShown ?? -1) >= li && this.scene?.li !== li && !blocked) this.enterScene(li, false); // partida reanudada
     if (li >= LEVELS.length || blocked || this.mode !== 'play' || document.getElementById('dialog')) return;
+    const ctq = currentTask(this)?.task;
+    if (ctq?.kind === 'quiz' && !this.gateAsked.has(ctq.ref!)) {
+      if ((this.gateWait += 1 / 60) > 1.6) { this.gateWait = 0; const es = i18n.lang === 'es'; this.say([es ? '¡Tareas del lugar completas! Antes de pasar, la PUERTA DE RAZONAMIENTO: responde bien una pregunta usando la evidencia.' : 'Place tasks complete! Before moving on, the REASONING GATE: answer a question correctly using the evidence.'], () => this.openGate()); this.gateAsked.add(ctq.ref!); }
+      return;
+    }
     const shown = m.prog.levelShown ?? -1;
     if (li > shown) {
       m.prog.levelShown = li; this.persist();
@@ -366,7 +406,7 @@ export class Game {
 
     this.nearest = this.findInteractable();
     if (!blocked) {
-      if (this.input.pressed('interact') && this.nearest) this.interact(this.nearest);
+      if (this.input.pressed('interact')) { const quiz = this.levelsOn && currentTask(this)?.task?.kind === 'quiz'; if (quiz && (!this.nearest || this.nearest.kind !== 'npc')) this.openGate(); else if (this.nearest) this.interact(this.nearest); }
       if (this.input.pressed('scan')) this.useScanner();
       if (this.input.pressed('board')) this.openBoard();
       if (this.input.pressed('map')) this.openMap();
@@ -584,6 +624,7 @@ export class Game {
         if (k === 'reveal') lines.push(es ? `Ve al círculo punteado con «?» y pulsa ${Q} (escáner) dentro de él.` : `Go to the dotted circle with «?» and press ${Q} (scanner) inside it.`);
         if (k === 'flags') lines.push(es ? `Abre el Informe ARCH-7 con ${E}. Toca cada frase que ninguna pista respalde y pulsa «⚠ Contradicción». Llevas ${this.reportFlags()} de 3.` : `Open the ARCH-7 report with ${E}. Tap each sentence no clue supports and press «⚠ Contradiction». You have ${this.reportFlags()} of 3.`);
         if (k === 'board') lines.push(es ? `Abre el tablero con ${TAB}: toca una pista, luego una hipótesis y elige la relación. Cuando todo esté en verde, pulsa «Comprobar».` : `Open the board with ${TAB}: tap a clue, then a hypothesis, and choose the relation. When everything is green, press «Check».`);
+        if (k === 'quiz') lines.push(es ? `Pulsa ${E}: te haré una pregunta de razonamiento. Lee el contexto y la evidencia y elige la conclusión que MEJOR respaldan. Para pasar de nivel hay que acertar a la primera (si fallas, te pongo otra parecida).` : `Press ${E}: I'll ask you a reasoning question. Read the context and evidence and pick the conclusion they BEST support. To move on you must get it right first time (if you miss, you get a similar one).`);
         if (k === 'challenge') lines.push(es ? `Vuelve al Informe ARCH-7 y pulsa ${E} para empezar. No hay límite de tiempo.` : `Go back to the ARCH-7 report and press ${E} to start. There is no time limit.`);
       }
       else if (p.completed) lines = [es ? '¡Investigación completa! Puedes recorrer la aldea reconstruida, hablar con todos o entrenar en el Centro de Entrenamiento.' : 'Investigation complete! Walk through the rebuilt village, talk to everyone or train at the Training Centre.'];
