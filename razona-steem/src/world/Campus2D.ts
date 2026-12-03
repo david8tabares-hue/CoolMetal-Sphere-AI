@@ -199,7 +199,7 @@ export class Campus2D {
     this.entities.push({
       x: cx, z: maxZ - 0.5, r: Math.max(W, D) / 2 + 2,
       draw: (ctx, _t, v) => {
-        if (v.P.shadows) { ctx.fillStyle = C.shadow; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x + 1.4, p.z + 1) : ctx.moveTo(p.x + 1.4, p.z + 1))); ctx.closePath(); ctx.fill(); }
+        void v; // vista plana: sin sombras proyectadas
         // paredes que miran al sur/este/oeste (visibles)
         for (let i = 0; i < 4; i++) {
           const p1 = pts[i], p2 = pts[(i + 1) % 4];
@@ -247,7 +247,7 @@ export class Campus2D {
             const lit = i === (longX ? 1 : 0);
             const rg = ctx.createLinearGradient(hp[0].x, hp[0].z, hp[2].x, hp[2].z);
             rg.addColorStop(0, lit ? roofCol : roofDark); rg.addColorStop(1, lit ? roofDark : roofCol);
-            ink(ctx, lit ? rg : roofDark);
+            void rg; void lit; ink(ctx, roofCol); // techo plano de un solo color (mapa)
           });
           // tejas (líneas)
           ctx.strokeStyle = 'rgba(35,29,58,0.18)'; lw(ctx, 1.5);
@@ -323,7 +323,7 @@ export class Campus2D {
     this.entities.push({
       x: c.x, z: c.z - R, r: R + 3,
       draw: (ctx, _t, v) => {
-        if (v.P.shadows) shadow(ctx, c.x + 0.8, c.z + 0.8, R * 1.02, R * 1.02);
+        void v; // vista plana: sin sombras proyectadas
         if (d.sides) {
           const n = d.sides, wallH = 2.4;
           const ring0 = Array.from({ length: n }, (_, i) => ({ x: c.x + Math.cos(i * 2 * Math.PI / n + 0.3) * R, z: c.z + Math.sin(i * 2 * Math.PI / n + 0.3) * R }));
@@ -401,7 +401,7 @@ export class Campus2D {
       this.entities.push({
         x: w.x, z: w.z, r: R + 2, tree: { R, cz: w.z - (hTop + R * 0.5) * K, phase: wob },
         draw: (ctx, t, v) => {
-          if (v.P.shadows) shadow(ctx, w.x + 0.8, w.z + 0.2, R * 0.95, R * 0.55);
+          void v; // vista plana: sin sombras proyectadas
           ctx.beginPath(); ctx.moveTo(w.x - 0.3 * sc, w.z); ctx.lineTo(w.x + 0.3 * sc, w.z); ctx.lineTo(w.x + 0.22 * sc, w.z - hTop * K); ctx.lineTo(w.x - 0.22 * sc, w.z - hTop * K); ctx.closePath(); ink(ctx, C.trunk);
           const cz = w.z - (hTop + R * 0.5) * K, sway = 0; void t;
           ctx.beginPath();
@@ -411,7 +411,6 @@ export class Campus2D {
           blob(w.x + sway, cz - R * 0.35, R * 0.7);
           ctx.strokeStyle = INK; lw(ctx, 6); ctx.stroke();
           ctx.fillStyle = i % 3 === 0 ? C.leafDark : C.leaf; ctx.fill();
-          ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.beginPath(); ctx.arc(w.x + R * 0.45 + sway, cz + R * 0.3, R * 0.45, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = C.leafLight; ctx.beginPath(); ctx.arc(w.x - R * 0.2 + sway, cz - R * 0.5, R * 0.32, 0, Math.PI * 2); ctx.fill();
         },
       });
@@ -446,7 +445,7 @@ export class Campus2D {
       const w = toWorld(k.cx, k.cy), S = m(k.size) * 0.45;
       for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.collision.add({ type: 'circle', x: w.x + dx * S, z: w.z + dz * S, r: 0.15 });
       this.entities.push({ x: w.x, z: w.z + S, r: S + 3, draw: (ctx, _t, v) => {
-        if (v.P.shadows) shadow(ctx, w.x + 0.6, w.z + 0.4, S * 1.1, S * 0.7);
+        void v; // vista plana: sin sombras proyectadas
         for (const dx of [-1, 1]) { ctx.beginPath(); ctx.rect(w.x + dx * S - 0.08, w.z + S - 2.6 * K, 0.16, 2.6 * K); ink(ctx, '#4b4570', undefined, 2); }
         const top = w.z - 2.6 * K;
         ctx.beginPath(); ctx.moveTo(w.x - S * 1.3, top + S * 0.9); ctx.lineTo(w.x + S * 1.3, top + S * 0.9); ctx.lineTo(w.x + S * 0.2, top - 1.2 * K); ctx.lineTo(w.x - S * 0.2, top - 1.2 * K); ctx.closePath(); ink(ctx, '#ffd54a');

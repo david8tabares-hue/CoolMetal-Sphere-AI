@@ -75,6 +75,16 @@ export function currentTask(g: Game): { level: Level; li: number; task: Task | n
   return { level, li, task: ti >= 0 ? level.tasks[ti] : null, ti, done: level.tasks.filter(t => taskDone(g, t)).length };
 }
 
+/** Escena del nivel: zona circular que contiene todas sus tareas (el resto del colegio queda oscuro). */
+export function levelScene(g: Game, li: number): { x: number; z: number; r: number } | null {
+  const lv = LEVELS[li]; if (!lv) return null;
+  const pts = lv.tasks.map(t => taskTarget(g, t.kind === 'board' ? { kind: 'flags', text: t.text } : t)).filter((p): p is V2 => !!p);
+  if (!pts.length) return null;
+  const x = pts.reduce((a, p) => a + p.x, 0) / pts.length, z = pts.reduce((a, p) => a + p.z, 0) / pts.length;
+  const r = Math.max(20, ...pts.map(p => Math.hypot(p.x - x, p.z - z) + 12));
+  return { x, z, r };
+}
+
 export function taskTarget(g: Game, task: Task): V2 | null {
   const m = g.mission; if (!m) return null;
   if (task.kind === 'talk') return g.npcs?.list.find(n => n.def.id === task.ref)?.pos ?? null;

@@ -206,3 +206,11 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
 - La barra superior muestra «NIVEL n/9 · título», la tarea actual y el progreso del nivel; la flecha, Lumi y la ayuda (H) siguen la tarea actual. Hablar con los personajes cuenta como tarea.
 - El modo concurso (showcase) conserva su recorrido compacto sin niveles.
 - Verificado: Vitest 23/23, E2E completo por niveles (`tests/e2e/smoke.mjs`), recorrido de los 9 niveles en escritorio e iPhone sin errores de consola, modo concurso OK.
+
+## Cambio de versión 0.11 → 0.12 — cada nivel es una escena cerrada
+
+- Cada nivel es una **escena**: solo se ve y se recorre el lugar del nivel (el resto del colegio queda oscuro tras un borde punteado). Al pulsar «¡Vamos!» el jugador aparece en la escena siguiente.
+- No se puede salir de la escena ni usar el viaje rápido hasta terminar las tareas del nivel.
+- Vista más plana: sin sombras proyectadas de edificios, domos y árboles; techos de un solo color.
+- Mateo espera junto a las canchas (escena del nivel 2).
+- El service worker revalida siempre con el servidor (evita ver versiones viejas en caché).

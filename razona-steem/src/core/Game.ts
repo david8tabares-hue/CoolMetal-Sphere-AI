@@ -24,7 +24,7 @@ import { newGameState, newMissionProgress, type GameState, type MissionProgress 
 import { MissionRuntime } from '../systems/MissionRuntime';
 import type { Lang, Loc, MissionDef } from '../systems/types';
 import { Hud, CHAPTERS } from '../ui/Hud';
-import { CLUE_LEVEL, LEVELS, currentTask, levelIndex, taskTarget } from '../systems/Levels';
+import { CLUE_LEVEL, LEVELS, currentTask, levelIndex, levelScene, taskTarget } from '../systems/Levels';
 import { openLevelCard } from '../ui/LevelCard';
 import { openEvidencePanel } from '../ui/EvidencePanel';
 import { openBoard } from '../ui/Board';
@@ -92,7 +92,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.11.0';
+  version = '0.12.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -153,7 +153,7 @@ export class Game {
         quishpe: { x: ops.x + 2.4, z: ops.z - 0.6 },
         cevallos: { x: arch.x - 2.6, z: arch.z + 0.6 },
         valeria: { x: trn.x - 2.6, z: trn.z + 3 },
-        mateo: { x: sp.x + (an.x - sp.x) * 0.3 + 2.5, z: sp.z + (an.z - sp.z) * 0.3 },
+        mateo: { x: an.x - 7, z: an.z + 9 },
         luis: { x: sp.x + 5, z: sp.z + 4 },
       });
     }
@@ -244,6 +244,7 @@ export class Game {
     if (this.mode === 'play') for (const m of this.mobs.list) lights.push({ x: m.x, z: m.z, h: m.kind === 'brute' ? 2 : 1.4, color: '#ff2d55', r: m.kind === 'brute' ? 3.6 : 2.2, pulse: 2, a: 0.65 });
     if (this.player.action === 'scan') lights.push({ x: this.player.pos.x, z: this.player.pos.z, h: 1.4, color: '#00E5FF', r: 4, a: 0.8 });
     if (v.profile !== 'performance') drawLights(ctx, v, lights, tt, 1);
+    this.drawSceneMask(ctx);
     if (this.mode === 'map') this.mapView.drawWorld(ctx);
     // etiqueta de la reconstrucción (pantalla)
     v.screenTransform();
@@ -280,11 +281,50 @@ export class Game {
   /** Modo historia por niveles (no en el modo concurso). */
   get levelsOn() { return !!this.mission && !this.showcase; }
   private lastLevel = -1;
+  /** Escena activa: solo se ve y se recorre el lugar del nivel actual. */
+  scene: { x: number; z: number; r: number; li: number } | null = null;
+  enterScene(li: number, teleport = true) {
+    const sc = levelScene(this, li); if (!sc) { this.scene = null; return; }
+    this.scene = { ...sc, li };
+    const p = this.player.pos;
+    if (teleport || Math.hypot(p.x - sc.x, p.z - sc.z) > sc.r - 1) {
+      const e = this.campus.collision.nearestFree(sc.x, sc.z + sc.r * 0.6, 0.5, 12) ?? this.campus.collision.nearestFree(sc.x, sc.z, 0.5, 20) ?? sc;
+      this.fadeIn();
+      this.player.setPosition(e.x, e.z, Math.PI);
+      this.v.cam.x = e.x; this.v.cam.z = e.z;
+      this.lumi.x = e.x - 1; this.lumi.z = e.z - 0.5;
+      this.ambient.ring(e.x, e.z, '#00E5FF'); this.ambient.sparks(e.x, e.z, 1, '#00E5FF', 16);
+    }
+  }
+  /** Mantiene al jugador dentro de la escena del nivel. */
+  private confineToScene() {
+    const sc = this.scene; if (!sc || !this.levelsOn) return;
+    const p = this.player.pos, dx = p.x - sc.x, dz = p.z - sc.z, d = Math.hypot(dx, dz), lim = sc.r - 1.2;
+    if (d > lim) {
+      const k = lim / d, nx = sc.x + dx * k, nz = sc.z + dz * k;
+      const q = this.campus.collision.resolve(nx, nz, 0.4); this.player.setPosition(q.x, q.z, this.player.facing);
+      if (this.elapsed - this.edgeT > 4) { this.edgeT = this.elapsed; this.lumi.say(i18n.lang === 'es' ? 'Ese es el borde de esta escena. Termina las tareas del nivel para pasar al siguiente lugar.' : 'That is the edge of this scene. Finish this level’s tasks to move on to the next place.', 3); }
+    }
+  }
+  private edgeT = -10;
+  /** Oscurece todo lo que está fuera de la escena del nivel. */
+  private drawSceneMask(ctx: CanvasRenderingContext2D) {
+    const sc = this.scene; if (!sc || !this.levelsOn || this.mode !== 'play') return;
+    const vis = this.v.visible(40);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(vis.x0, vis.z0, vis.x1 - vis.x0, vis.z1 - vis.z0); ctx.arc(sc.x, sc.z, sc.r, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(10,14,30,0.86)'; ctx.fill('evenodd');
+    ctx.strokeStyle = 'rgba(0,229,255,0.85)'; ctx.lineWidth = 4 * T.px; ctx.setLineDash([1.2, 0.8]); ctx.lineDashOffset = -this.elapsed;
+    ctx.beginPath(); ctx.arc(sc.x, sc.z, sc.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
   /** Detecta el paso de nivel: actualiza qué pistas se ven y muestra la pantalla entre niveles. */
   private levelTick(blocked: boolean) {
     const m = this.mission; if (!m || !this.levelsOn) return;
     const li = levelIndex(this);
     if (li !== this.lastLevel) { this.lastLevel = li; m.syncVisibility(); }
+    if (li >= LEVELS.length) this.scene = null;
+    else if ((m.prog.levelShown ?? -1) >= li && this.scene?.li !== li && !blocked) this.enterScene(li, false); // partida reanudada
     if (li >= LEVELS.length || blocked || this.mode !== 'play' || document.getElementById('dialog')) return;
     const shown = m.prog.levelShown ?? -1;
     if (li > shown) {
@@ -292,6 +332,7 @@ export class Game {
       if (li > 0) { this.player.play('cheer', 1.2); this.lumi.setMood('trick', 2); this.ambient.confetti(this.player.pos.x, this.player.pos.z, 4, 50); }
       this.setModal(openLevelCard(this, li, li > 0 && shown >= 0, () => {
         this.clearModal();
+        this.enterScene(li, li > 0);
         if (li === 0) setTimeout(() => this.lumiIntro(), 500);
         else if (LEVELS[li].tasks[0].kind === 'challenge' && m.prog.phase === 7 && !m.prog.completed) this.startChallenge();
         else { const tg = this.objectiveTarget(); if (tg) { this.lumi.setMood('point', 2); this.lumi.lookAt(tg, 3); } }
@@ -317,6 +358,7 @@ export class Game {
     const jump = !blocked && this.input.pressed('jump');
     const crouchTap = !blocked && this.input.pressed('crouch');
     this.player.update(dt, mv, run, jump, this.input.held('crouch'), crouchTap, this.campus.collision, blocked);
+    this.confineToScene();
     if (jump) { this.audio.jump(); this.ambient.dust(this.player.pos.x, this.player.pos.z + 0.1, 5); if (this.lumi.mood === 'idle') this.lumi.setMood('happy', 0.5); }
     this.followCamera(dt);
     this.state.stats.playTimeMs += dt * 1000;
@@ -958,6 +1000,7 @@ export class Game {
   }
 
   fastTravel(id: SectorId) {
+    if (this.levelsOn && this.scene) { this.toast(i18n.lang === 'es' ? 'Modo niveles: avanzas escena por escena. Termina las tareas de este nivel.' : 'Level mode: you move scene by scene. Finish this level’s tasks.', 'warn'); return false; }
     const s = SECTORS.find(x => x.id === id)!;
     if (s.lockedUntil && this.state.rewards.codes.length < 3) { this.toast(t('nullLocked'), 'warn'); return false; }
     const w = toWorld(s.cx, s.cy);
