@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.7.0 — historia por capítulos en orden cronológico e interfaz mínima. Primera investigación completamente jugable.**
+> **Versión 0.8.0 — combate claro contra las criaturas NULL, personajes secundarios con diálogos por capítulo y más animaciones. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
@@ -62,8 +62,26 @@ personalización están en el menú de pausa (**Esc**) para no estorbar al jugar
 
 ### Criaturas NULL
 Distorsiones que representan información falsa: patrullan la zona de la anomalía, te persiguen y te
-restan **integridad**. Purifícalas con el escáner (**Q**). Si tu integridad llega a cero vuelves a un
-punto seguro sin perder pistas. Pueden ponerse en modo pasivo o desactivarse en Configuración.
+restan **integridad**. Purifícalas con el escáner (**Q** o botón «Escáner»):
+- La **onda** alcanza todo lo que esté dentro del círculo punteado cian (8 m) que aparece a tu alrededor cuando hay criaturas cerca.
+- Si no hay ninguna dentro, el escáner lanza un **rayo automático** a la más cercana (hasta 15 m), marcada con corchetes.
+- La recarga (0,55 s) se ve como un arco bajo tu personaje; si pulsas antes, la pulsación se guarda y se dispara sola.
+- Antes de embestir, la criatura se encoge y aparece un **círculo rojo con flecha**: es el momento de pulsar Q o apartarse.
+  Tras embestir o recibir un impacto queda **aturdida** (estrellas) unos instantes.
+- El **coloso** necesita tres impactos (barra siempre visible).
+
+Si tu integridad llega a cero vuelves a un punto seguro sin perder pistas. Pueden ponerse en modo pasivo o desactivarse en Configuración.
+
+### Personajes del colegio
+Cinco personajes con nombre, cada uno en su lugar y con su animación, que se giran hacia ti y cuentan algo
+distinto en cada capítulo (un «!» naranja indica que tienen algo nuevo). Acércate y pulsa **E**:
+- **Dra. Elena Quishpe**, directora de HISTORY PROTOCOL (Central de Operaciones): la misión y qué hacer.
+- **Mateo Andrade**, técnico del escáner (camino a las canchas): trucos contra las criaturas.
+- **Prof. Andrés Cevallos**, profesor de Historia (Archivo Histórico): cómo razona un historiador.
+- **Valeria Ortiz**, club de debate (Centro de Entrenamiento): cómo detectar afirmaciones exageradas.
+- **Don Luis**, conserje (patio de entrada): la mirada de la comunidad.
+
+Sus consejos son de razonamiento, nunca dan las respuestas.
 
 ### Ayudas para jugar sin perderse
 - Pantalla **«Cómo se juega»** (4 pasos) al empezar; se puede volver a ver desde **Esc**.

@@ -10,7 +10,7 @@ import type { View } from '../render/View';
 import type { Appearance } from '../systems/GameState';
 
 interface Walker { route: Vec2[]; seg: number; t: number; dir: 1 | -1; speed: number; ap: Appearance; pause: number; phase: number; pos: Vec2; facing: number; chat: number }
-interface Particle { x: number; z: number; h: number; vx: number; vz: number; vh: number; life: number; max: number; kind: 'dust' | 'spark' | 'leaf' | 'text' | 'ring'; color: string; size: number; text?: string; rot?: number }
+interface Particle { x: number; z: number; h: number; vx: number; vz: number; vh: number; life: number; max: number; kind: 'dust' | 'spark' | 'leaf' | 'text' | 'ring' | 'bolt' | 'burst'; color: string; size: number; text?: string; rot?: number; x2?: number; z2?: number; h2?: number }
 
 export class Ambient {
   walkers: Walker[] = [];
@@ -38,7 +38,7 @@ export class Ambient {
     if (!this.enabled()) return [];
     return this.walkers.map(w => ({
       x: w.pos.x, z: w.pos.z, r: 2, draw: (ctx: CanvasRenderingContext2D, t: number) => {
-        drawCharacter(ctx, w.pos.x, w.pos.z, { ap: w.ap, dir: dirOf(w.facing), phase: w.phase, speed: w.pause > 0 ? 0 : w.speed, y: 0, crouch: false, dodge: 0, action: w.chat > 0 ? 'talk' : 'none', actionT: w.chat, t: t + w.phase, scale: 1.35, grounded: true, student: true });
+        drawCharacter(ctx, w.pos.x, w.pos.z, { ap: w.ap, dir: dirOf(w.facing), phase: w.phase, speed: w.pause > 0 ? 0 : w.speed, y: 0, crouch: false, dodge: 0, action: w.chat > 0 ? 'wave' : 'none', actionT: w.chat, t: t + w.phase, scale: 1.35, grounded: true, student: true });
       },
     }));
   }
@@ -97,7 +97,12 @@ export class Ambient {
     for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 3; this.add({ kind: 'spark', x, z, h, vx: Math.cos(a) * s, vz: Math.sin(a) * s * 0.6, vh: 2 + Math.random() * 3, max: 0.7 + Math.random() * 0.4, color, size: 0.08 + Math.random() * 0.08 }); }
   }
   floatText(x: number, z: number, h: number, text: string, color: string) { this.add({ kind: 'text', x, z, h, vx: 0, vz: 0, vh: 1.2, max: 1.4, color, size: 1, text }); }
-  ring(x: number, z: number, color: string) { this.add({ kind: 'ring', x, z, h: 0, vx: 0, vz: 0, vh: 0, max: 0.6, color, size: 1 }); }
+  /** Anillo en el suelo que se expande hasta `radius` metros (coincide con el alcance real). */
+  ring(x: number, z: number, color: string, radius = 2.6, dur = 0.6) { this.add({ kind: 'ring', x, z, h: 0, vx: 0, vz: 0, vh: 0, max: dur, color, size: radius }); }
+  /** Rayo quebrado entre dos puntos (con altura). */
+  bolt(x: number, z: number, h: number, x2: number, z2: number, h2: number, color = '#7ff3ff') { this.add({ kind: 'bolt', x, z, h, x2, z2, h2, vx: 0, vz: 0, vh: 0, max: 0.28, color, size: Math.random() * 100 }); }
+  /** Destello circular (impacto). */
+  burst(x: number, z: number, h: number, color: string, size = 1) { this.add({ kind: 'burst', x, z, h, vx: 0, vz: 0, vh: 0, max: 0.3, color, size }); }
 
   /** Partículas en unidades de mundo (después de las entidades). */
   drawParticles(ctx: CanvasRenderingContext2D) {
@@ -107,7 +112,22 @@ export class Ambient {
       if (p.kind === 'dust') { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size * (1 + k * 1.5), 0, Math.PI * 2); ctx.fill(); }
       else if (p.kind === 'spark') { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, Math.PI * 2); ctx.fill(); }
       else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.save(); ctx.translate(p.x, y); ctx.rotate(p.rot ?? 0); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, 0.16, 0.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-      else if (p.kind === 'ring') { ctx.strokeStyle = p.color; lw(ctx, 3 * (1 - k) + 0.5); ctx.beginPath(); ctx.ellipse(p.x, p.z, 0.4 + k * 2.2, (0.4 + k * 2.2) * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); }
+      else if (p.kind === 'ring') {
+        const e = 1 - (1 - k) * (1 - k) * (1 - k), r = 0.4 + e * (p.size - 0.4);
+        ctx.globalAlpha = Math.max(0, 1 - k) * 0.22; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.z, r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = Math.max(0, 1 - k); ctx.strokeStyle = p.color; lw(ctx, 5 * (1 - k) + 1); ctx.stroke();
+        if (p.size > 4) { lw(ctx, 2); ctx.globalAlpha *= 0.5; ctx.beginPath(); ctx.arc(p.x, p.z, r * 0.8, 0, Math.PI * 2); ctx.stroke(); }
+      } else if (p.kind === 'bolt') {
+        const x1 = p.x, y1 = p.z - p.h * 0.62, x2 = p.x2!, y2 = p.z2! - p.h2! * 0.62;
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, n = Math.max(4, Math.round(len / 1.2));
+        const path = () => { ctx.beginPath(); ctx.moveTo(x1, y1); for (let i = 1; i < n; i++) { const f = i / n, j = (hash(p.size + i + Math.floor(p.life * 30)) - 0.5) * 0.9; ctx.lineTo(x1 + dx * f + nx * j, y1 + dy * f + ny * j); } ctx.lineTo(x2, y2); };
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        path(); ctx.strokeStyle = p.color; ctx.globalAlpha = (1 - k) * 0.45; ctx.lineWidth = 0.45; ctx.stroke();
+        path(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1 - k; ctx.lineWidth = 0.14; ctx.stroke();
+      } else if (p.kind === 'burst') {
+        ctx.fillStyle = p.color; ctx.globalAlpha = (1 - k) * 0.8; ctx.beginPath(); ctx.arc(p.x, y, p.size * (0.3 + k * 1.2), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.globalAlpha = (1 - k); ctx.beginPath(); ctx.arc(p.x, y, p.size * 0.35 * (1 - k), 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
   }

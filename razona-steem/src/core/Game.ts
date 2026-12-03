@@ -7,7 +7,8 @@ import { Input } from './Input';
 import { Campus2D, type Entity, type Interactable } from '../world/Campus2D';
 import { SECTORS, SPAWN_PX, TREES, toWorld, type SectorId } from '../world/CampusLayout';
 import { Ambient } from '../world/Ambient';
-import { Mobs } from '../world/Mobs';
+import { Npcs } from '../world/Npcs';
+import { Mobs, PULSE_R, ZAP_R } from '../world/Mobs';
 import { DrawCache } from '../render/Cache';
 import { drawLights, type Light } from '../render/Glow';
 import { Player2D } from '../player/Player2D';
@@ -72,6 +73,9 @@ export class Game {
   private moveTime = 0;
   private saveWarnT = -999;
   mobs!: Mobs;
+  npcs!: Npcs;
+  private scanQueued = false;
+  private idleT = 0;
   integrity = 100;
   private invuln = 0;
   private lastHit = -99;
@@ -80,7 +84,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.7.0';
+  version = '0.8.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -101,6 +105,14 @@ export class Game {
       this.ambient.sparks(m.x, m.z, 1.4, '#ff2d55', 18); this.ambient.sparks(m.x, m.z, 1.4, '#00E5FF', 14);
       this.ambient.floatText(m.x, m.z, 0.5, `+${pts} · ${L(msg)}`, '#7ff3ff');
       this.audio.reveal();
+      this.ambient.burst(m.x, m.z, 1.2, '#ffffff', m.kind === 'brute' ? 2.2 : 1.4);
+      this.ambient.ring(m.x, m.z, '#ff2d55', m.kind === 'brute' ? 3 : 2, 0.45);
+      if (m.kind === 'brute') this.player.play('cheer', 1.3);
+    };
+    this.mobs.onDamage = m => {
+      this.ambient.sparks(m.x, m.z, 1.4, '#00E5FF', 12); this.ambient.burst(m.x, m.z, 1.4, '#7ff3ff', 1.6);
+      this.ambient.floatText(m.x, m.z, 1.2, i18n.lang === 'es' ? `¡Impacto! ${m.hp} más` : `Hit! ${m.hp} more`, '#7ff3ff');
+      this.audio.click();
     };
     this.mobs.onNotice = () => { if (this.elapsed - this.noticeT > 4) { this.noticeT = this.elapsed; this.audio.glitch(); } };
     this.ambient = new Ambient(TREES.map(([x, y]) => toWorld(x, y)), () => this.v.P.details || this.v.profile === 'performance');
@@ -125,6 +137,17 @@ export class Game {
     this.iris = { x: sp.x - 1, z: sp.z - 0.5, h: 2.4 };
     this.v.cam.x = sp.x; this.v.cam.z = sp.z;
     this.hud = new Hud(this);
+    {
+      const term = (k: string) => this.campus.interactables.find(i => i.kind === k)!.pos;
+      const an = toWorld(...a01.anomaly.px), ops = term('ops'), arch = term('archive'), trn = term('training');
+      this.npcs = new Npcs(this.campus.collision, {
+        quishpe: { x: ops.x + 2.4, z: ops.z - 0.6 },
+        cevallos: { x: arch.x - 2.6, z: arch.z + 0.6 },
+        valeria: { x: trn.x - 2.6, z: trn.z + 3 },
+        mateo: { x: sp.x + (an.x - sp.x) * 0.3 + 2.5, z: sp.z + (an.z - sp.z) * 0.3 },
+        luis: { x: sp.x + 5, z: sp.z + 4 },
+      });
+    }
     this.mapView = new MapView(this);
     this.campus.setNullUnlocked(this.state.rewards.codes.length >= 3);
     this.bindGlobalKeys();
@@ -151,7 +174,7 @@ export class Game {
       case 'custom': this.updateCustomCamera(dt); break;
       case 'story': this.prologue?.update(dt); break;
     }
-    if (this.mode !== 'loading') this.ambient.update(dt, this.player.pos);
+    if (this.mode !== 'loading') { this.ambient.update(dt, this.player.pos); this.npcs?.update(dt, this.player.pos); }
     this.updateIris(dt);
     this.v.shake = Math.max(0, this.v.shake - dt);
     this.render();
@@ -170,6 +193,7 @@ export class Game {
     this.cache.drawGround(ctx, v, (g, fake) => this.campus.drawGround(g, fake, 0));
     this.campus.drawGroundFx(ctx, tt);
     this.mission?.drawGroundFx(ctx);
+    if (this.mode === 'play') this.drawCombatFx(ctx, tt);
     if (this.clickMark && tt - this.clickMark.t < 0.6) {
       const a = 1 - (tt - this.clickMark.t) / 0.6;
       ctx.strokeStyle = `rgba(0,229,255,${a})`; ctx.lineWidth = 3 * T.px; ctx.beginPath(); ctx.ellipse(this.clickMark.x, this.clickMark.z, 0.6 + (1 - a), 0.45 + (1 - a) * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
@@ -179,6 +203,7 @@ export class Game {
     const pushVis = (list: Entity[]) => { for (const e of list) if (e.x + e.r > vis.x0 && e.x - e.r < vis.x1 && e.z + e.r > vis.z0 && e.z - e.r < vis.z1) ents.push(e); };
     pushVis(this.campus.entities);
     pushVis(this.ambient.entities());
+    if (this.npcs) pushVis(this.npcs.entities(this.hud.chapterIndex()));
     if (this.mode === 'play' || this.mode === 'map') pushVis(this.mobs.entities());
     if (this.mission) pushVis(this.mission.allEntities());
     if (this.intro) pushVis(this.intro.entities());
@@ -276,6 +301,8 @@ export class Game {
     if (!this.hud.moved && Math.hypot(this.player.vel.x, this.player.vel.z) > 1) this.moveTime += dt;
     if (this.moveTime > 0.8) this.hud.moved = true;
     this.updateMobs(dt, blocked);
+    // variedad en reposo: mira su escáner de vez en cuando
+    if (this.player.speed < 0.1 && this.player.action === 'none' && !blocked) { this.idleT += dt; if (this.idleT > 7) { this.idleT = 0; this.player.play('look', 1.6); } } else this.idleT = 0;
     this.missionTick();
     this.hud.update(dt);
     this.hud.updateHint();
@@ -286,6 +313,7 @@ export class Game {
   // ——————————————————— Criaturas NULL ———————————————————
   private updateMobs(dt: number, blocked: boolean) {
     this.invuln = Math.max(0, this.invuln - dt); this.scanCd = Math.max(0, this.scanCd - dt);
+    if (this.scanQueued && this.scanCd <= 0 && !blocked) { this.scanQueued = false; this.useScanner(); }
     const m = this.mission, p = m?.prog;
     this.mobs.mode = this.settings.mobs;
     this.mobs.active = !!(m && p && !p.completed && !p.boardSolved && p.phase >= 2);
@@ -299,6 +327,7 @@ export class Game {
     if (this.showcase) dmg = Math.round(dmg / 2);
     this.integrity = Math.max(this.showcase ? 15 : 0, this.integrity - dmg);
     this.lastHit = this.elapsed; this.invuln = 1.2;
+    this.player.play('hurt', 0.5);
     const dx = this.player.pos.x - from.x, dz = this.player.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.player.vel.x = dx / d * 9; this.player.vel.z = dz / d * 9;
     this.v.shake = this.settings.reduceMotion ? 0 : 0.35;
@@ -313,6 +342,39 @@ export class Game {
       this.mobs.reset(); this.integrity = 100; this.invuln = 2;
       this.say([es ? 'Tu integridad llegó a cero y te devolví a un punto seguro. No perdiste ninguna pista. Usa Q para purificar a las criaturas NULL antes de que te alcancen.' : 'Your integrity hit zero, so I brought you back to a safe point. You lost no clues. Use Q to purify NULL creatures before they reach you.']);
     }
+  }
+
+  /** Alcance del escáner, recarga y criatura objetivo: solo cuando hay criaturas cerca. */
+  private drawCombatFx(ctx: CanvasRenderingContext2D, tt: number) {
+    if (!this.mobs.active || this.settings.mobs === 'off') return;
+    const p = this.player.pos;
+    const near = this.mobs.list.some(m => m.state !== 'dying' && Math.hypot(m.x - p.x, m.z - p.z) < ZAP_R + 3);
+    if (!near) return;
+    const px = T.px;
+    // círculo de alcance de la onda (exactamente PULSE_R)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,229,255,0.45)'; ctx.lineWidth = 2 * px; ctx.setLineDash([10 * px, 8 * px]); ctx.lineDashOffset = -tt * 20 * px;
+    ctx.beginPath(); ctx.arc(p.x, p.z, PULSE_R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    // recarga: arco que se completa bajo el jugador
+    const ready = this.scanCd <= 0;
+    ctx.lineWidth = 4 * px; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(10,14,30,0.35)'; ctx.beginPath(); ctx.arc(p.x, p.z, 0.95, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = ready ? '#00E5FF' : '#7f8aa8';
+    ctx.beginPath(); ctx.arc(p.x, p.z, 0.95, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (ready ? 1 : 1 - this.scanCd / 0.55)); ctx.stroke();
+    // marcadores: dentro de la onda (cian) o el objetivo del rayo (corchetes)
+    const tgt = this.mobs.nearest(p.x, p.z);
+    for (const m of this.mobs.list) {
+      if (m.state === 'dying' || m.state === 'spawn') continue;
+      const d = Math.hypot(m.x - p.x, m.z - p.z);
+      const R = m.kind === 'brute' ? 1.3 : 0.9;
+      if (m.state === 'windup' || m.state === 'lunge') continue; // el aviso rojo manda
+      if (d <= PULSE_R) { ctx.strokeStyle = 'rgba(0,229,255,0.85)'; ctx.lineWidth = 3 * px; ctx.beginPath(); ctx.arc(m.x, m.z, R, 0, Math.PI * 2); ctx.stroke(); }
+      else if (m === tgt) {
+        const r = R + 0.3 + Math.sin(tt * 8) * 0.1; ctx.strokeStyle = '#7ff3ff'; ctx.lineWidth = 3 * px;
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4 + tt; ctx.beginPath(); ctx.arc(m.x, m.z, r, a - 0.35, a + 0.35); ctx.stroke(); }
+      }
+    }
+    ctx.restore();
   }
 
   /** Punto al que debe ir el jugador ahora mismo (o null si la siguiente acción no es caminar). */
@@ -389,7 +451,7 @@ export class Game {
   }
 
   // ——————————————————— Interacción ———————————————————
-  private allInteractables() { return [...this.campus.interactables.filter(i => i.enabled), ...(this.mission?.interactables() ?? [])]; }
+  private allInteractables() { return [...this.campus.interactables.filter(i => i.enabled), ...(this.mission?.interactables() ?? []), ...(this.npcs?.interactables() ?? [])]; }
   private findInteractableAt(x: number, z: number): Interactable | null {
     let best: Interactable | null = null, bd = 2.2;
     for (const it of this.allInteractables()) { const d = Math.hypot(it.pos.x - x, it.pos.z - z + 1); if (d < bd) { bd = d; best = it; } }
@@ -414,6 +476,11 @@ export class Game {
       case 'ops': this.player.play('terminal'); Screens.openOps(this); break;
       case 'training': this.player.play('terminal'); Screens.openTraining(this); break;
       case 'archive': this.player.play('terminal'); Screens.openArchive(this); break;
+      case 'npc': {
+        const r = this.npcs.talk(it.id, this.hud.chapterIndex(), i18n.lang);
+        if (r) { this.player.play('talk', 2.2); this.hud.dialog(r.lines, undefined, { name: r.name, role: r.role, id: it.id }); }
+        break;
+      }
       case 'nullGate':
         this.audio.error();
         this.say([t('nullLocked'), i18n.lang === 'es' ? 'Cuando recuperes los tres códigos, aquí comenzará el Protocolo Omega.' : 'Once you recover all three codes, the Omega Protocol will begin here.']);
@@ -421,12 +488,20 @@ export class Game {
     }
   }
 
+  /** Escáner (Q): onda que purifica criaturas en PULSE_R m; si no hay ninguna dentro, rayo a la más cercana (ZAP_R m). */
   useScanner() {
-    if (this.scanCd > 0) return;
-    this.scanCd = 0.9;
-    this.player.play('scan', 1.1);
-    if (this.mobs.pulse(this.player.pos.x, this.player.pos.z, 7) > 0) this.v.shake = this.settings.reduceMotion ? 0 : 0.15;
-    this.ambient.ring(this.player.pos.x, this.player.pos.z, '#00E5FF'); this.ambient.sparks(this.player.pos.x, this.player.pos.z, 1.6, '#00E5FF', 10);
+    if (this.scanCd > 0) { if (this.scanCd < 0.4) this.scanQueued = true; return; } // la pulsación se guarda: nunca se pierde
+    this.scanCd = 0.55;
+    const px = this.player.pos.x, pz = this.player.pos.z;
+    const tgt = this.mobs.nearest(px, pz);
+    if (tgt) this.player.facing = Math.atan2(tgt.x - px, tgt.z - pz); // se gira hacia la criatura
+    this.player.play('cast', 0.5);
+    const hits = this.mobs.pulse(px, pz, PULSE_R);
+    const zapped = hits ? null : this.mobs.zap(px, pz, ZAP_R);
+    if (zapped) this.ambient.bolt(px, pz, 2.2, zapped.x, zapped.z, zapped.h);
+    if (hits || zapped) this.v.shake = this.settings.reduceMotion ? 0 : 0.18;
+    const combat = hits > 0 || !!zapped || this.mobs.list.some(m => Math.hypot(m.x - px, m.z - pz) < 18);
+    this.ambient.ring(px, pz, '#00E5FF', PULSE_R, 0.45); this.ambient.sparks(px, pz, 1.6, '#00E5FF', 10);
     this.audio.scan();
     this.hud.scanFx();
     if (!this.mission) { this.toast(i18n.lang === 'es' ? 'Sin anomalías activas en el rango del escáner' : 'No active anomalies in scanner range'); return; }
@@ -436,6 +511,8 @@ export class Game {
       res.revealed.forEach(e => { this.toast(`${t('hiddenRevealed')}: ${L(e.title)}`, 'good'); const o = this.mission!.evidences.find(x => x.def.id === e.id)!; this.ambient.sparks(o.pos.x, o.pos.z, 1, '#00E5FF', 24); this.ambient.ring(o.pos.x, o.pos.z, '#00E5FF'); });
       this.say([i18n.lang === 'es' ? 'El escáner reveló algo que no se veía a simple vista. ¿Qué podría aportar a tu hipótesis?' : 'The scanner revealed something invisible to the naked eye. What could it add to your hypothesis?']);
       this.persist();
+    } else if (combat) {
+      // en combate no se muestran avisos del escáner: solo distraen
     } else if (res.nearby.length) {
       this.toast(i18n.lang === 'es' ? `${res.nearby.length} objetos investigables en rango` : `${res.nearby.length} investigable objects in range`);
     } else {

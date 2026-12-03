@@ -11,7 +11,7 @@ import { C, DOME_TINT, HEIGHT_K as K, INK, T, circle, gloss, hash, ink, lw, shad
 import type { View } from '../render/View';
 
 export interface Interactable {
-  id: string; kind: 'ops' | 'training' | 'archive' | 'nullGate' | 'evidence';
+  id: string; kind: 'ops' | 'training' | 'archive' | 'nullGate' | 'evidence' | 'npc';
   pos: Vec2; radius: number; label: { es: string; en: string }; sector?: SectorId; enabled: boolean;
 }
 export interface Entity {

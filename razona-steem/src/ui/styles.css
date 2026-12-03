@@ -669,3 +669,16 @@ body.showcase-on .objbar { top: 196px; }
 }
 body:has(.modal) .chapcard, body:has(.modal) .flychip { display: none; }
 body:has(.modal)::before, body:has(.modal)::after { height: 0 !important; }
+
+/* ——— v0.8: personajes secundarios y combate ——— */
+#dialog.npc { text-align: left; display: flex; gap: 12px; align-items: center; border-left: 4px solid #F2A33A; }
+#dialog.npc .who { display: flex; flex-direction: column; color: #F2A33A; letter-spacing: .08em; font-size: .78em; margin: 0; white-space: nowrap; font-family: var(--sans, inherit); font-weight: 700; }
+#dialog.npc .who small { color: #9fb0c8; letter-spacing: 0; font-weight: 500; font-size: .85em; }
+#dialog.npc-quishpe { border-left-color: #3a6ea5; } #dialog.npc-quishpe .who { color: #7fb6ff; }
+#dialog.npc-mateo { border-left-color: #e0782f; } #dialog.npc-mateo .who { color: #ffab6b; }
+#dialog.npc-cevallos { border-left-color: #b08060; } #dialog.npc-cevallos .who { color: #e8c09a; }
+#dialog.npc-valeria { border-left-color: #9b6bff; } #dialog.npc-valeria .who { color: #c4a6ff; }
+#dialog.npc-luis { border-left-color: #5cae6a; } #dialog.npc-luis .who { color: #9fe0a8; }
+#touch .tbtns button { touch-action: none; -webkit-user-select: none; user-select: none; transition: transform .08s; }
+#touch .tbtns button.press { transform: scale(.88); filter: brightness(1.6); }
+@media (max-width: 640px) { #dialog.npc { flex-direction: column; align-items: flex-start; gap: 4px; } }

@@ -182,17 +182,18 @@ export class Hud {
   }
 
   /** Subtítulo de IRIS: una línea abajo, avanza sola; clic o Enter la adelantan. */
-  dialog(lines: string[], done?: () => void) {
+  dialog(lines: string[], done?: () => void, who?: { name: string; role: string; id: string }) {
     this.dialogEl?.remove();
     let i = 0, timer = 0;
     const txt = h('span', { class: 'txt' });
-    const el = h('div', { id: 'dialog', role: 'status', 'aria-live': 'polite' }, h('span', { class: 'who' }, 'IRIS'), txt);
+    const el = h('div', { id: 'dialog', role: 'status', 'aria-live': 'polite', class: who ? 'npc npc-' + who.id : '' },
+      who ? h('span', { class: 'who' }, who.name, h('small', null, who.role)) : h('span', { class: 'who' }, 'IRIS'), txt);
     this.dialogEl = el;
     document.getElementById('ui')!.appendChild(el);
     const show = () => {
       if (!this.game.settings.subtitles) el.style.opacity = '0';
       txt.textContent = lines[i];
-      this.game.speak(lines[i]);
+      if (!who) this.game.speak(lines[i]);
       clearTimeout(timer); timer = window.setTimeout(() => { if (el.isConnected) advance(); }, Math.max(3000, lines[i].length * 55));
     };
     const advance = () => {
@@ -237,6 +238,8 @@ export class Hud {
   }
 
   toast(msg: string, kind: 'info' | 'good' | 'warn') {
+    // el mismo aviso repetido no se apila: se reinicia el existente
+    for (const c of Array.from(this.toastBox.children)) if (c.textContent === msg) c.remove();
     const el = h('div', { class: `toast panel ${kind}` }, msg);
     this.toastBox.appendChild(el);
     while (this.toastBox.children.length > 2) this.toastBox.firstChild!.remove();
@@ -256,7 +259,15 @@ export class Hud {
       stick.classList.toggle('hidden', !j.active);
       if (j.active) { stick.style.left = j.ox + 'px'; stick.style.top = j.oy + 'px'; (stick.firstChild as HTMLElement).style.transform = `translate(${j.x * 32}px, ${j.y * 32}px)`; }
     });
-    const b = (label: string, cls: string, fn: () => void) => h('button', { class: cls, on: { click: (e: Event) => { e.stopPropagation(); g.audio.unlock(); fn(); } } }, label);
+    // pointerdown (no click): iOS no genera «click» mientras otro dedo está en el joystick.
+    const b = (label: string, cls: string, fn: () => void) => {
+      let lastPD = 0;
+      const el = h('button', { class: cls, on: {
+        pointerdown: (e: Event) => { e.preventDefault(); e.stopPropagation(); lastPD = performance.now(); el.classList.add('press'); setTimeout(() => el.classList.remove('press'), 160); g.audio.unlock(); fn(); },
+        click: (e: Event) => { e.stopPropagation(); if (performance.now() - lastPD > 600) { g.audio.unlock(); fn(); } },
+      } }, label);
+      return el;
+    };
     const es = i18n.lang === 'es';
     this.touch = h('div', { id: 'touch', class: 'hidden' }, stick,
       h('div', { class: 'tbtns' },

@@ -144,3 +144,25 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
   Configuración, Menú principal). Menú principal: JUGAR, Modo concurso, Configuración e idioma.
 - **Diario de la investigación:** los capítulos en orden con su estado.
 - La introducción cinematográfica ya no se impone al abrir: el prólogo cuenta la historia al empezar.
+
+## Cambio de versión 0.7 → 0.8 — combate claro, personajes secundarios y animación
+
+- **Fallas al atacar corregidas:**
+  - El anillo del escáner medía 2,6 m en pantalla pero el alcance real era 7 m: ahora el anillo y el
+    círculo punteado de alcance coinciden exactamente con el área que purifica (8 m).
+  - Las pulsaciones durante la recarga se perdían sin aviso: ahora se guardan y se disparan solas, y la
+    recarga (0,55 s) se ve como un arco bajo el personaje.
+  - Si las criaturas estaban lejos, Q no hacía nada: ahora un rayo automático alcanza a la más cercana (15 m).
+  - En iPhone, el botón «Escáner» no respondía mientras se usaba el joystick (iOS no genera «click» con otro
+    dedo en pantalla): los botones táctiles ahora responden al tocar (pointerdown).
+  - Cada Q mostraba avisos del escáner que tapaban la pantalla: en combate ya no se muestran y los avisos
+    repetidos no se apilan.
+- **Criaturas legibles:** se preparan antes de embestir (círculo rojo con flecha), embisten, quedan aturdidas
+  (estrellas) tras atacar o recibir un impacto; destello al recibir daño; barra de vida del coloso siempre visible.
+- **Animaciones nuevas del personaje:** ataque con el escáner (brazo extendido y destello, se gira hacia la
+  criatura), golpe recibido (retroceso y ojos cerrados), celebración al vencer al coloso, saludo, mirar el
+  escáner en reposo. Los estudiantes que caminan saludan con la mano.
+- **Personajes secundarios:** Dra. Elena Quishpe, Mateo Andrade, Prof. Andrés Cevallos, Valeria Ortiz y Don Luis,
+  con vestuario propio (bata, chaleco, gorra, gafas, barba), objeto animado (tableta, escáner, libro, carpeta,
+  escoba), diálogos distintos en cada capítulo (ES/EN) y aviso «!» cuando tienen algo nuevo.
+  Sus diálogos son pistas de razonamiento y contexto narrativo, no contenido curricular validado.
