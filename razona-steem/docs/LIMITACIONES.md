@@ -166,3 +166,20 @@ pulsar con el ratón), se puede caminar haciendo clic o tocando el mapa, y el pa
   con vestuario propio (bata, chaleco, gorra, gafas, barba), objeto animado (tableta, escáner, libro, carpeta,
   escoba), diálogos distintos en cada capítulo (ES/EN) y aviso «!» cuando tienen algo nuevo.
   Sus diálogos son pistas de razonamiento y contexto narrativo, no contenido curricular validado.
+
+## Cambio de versión 0.8 → 0.9 — Lumi y tareas claras por todo el colegio
+
+- **Pistas repartidas por todo el mapa** (modo historia): canchas (postes e informe ARCH-7), domos del
+  Laboratorio Beta, edificio lateral del Laboratorio Omega, jardín del Centro de Entrenamiento (oculta), patio del
+  Archivo Histórico y cancha de fútbol suroeste (oculta). Narrativa: NULL dispersó los fragmentos. El modo concurso
+  conserva la disposición compacta junto a la anomalía para caber en 5 minutos.
+- **Pistas ocultas señalizadas** con un círculo punteado y «?»: se revelan escaneando a menos de 12 m.
+- **Instrucciones en cada tarea:** barra de objetivo según la situación («Ve a: Domos · Laboratorio Beta»,
+  «Pulsa el escáner junto al «?»», «Examina…», «Marca las 3 frases FALSAS 0/3»); letrero con lugar y distancia bajo
+  la flecha; recuadros «TU TAREA» en el panel de evidencias, en el informe ARCH-7 y en el tablero.
+- **Lumi** (antes IRIS): presentación animada al empezar; va delante con flecha y estela; globos con la tarea;
+  expresiones (saludo, alegría, alerta, tristeza, señalar); ayuda paso a paso con H, tocándola o con el botón
+  «✦ Lumi»; avisa de los personajes con novedades y comenta lo que dicen.
+- **Personajes secundarios más vivos:** saludan con la mano al acercarte, gesticulan mientras hablan (con puntos
+  «…»), y tienen gestos propios en reposo (mirar la tableta, pasar página, celebrar, escanear, saludar).
+- Las criaturas NULL rondan la pista que estás buscando.

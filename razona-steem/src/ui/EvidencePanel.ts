@@ -58,7 +58,31 @@ export function openEvidencePanel(m: MissionDef, ev: EvidenceDef, prog: MissionP
   const fragList = h('div');
   const status = h('div', { class: 'meta', style: 'margin-top:8px' });
 
+  const es = i18n.lang === 'es';
+  const nFalse = ev.fragments.filter(f => f.kind === 'manipulated').length;
+  const taskBox = h('div', { class: 'task-box' });
+  const renderTask = () => {
+    const found = ev.fragments.filter(f => f.kind === 'manipulated' && prog.flagged[f.id] === 'contra').length;
+    taskBox.innerHTML = '';
+    if (isNull) {
+      taskBox.classList.toggle('done', found >= nFalse);
+      taskBox.append(h('span', { class: 'count' }, `${found}/${nFalse}`), h('b', null, es ? 'TU TAREA' : 'YOUR TASK'),
+        found >= nFalse ? (es ? '¡Encontraste todas las frases falsas! Cierra y abre el tablero.' : 'You found all the false statements! Close and open the board.')
+          : h('ol', null,
+            h('li', null, es ? `Lee las ${ev.fragments.length} frases del informe.` : `Read the report's ${ev.fragments.length} statements.`),
+            h('li', null, es ? `Hay ${nFalse} FALSAS: afirman algo que ninguna pista material muestra.` : `${nFalse} are FALSE: they claim something no material clue shows.`),
+            h('li', null, es ? 'Toca cada frase falsa y pulsa «⚠ Contradicción».' : 'Tap each false one and press «⚠ Contradiction».')));
+    } else {
+      taskBox.classList.add('done');
+      taskBox.append(h('span', { class: 'count' }, `${Math.min(prog.collected.length + (collected ? 0 : 1), m.evidences.length)}/${m.evidences.length}`), h('b', null, es ? 'PISTA GUARDADA ✔' : 'CLUE SAVED ✔'),
+        h('ol', null,
+          h('li', null, es ? 'Lee qué dice cada frase: es lo que esta pista demuestra.' : 'Read each sentence: it is what this clue proves.'),
+          h('li', null, es ? '(Opcional) Toca la frase más importante y márcala «✔ Dato clave».' : '(Optional) Tap the most important one and mark it «✔ Key fact».'),
+          h('li', null, es ? 'Pulsa «Seguir investigando»: la flecha de Lumi te lleva a la siguiente.' : 'Press «Keep investigating»: Lumi’s arrow leads to the next one.')));
+    }
+  };
   const renderFrags = () => {
+    renderTask();
     fragList.innerHTML = '';
     for (const f of ev.fragments) {
       const mark = prog.flagged[f.id];
@@ -116,6 +140,7 @@ export function openEvidencePanel(m: MissionDef, ev: EvidenceDef, prog: MissionP
     h('div', { class: 'evidence-layout' },
       viewerBox,
       h('div', null,
+        taskBox,
         h('p', { class: 'muted', style: 'margin-top:0;font-size:.85em' }, t('fragmentsHelp')),
         fragList, status,
         h('div', { class: 'row', style: 'margin-top:12px' }, collectBtn, others.length ? compareSel : null, h('button', { class: 'btn primary', style: 'margin-left:auto', on: { click: () => modal.close() } }, i18n.lang === 'es' ? 'Seguir investigando' : 'Keep investigating')),

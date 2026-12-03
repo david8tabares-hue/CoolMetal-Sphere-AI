@@ -74,7 +74,15 @@
           "es": "Las hojas estaban encajadas en un mango curvo de madera.",
           "en": "The blades were set into a curved wooden handle."
         }
-      ]
+      ],
+      "spot": [
+        878,
+        455
+      ],
+      "place": {
+        "es": "Domos · Laboratorio Beta",
+        "en": "Domes · Beta Lab"
+      }
     },
     {
       "id": "E2",
@@ -109,7 +117,15 @@
           "es": "Se registraron vasijas similares en varias viviendas.",
           "en": "Similar jars were recorded in several dwellings."
         }
-      ]
+      ],
+      "spot": [
+        982,
+        690
+      ],
+      "place": {
+        "es": "Edificio lateral · Laboratorio Omega",
+        "en": "Side building · Omega Lab"
+      }
     },
     {
       "id": "E3",
@@ -144,7 +160,15 @@
           "es": "La excavación completa no registró ningún edificio de mayor escala.",
           "en": "The full excavation recorded no larger-scale building."
         }
-      ]
+      ],
+      "spot": [
+        652,
+        392
+      ],
+      "place": {
+        "es": "Canchas · Laboratorio Alpha",
+        "en": "Courts · Alpha Lab"
+      }
     },
     {
       "id": "E7",
@@ -173,7 +197,15 @@
           "es": "Al mismo tiempo disminuye el polen de árboles.",
           "en": "At the same time, tree pollen decreases."
         }
-      ]
+      ],
+      "spot": [
+        800,
+        858
+      ],
+      "place": {
+        "es": "Jardín del Centro de Entrenamiento",
+        "en": "Training Centre garden"
+      }
     },
     {
       "id": "E4",
@@ -202,7 +234,15 @@
           "es": "Capas de ocupación delgadas, separadas por capas estériles.",
           "en": "Thin occupation layers separated by sterile layers."
         }
-      ]
+      ],
+      "spot": [
+        592,
+        1078
+      ],
+      "place": {
+        "es": "Patio del Archivo Histórico",
+        "en": "Historical Archive yard"
+      }
     },
     {
       "id": "E5",
@@ -231,7 +271,15 @@
           "es": "No se encontraron semillas de cereal ni recipientes de almacenamiento.",
           "en": "No cereal seeds or storage containers were found."
         }
-      ]
+      ],
+      "spot": [
+        340,
+        1120
+      ],
+      "place": {
+        "es": "Cancha de fútbol (suroeste)",
+        "en": "Football field (south-west)"
+      }
     },
     {
       "id": "E6",
@@ -291,7 +339,15 @@
             "en": "Alteration: an unsupported generalization; deer hunting usually requires coordination."
           }
         }
-      ]
+      ],
+      "spot": [
+        652,
+        452
+      ],
+      "place": {
+        "es": "Canchas · junto a la anomalía",
+        "en": "Courts · next to the anomaly"
+      }
     }
   ],
   "board": {
@@ -557,5 +613,9 @@
     "credits": 120,
     "badge": "first-reconstruction",
     "fragment": "ALPHA-1"
+  },
+  "scatterNotice": {
+    "es": "NULL dispersó los fragmentos de la excavación por todo el colegio. Los del Sitio A quedaron al norte y al este; los del Sitio B, al sur y al oeste.",
+    "en": "NULL scattered the excavation fragments all over the school. Site A pieces ended up north and east; Site B pieces, south and west."
   }
 }

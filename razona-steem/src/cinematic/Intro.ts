@@ -85,7 +85,7 @@ export class Intro {
         case 5: this.caption(es ? 'Documentos alterados · relaciones causales falsas · evidencias eliminadas' : 'Altered documents · false causal links · deleted evidence'); this.recon.build('partial'); this.recon.t = 5; g.audio.glitch(); this.flash(); break;
         case 6: this.clearAlert(); this.alert(); g.audio.alert(); break;
         case 7: this.clearAlert(); this.caption(es ? 'Investigador seleccionado: unidad RAZONA STEEM' : 'Investigator selected: RAZONA STEEM unit'); g.player.play('scan', 3); g.audio.scan(); break;
-        case 8: this.caption(es ? 'STEEM SCANNER sincronizado · IRIS en línea' : 'STEEM SCANNER synced · IRIS online'); g.speak(es ? '¡Hola, investigador! Soy IRIS.' : 'Hello, investigator! I am IRIS.'); break;
+        case 8: this.caption(es ? 'STEEM SCANNER sincronizado · LUMI en línea' : 'STEEM SCANNER synced · LUMI online'); g.speak(es ? '¡Hola, investigador! Soy Lumi.' : 'Hello, investigator! I am Lumi.'); break;
         case 9: this.logo(); g.audio.success(); break;
       }
     }

@@ -26,7 +26,7 @@ export class Prologue {
         text: { es: 'Un virus llamado NULL alteró la reconstrucción de una aldea de hace miles de años. Ahora el archivo dice algo falso: que allí existió un gran imperio.', en: 'A virus called NULL altered the reconstruction of a village from thousands of years ago. Now the archive says something false: that a great empire stood there.' } },
       { x: p.x, z: p.z - 1.2, zoom: 2.6,
         title: { es: 'Tu misión', en: 'Your mission' },
-        text: { es: 'Eres investigador de RAZONA STEEM. Con IRIS y tu escáner, encuentra las pistas y demuestra qué pasó de verdad.', en: 'You are a RAZONA STEEM investigator. With IRIS and your scanner, find the clues and prove what really happened.' } },
+        text: { es: 'Eres investigador de RAZONA STEEM. Con Lumi y tu escáner, encuentra las pistas y demuestra qué pasó de verdad.', en: 'You are a RAZONA STEEM investigator. With Lumi and your scanner, find the clues and prove what really happened.' } },
     ];
     this.el = h('div', { class: 'prologue' });
     document.getElementById('ui')!.appendChild(this.el);

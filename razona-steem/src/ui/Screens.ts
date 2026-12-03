@@ -125,7 +125,7 @@ export function openOps(g: Game) {
         h('div', { class: 'panel', style: 'padding:12px;font-size:.9em' },
           cur ? h('div', null, h('div', { class: 'mono', style: 'color:var(--alpha)' }, `${cur.def.id} · ${t('phase')} ${cur.prog.phase}/10 · ${L(PHASES[Math.min(9, cur.prog.phase - 1)])}`),
             h('p', null, L(cur.def.title)),
-            h('button', { class: 'btn', on: { click: () => { m.close(); g.say(cur.def.briefing[i18n.lang]); } } }, es() ? '↺ Repetir informe de IRIS' : '↺ Replay IRIS briefing'))
+            h('button', { class: 'btn', on: { click: () => { m.close(); g.say(cur.def.briefing[i18n.lang]); } } }, es() ? '↺ Repetir informe de Lumi' : '↺ Replay Lumi briefing'))
             : h('p', null, es() ? 'Sin investigación activa.' : 'No active investigation.'),
           h('p', { class: 'muted', style: 'margin-bottom:0' }, `${t('points')}: ${g.state.rewards.points} · ${t('credits')}: ${g.state.rewards.credits} · ${t('badges')}: ${g.state.rewards.badges.length}`)))),
   );
@@ -229,7 +229,7 @@ export function openResults(g: Game) {
     [`${p.hintsUsed}`, t('hintsUsed')], [`${Math.round(p.timeMs / 60000)} min`, t('time')], [`+${def.rewards.points}`, t('points')], [def.rewards.fragment, es() ? 'Fragmento recuperado' : 'Fragment recovered'],
   ];
   m.panel.append(h('div', { class: 'stats' }, ...tiles.map(([v, k]) => h('div', { class: 'stat-tile' }, h('div', { class: 'v' }, v), h('div', { class: 'k' }, k)))),
-    h('p', { class: 'muted', style: 'font-size:.85em' }, es() ? `Conexiones sin sustento intentadas en el tablero: ${p.invalidAttempts}. Cada una recibió una pregunta orientadora de IRIS.` : `Unsupported connections attempted on the board: ${p.invalidAttempts}. Each one received a guiding question from IRIS.`),
+    h('p', { class: 'muted', style: 'font-size:.85em' }, es() ? `Conexiones sin sustento intentadas en el tablero: ${p.invalidAttempts}. Cada una recibió una pregunta orientadora de Lumi.` : `Unsupported connections attempted on the board: ${p.invalidAttempts}. Each one received a guiding question from Lumi.`),
     skillsBlock(g),
     h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px' },
       h('button', { class: 'btn', on: { click: () => exportReport(g) } }, '⇩ ' + t('exportReport')),
@@ -348,7 +348,7 @@ export function openSettings(g: Game) {
   return m;
 }
 function actionName(a: Action) {
-  const n: Record<Action, [string, string]> = { forward: ['Avanzar', 'Forward'], back: ['Retroceder', 'Back'], left: ['Izquierda', 'Left'], right: ['Derecha', 'Right'], run: ['Correr', 'Run'], jump: ['Saltar', 'Jump'], crouch: ['Agacharse / esquivar', 'Crouch / dodge'], interact: ['Interactuar', 'Interact'], scan: ['STEEM SCANNER', 'STEEM SCANNER'], board: ['Tablero', 'Board'], map: ['Mapa', 'Map'], files: ['Expedientes', 'Case files'], inventory: ['Inventario', 'Inventory'], pause: ['Pausa', 'Pause'] };
+  const n: Record<Action, [string, string]> = { forward: ['Avanzar', 'Forward'], back: ['Retroceder', 'Back'], left: ['Izquierda', 'Left'], right: ['Derecha', 'Right'], run: ['Correr', 'Run'], jump: ['Saltar', 'Jump'], crouch: ['Agacharse / esquivar', 'Crouch / dodge'], interact: ['Interactuar', 'Interact'], scan: ['STEEM SCANNER', 'STEEM SCANNER'], board: ['Tablero', 'Board'], map: ['Mapa', 'Map'], files: ['Expedientes', 'Case files'], inventory: ['Inventario', 'Inventory'], pause: ['Pausa', 'Pause'], help: ['Ayuda de Lumi', 'Lumi help'] };
   return n[a][es() ? 0 : 1];
 }
 function field(label: string, control: HTMLElement) { const id = 'f' + Math.random().toString(36).slice(2, 8); control.id = id; return h('div', { class: 'field' }, h('label', { for: id }, label), control); }
@@ -382,7 +382,7 @@ export function openInventory(g: Game) {
     h('h3', { style: 'margin-top:0' }, t('devices')),
     h('div', { class: 'grid2' },
       h('div', { class: 'panel', style: 'padding:12px' }, h('strong', null, 'STEEM SCANNER v1'), h('p', { class: 'muted', style: 'font-size:.85em' }, es() ? 'Revela evidencias ocultas (radio 22 m) y resalta objetos investigables. No interpreta: tú decides qué significan.' : 'Reveals hidden evidence (22 m radius) and highlights investigable objects. It does not interpret: you decide what they mean.')),
-      h('div', { class: 'panel', style: 'padding:12px' }, h('strong', null, 'IRIS'), h('p', { class: 'muted', style: 'font-size:.85em' }, es() ? 'Asistente holográfico. Ofrece preguntas orientadoras y pistas progresivas, nunca la respuesta directa.' : 'Holographic assistant. Offers guiding questions and progressive hints, never the direct answer.'))),
+      h('div', { class: 'panel', style: 'padding:12px' }, h('strong', null, 'Lumi'), h('p', { class: 'muted', style: 'font-size:.85em' }, es() ? 'Asistente holográfico. Ofrece preguntas orientadoras y pistas progresivas, nunca la respuesta directa.' : 'Holographic assistant. Offers guiding questions and progressive hints, never the direct answer.'))),
     h('h3', null, t('evidenceLbl')),
     ev.length ? h('div', null, ...ev.map(e => h('button', { class: 'btn', style: 'margin:0 6px 6px 0', on: { click: () => { m.close(); g.openEvidence(e.id); } } }, `${e.id} · ${L(e.title)}`))) : h('p', { class: 'muted' }, '—'),
     h('h3', null, es() ? 'Recompensas' : 'Rewards'),
@@ -443,7 +443,7 @@ export function openHowTo(g: Game, onClose?: () => void) {
       card('1', es() ? 'Ve a la anomalía' : 'Go to the anomaly', es() ? 'Sigue la flecha naranja hasta las canchas del colegio.' : 'Follow the orange arrow to the school courts.', ['W A S D', es() ? 'clic' : 'click']),
       card('2', es() ? 'Encuentra 7 pistas' : 'Find 7 clues', es() ? 'Acércate a cada objeto y examínalo. Algunas pistas están ocultas: escanea.' : 'Walk up to each object and examine it. Some clues are hidden: scan.', ['E', 'Q']),
       card('3', es() ? 'Conecta las pistas' : 'Connect the clues', es() ? 'En el tablero, une cada pista con la hipótesis que respalda o contradice.' : 'On the board, link each clue to the hypothesis it supports or contradicts.', ['Tab']),
-      card('4', es() ? 'Demuestra tu razonamiento' : 'Prove your reasoning', es() ? 'Responde 5 preguntas. Si fallas, IRIS te da pistas. ¡Luego verás la historia reconstruida!' : 'Answer 5 questions. If you miss, IRIS gives hints. Then watch history rebuilt!', ['1-4'])),
+      card('4', es() ? 'Demuestra tu razonamiento' : 'Prove your reasoning', es() ? 'Responde 5 preguntas. Si fallas, Lumi te da pistas. ¡Luego verás la historia reconstruida!' : 'Answer 5 questions. If you miss, IRIS gives hints. Then watch history rebuilt!', ['1-4'])),
     h('button', { class: 'play-btn how-go', on: { click: () => m.close() }, autofocus: true }, h('span', { class: 'play-ico' }, '▶'), h('span', null, h('b', null, es() ? '¡A JUGAR!' : "LET'S PLAY!"))));
   g.setModal(m); m.focusFirst();
   return m;

@@ -92,20 +92,45 @@ export function marker(ctx: CanvasRenderingContext2D, x: number, z: number, t: n
 }
 
 /** IRIS: orbe holográfico con carita y anillos. */
-export function drawIris(ctx: CanvasRenderingContext2D, x: number, z: number, t: number, talking: boolean, lookX = 0) {
+export function drawIris(ctx: CanvasRenderingContext2D, x: number, z: number, t: number, talking: boolean, lookX = 0, mood: string = 'idle', pointAng: number | null = null) {
   shadow(ctx, x, z + 2.4 * K + 0.6, 0.35, 0.15, 0.15);
+  const col = mood === 'alert' ? '#ff5a7a' : C.cyan;
   const g = ctx.createRadialGradient(x, z, 0.05, x, z, 0.9);
-  g.addColorStop(0, 'rgba(0,229,255,0.45)'); g.addColorStop(1, 'rgba(0,229,255,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, z, 0.9, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = C.electric; lw(ctx, 2.5); ctx.beginPath(); ctx.ellipse(x, z, 0.62, 0.2, Math.sin(t) * 0.4, 0, Math.PI * 2); ctx.stroke();
+  g.addColorStop(0, mood === 'alert' ? 'rgba(255,90,122,0.45)' : mood === 'happy' ? 'rgba(255,230,120,0.5)' : 'rgba(0,229,255,0.45)'); g.addColorStop(1, 'rgba(0,229,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, z, mood === 'happy' ? 1.15 : 0.9, 0, Math.PI * 2); ctx.fill();
+  // flecha que señala el camino
+  if (pointAng !== null) {
+    const r = 0.85 + Math.sin(t * 6) * 0.08;
+    ctx.save(); ctx.translate(x + Math.cos(pointAng) * r, z + Math.sin(pointAng) * r * 0.8); ctx.rotate(pointAng);
+    ctx.fillStyle = '#FF8A34'; ctx.strokeStyle = INK; lw(ctx, 1.5);
+    ctx.beginPath(); ctx.moveTo(0.28, 0); ctx.lineTo(-0.1, -0.2); ctx.lineTo(-0.02, 0); ctx.lineTo(-0.1, 0.2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  ctx.strokeStyle = C.electric; lw(ctx, 2.5); ctx.beginPath(); ctx.ellipse(x, z, 0.62, 0.2, Math.sin(t * (mood === 'happy' || mood === 'hello' ? 4 : 1)) * 0.4, 0, Math.PI * 2); ctx.stroke();
   const pulse = talking ? Math.abs(Math.sin(t * 14)) * 0.05 : Math.sin(t * 2) * 0.02;
-  circle(ctx, x, z, 0.38 + pulse, '#bff6ff', 3);
-  ctx.fillStyle = C.cyan; ctx.beginPath(); ctx.arc(x, z, 0.3 + pulse, 0, Math.PI * 2); ctx.fill();
+  const sq = mood === 'happy' ? Math.sin(t * 12) * 0.04 : mood === 'alert' ? (Math.random() - 0.5) * 0.04 : 0;
+  ctx.save(); ctx.translate(x, z); ctx.scale(1 + sq, 1 - sq); ctx.translate(-x, -z);
+  circle(ctx, x, z, 0.38 + pulse, mood === 'alert' ? '#ffd0d8' : '#bff6ff', 3);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, z, 0.3 + pulse, 0, Math.PI * 2); ctx.fill();
   const blink = Math.sin(t * 1.3) > 0.97 ? 0.2 : 1;
-  ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(x - 0.1 + lookX * 0.08, z - 0.02, 0.05, 0.08 * blink, 0, 0, Math.PI * 2); ctx.ellipse(x + 0.1 + lookX * 0.08, z - 0.02, 0.05, 0.08 * blink, 0, 0, Math.PI * 2); ctx.fill();
-  if (talking) { ctx.beginPath(); ctx.ellipse(x + lookX * 0.08, z + 0.13, 0.06, 0.03 + pulse, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = INK; ctx.strokeStyle = INK;
+  const ex = (dx: number) => x + dx + lookX * 0.08;
+  if (mood === 'happy' || mood === 'hello') {
+    lw(ctx, 2.2); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex(-0.1), z + 0.01, 0.05, Math.PI * 1.1, Math.PI * 1.9); ctx.moveTo(ex(0.1) + 0.05, z + 0.01); ctx.arc(ex(0.1), z + 0.01, 0.05, Math.PI * 1.9, Math.PI * 1.1, true); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + lookX * 0.08, z + 0.09, 0.07, 0, Math.PI); ctx.fill();
+  } else if (mood === 'sad') {
+    ctx.beginPath(); ctx.ellipse(ex(-0.1), z, 0.045, 0.06, 0, 0, Math.PI * 2); ctx.ellipse(ex(0.1), z, 0.045, 0.06, 0, 0, Math.PI * 2); ctx.fill();
+    lw(ctx, 1.8); ctx.beginPath(); ctx.arc(x, z + 0.17, 0.06, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  } else {
+    const big = mood === 'alert' ? 1.25 : 1;
+    ctx.beginPath(); ctx.ellipse(ex(-0.1), z - 0.02, 0.05 * big, 0.08 * blink * big, 0, 0, Math.PI * 2); ctx.ellipse(ex(0.1), z - 0.02, 0.05 * big, 0.08 * blink * big, 0, 0, Math.PI * 2); ctx.fill();
+    if (talking) { ctx.beginPath(); ctx.ellipse(x + lookX * 0.08, z + 0.13, 0.06, 0.03 + pulse, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (mood === 'alert') { ctx.beginPath(); ctx.ellipse(x, z + 0.14, 0.04, 0.05, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
   gloss(ctx, x - 0.15, z - 0.17, 0.08, 0.05, 0.8);
   ctx.strokeStyle = C.ice; lw(ctx, 2); ctx.beginPath(); ctx.ellipse(x, z, 0.55, 0.16, -Math.sin(t * 0.8) * 0.6 + 0.4, Math.PI * 0.1, Math.PI * 1.1); ctx.stroke();
+  if (mood === 'happy') for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57; ctx.fillStyle = '#ffe14d'; ctx.font = '900 0.4px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', x + Math.cos(a) * 0.95, z + Math.sin(a) * 0.6); }
+  if (mood === 'alert') { ctx.fillStyle = '#ff2d55'; ctx.font = '900 0.6px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', x + 0.55, z - 0.45); }
 }
 
 /** Anomalía NULL: fragmentos rojos y negros con distorsión moderada. */

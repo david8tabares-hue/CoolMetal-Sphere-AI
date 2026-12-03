@@ -27,6 +27,8 @@ export interface Fragment { id: string; kind: 'observation' | 'inference' | 'man
 export interface EvidenceDef {
   id: string; model: string; px: [number, number]; site: string; hidden: boolean; essential: boolean;
   manipulated?: boolean; title: Loc; fragments: Fragment[];
+  /** Lugar en el colegio en el modo historia (px de la foto) y su nombre. `px` se usa en el modo concurso (compacto). */
+  spot?: [number, number]; place?: Loc;
 }
 export interface BoardNodeDef { id: string; kind: 'hypothesis' | 'null' | 'process'; es: string; en: string }
 export interface Requirement {

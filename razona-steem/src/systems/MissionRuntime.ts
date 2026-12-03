@@ -21,11 +21,13 @@ export class MissionRuntime {
   entities: Entity[] = [];
   reduceFlashes = false;
 
-  constructor(public def: MissionDef, private campus: Campus2D, public prog: MissionProgress, lang: 'es' | 'en') {
+  constructor(public def: MissionDef, private campus: Campus2D, public prog: MissionProgress, lang: 'es' | 'en', spread = true) {
     this.anomalyPos = toWorld(...def.anomaly.px);
     this.recon = new Reconstruction2D(def.reconstruction.disclaimer[lang]);
     for (const ev of def.evidences) {
-      const pos = toWorld(...ev.px);
+      // modo historia: pistas repartidas por todo el colegio; modo concurso: compactas junto a la anomalía
+      const raw = toWorld(...(spread && ev.spot ? ev.spot : ev.px));
+      const pos = ev.model === 'postholes' || ev.id === 'E6' ? raw : (campus.collision.nearestFree(raw.x, raw.z, 0.9, 12) ?? raw);
       const inter: Interactable = { id: ev.id, kind: 'evidence', pos, radius: ev.model === 'postholes' ? 3 : 2.2, label: ev.title, enabled: true };
       const obj: EvidenceObj = { def: ev, pos, inter, visible: true };
       this.evidences.push(obj);
@@ -33,7 +35,19 @@ export class MissionRuntime {
       this.entities.push({
         x: pos.x, z: pos.z, r: 6, dynamic: true,
         draw: (ctx, t) => {
-          if (!obj.visible) return;
+          if (!obj.visible) {
+            // pista oculta: señal punteada con «?» para saber DÓNDE escanear
+            if (ev.hidden && !this.prog.collected.includes(ev.id)) {
+              const k = (t * 0.6) % 1;
+              ctx.strokeStyle = C.cyan; lw(ctx, 3); ctx.setLineDash([0.5, 0.4]); ctx.lineDashOffset = -t;
+              ctx.beginPath(); ctx.arc(pos.x, pos.z, 2.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+              ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(pos.x, pos.z, 1 + k * 3, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+              const y = pos.z - 2.4 + Math.sin(t * 3) * 0.15;
+              ctx.fillStyle = 'rgba(8,12,24,.85)'; ctx.beginPath(); ctx.arc(pos.x, y, 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = C.cyan; ctx.font = '900 0.9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', pos.x, y + 0.04);
+            }
+            return;
+          }
           const col = ev.manipulated ? C.nullRed : ev.site === 'B' ? '#2FD6C8' : C.alpha;
           const scanned = this.scanT > 0 && Math.hypot(pos.x - this.scanOrigin.x, pos.z - this.scanOrigin.z) < this.scanRadius();
           if (ev.model === 'postholes') { drawEvidence(ctx, 'postholes', pos.x, pos.z, 1, t); }
@@ -80,7 +94,9 @@ export class MissionRuntime {
     this.scanT = 6; this.scanOrigin = { ...origin };
     const revealed: EvidenceDef[] = [], nearby: EvidenceDef[] = [];
     for (const e of this.evidences) {
-      if (Math.hypot(e.pos.x - origin.x, e.pos.z - origin.z) > 22) continue;
+      const d = Math.hypot(e.pos.x - origin.x, e.pos.z - origin.z);
+      if (d > 22) continue;
+      if (e.def.hidden && d > 12) { nearby.push(e.def); continue; } // las ocultas se revelan de cerca (donde está la señal «?»)
       if (e.def.hidden && !this.prog.revealed.includes(e.def.id)) { this.prog.revealed.push(e.def.id); revealed.push(e.def); }
       nearby.push(e.def);
     }

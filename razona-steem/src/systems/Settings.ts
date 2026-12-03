@@ -1,11 +1,11 @@
 import type { Lang } from './types';
 
 export type GfxProfile = 'performance' | 'balanced' | 'cinematic';
-export type Action = 'forward' | 'back' | 'left' | 'right' | 'run' | 'jump' | 'crouch' | 'interact' | 'scan' | 'board' | 'map' | 'files' | 'inventory' | 'pause';
+export type Action = 'forward' | 'back' | 'left' | 'right' | 'run' | 'jump' | 'crouch' | 'interact' | 'scan' | 'board' | 'map' | 'files' | 'inventory' | 'pause' | 'help';
 
 export const DEFAULT_KEYS: Record<Action, string> = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', run: 'ShiftLeft', jump: 'Space', crouch: 'ControlLeft',
-  interact: 'KeyE', scan: 'KeyQ', board: 'Tab', map: 'KeyM', files: 'KeyJ', inventory: 'KeyI', pause: 'Escape',
+  interact: 'KeyE', scan: 'KeyQ', board: 'Tab', map: 'KeyM', files: 'KeyJ', inventory: 'KeyI', pause: 'Escape', help: 'KeyH',
 };
 
 export interface Settings {

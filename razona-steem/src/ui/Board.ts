@@ -154,7 +154,7 @@ export function openBoard(m: MissionDef, prog: MissionProgress, cb: BoardCallbac
 
   const commit = (lastValid: boolean | null, msg: string) => {
     layout(); renderReqs();
-    if (msg) showFb((lastValid ? '✔ ' : 'IRIS: ') + msg, !!lastValid);
+    if (msg) showFb((lastValid ? '✔ ' : 'Lumi: ') + msg, !!lastValid);
     cb.onLinksChanged(links, lastValid, msg);
   };
 
@@ -172,11 +172,18 @@ export function openBoard(m: MissionDef, prog: MissionProgress, cb: BoardCallbac
         R5: { es: 'Vuelve a examinar el informe ARCH-7: ¿qué afirmaciones van más allá de lo excavado?', en: 'Re-examine report ARCH-7: which claims go beyond what was excavated?' },
         R6: { es: 'Hay conexiones marcadas con ✖. ¿Qué evidencia respalda DIRECTAMENTE cada una?', en: 'Some connections are marked ✖. What evidence DIRECTLY supports each one?' },
       };
-      showFb(`${t('boardNotYet')} IRIS: ${L(q[first.req.id] ?? { es: '', en: '' })}`, false);
+      showFb(`${t('boardNotYet')} Lumi: ${L(q[first.req.id] ?? { es: '', en: '' })}`, false);
     }
   };
 
+  const es = i18n.lang === 'es';
   side.append(
+    h('div', { class: 'task-box' }, h('b', null, es ? 'TU TAREA · CÓMO SE USA' : 'YOUR TASK · HOW TO USE'),
+      h('ol', null,
+        h('li', null, es ? 'Toca una pista (E1, E2…).' : 'Tap a clue (E1, E2…).'),
+        h('li', null, es ? 'Toca la hipótesis o proceso con el que se relaciona.' : 'Tap the hypothesis or process it relates to.'),
+        h('li', null, es ? 'Elige el tipo: Evidencia (la apoya), Contradicción (la desmiente), Causa…' : 'Pick the type: Evidence (supports), Contradiction (refutes), Cause…'),
+        h('li', null, es ? 'Cuando todos los requisitos de abajo estén en verde, pulsa el botón.' : 'When every requirement below is green, press the button.'))),
     h('h3', { style: 'margin-top:0' }, t('requirements')), reqBox, fb, evalBtn,
     h('h3', null, i18n.lang === 'es' ? 'Conexiones' : 'Connections'), linkList,
     h('p', { class: 'muted', style: 'font-size:.78em' }, t('boardHelp')),

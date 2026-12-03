@@ -17,7 +17,7 @@ conecta evidencias e hipótesis en un tablero y resuelve desafíos de razonamien
 
 *Capturas tomadas en el entorno de pruebas automatizadas.*
 
-> **Versión 0.8.0 — combate claro contra las criaturas NULL, personajes secundarios con diálogos por capítulo y más animaciones. Primera investigación completamente jugable.**
+> **Versión 0.9.0 — Lumi, la guía que te acompaña; pistas repartidas por todo el colegio con instrucciones claras en cada tarea. Primera investigación completamente jugable.**
 > Ver [Limitaciones](docs/LIMITACIONES.md) para saber con precisión qué está terminado y qué no.
 
 ---
@@ -55,14 +55,26 @@ personalización están en el menú de pausa (**Esc**) para no estorbar al jugar
 ### La historia (en orden)
 1. **Prólogo:** 2045, HISTORY PROTOCOL; el virus NULL altera la reconstrucción de una aldea antigua; tu misión.
 2. **Capítulo 1 · La alarma:** llega a las canchas.
-3. **Capítulo 2 · Las pistas:** encuentra las 7 pistas (E examinar, Q escanear).
+3. **Capítulo 2 · Las pistas:** NULL dispersó las 7 pistas por todo el colegio (canchas, domos, edificio lateral, jardín, archivo y cancha de fútbol). Lumi y la flecha dicen a dónde ir; las ocultas se marcan con «?» y se revelan con Q.
 4. **Capítulo 3 · La verdad:** une las pistas en el tablero (Tab).
 5. **Capítulo 4 · El desafío de NULL:** responde las preguntas.
 6. **Epílogo:** la aldea reconstruida y la línea de tiempo de lo que realmente pasó.
 
+### Lumi, tu guía
+Esfera holográfica que te acompaña desde el principio: se presenta al empezar, **va delante con una flecha**
+cuando el objetivo está lejos, repite la tarea en un globo cada vez que cambia, celebra las pistas, avisa de las
+criaturas y de los personajes que quieren hablarte, y comenta lo que te dicen. Pulsa **H** (o tócala, o el botón
+«✦ Lumi» en móvil) y te explica paso a paso qué hacer ahora.
+
+### Qué hay que hacer en cada tarea
+- **Pistas:** al examinar una, un recuadro «PISTA GUARDADA» explica qué leer y que puedes marcar el dato clave (opcional).
+- **Informe ARCH-7:** recuadro «TU TAREA» con contador 0/3: toca las 3 frases falsas y pulsa «⚠ Contradicción».
+- **Tablero:** recuadro «TU TAREA · CÓMO SE USA» con los 4 pasos (pista → hipótesis → tipo de relación → comprobar).
+- La barra de arriba y el letrero bajo la flecha indican siempre el lugar (p. ej. «Domos · Laboratorio Beta · 35 m»).
+
 ### Criaturas NULL
 Distorsiones que representan información falsa: patrullan la zona de la anomalía, te persiguen y te
-restan **integridad**. Purifícalas con el escáner (**Q** o botón «Escáner»):
+restan **integridad**. Rondan la pista que estás buscando. Purifícalas con el escáner (**Q** o botón «Escáner»):
 - La **onda** alcanza todo lo que esté dentro del círculo punteado cian (8 m) que aparece a tu alrededor cuando hay criaturas cerca.
 - Si no hay ninguna dentro, el escáner lanza un **rayo automático** a la más cercana (hasta 15 m), marcada con corchetes.
 - La recarga (0,55 s) se ve como un arco bajo tu personaje; si pulsas antes, la pulsación se guarda y se dispara sola.
@@ -109,6 +121,7 @@ Sus consejos son de razonamiento, nunca dan las respuestas.
 | Expedientes | J |
 | Inventario | I |
 | Pausa | Esc |
+| Ayuda de Lumi | H (o clic sobre Lumi) |
 | Avanzar diálogo de IRIS | Enter o botón «Siguiente» |
 
 **Mando:** stick izq. mover · A saltar · X interactuar · Y escáner ·

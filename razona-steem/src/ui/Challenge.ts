@@ -77,7 +77,7 @@ export function runChallenge(engine: QuestionEngine, o: ChallengeOpts) {
     });
     hintBtn.onclick = () => {
       if (hints >= Q.hints.length) return;
-      hintBox.appendChild(h('div', { class: 'hintbox' }, `IRIS · ${t('hint')} ${hints + 1}: ${Q.hints[hints]}`));
+      hintBox.appendChild(h('div', { class: 'hintbox' }, `Lumi · ${t('hint')} ${hints + 1}: ${Q.hints[hints]}`));
       hints++; o.onHint();
       hintBtn.textContent = `💡 ${t('hint')} (${hints}/${Q.hints.length})`;
       if (hints >= Q.hints.length) hintBtn.setAttribute('disabled', '');

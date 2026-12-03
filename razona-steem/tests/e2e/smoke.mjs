@@ -90,7 +90,7 @@ try {
   // primero una conexión errónea para comprobar la retroalimentación
   await link('E4', 'H1', 'Contradicción');
   const fbText = await p.textContent('.side .fb');
-  if (!fbText || !fbText.includes('IRIS')) fail('sin retroalimentación ante conexión incorrecta'); else log('feedback incorrecto OK');
+  if (!fbText || !fbText.includes('Lumi')) fail('sin retroalimentación ante conexión incorrecta'); else log('feedback incorrecto OK');
   await p.locator('.link-list button').first().click(); // eliminar desde la lista accesible
   await link('E1', 'H1', 'Evidencia'); await link('E3', 'H1', 'Evidencia'); await link('E4', 'H2', 'Evidencia');
   await link('E3', 'H3', 'Contradicción'); await link('P1', 'P2', 'Causa');

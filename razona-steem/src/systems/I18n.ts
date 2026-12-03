@@ -63,8 +63,8 @@ const D = {
   language: ['Idioma', 'Language'], graphics: ['Gráficos', 'Graphics'], audio: ['Audio', 'Audio'], access: ['Accesibilidad', 'Accessibility'], controls: ['Controles', 'Controls'],
   gfx_performance: ['Rendimiento', 'Performance'], gfx_balanced: ['Equilibrado', 'Balanced'], gfx_cinematic: ['Cinematográfico', 'Cinematic'],
   recommended: ['Recomendado para este dispositivo', 'Recommended for this device'],
-  vol_master: ['General', 'Master'], vol_music: ['Música', 'Music'], vol_voice: ['Voces (IRIS)', 'Voices (IRIS)'], vol_ambient: ['Ambiente', 'Ambience'], vol_sfx: ['Efectos', 'Effects'],
-  ttsVoice: ['Voz sintetizada de IRIS (del navegador)', 'IRIS synthesized voice (browser)'],
+  vol_master: ['General', 'Master'], vol_music: ['Música', 'Music'], vol_voice: ['Voces (Lumi)', 'Voices (Lumi)'], vol_ambient: ['Ambiente', 'Ambience'], vol_sfx: ['Efectos', 'Effects'],
+  ttsVoice: ['Voz sintetizada de Lumi (del navegador)', 'Lumi synthesized voice (browser)'],
   subtitles: ['Subtítulos', 'Subtitles'], textScale: ['Tamaño de texto', 'Text size'], highContrast: ['Alto contraste', 'High contrast'],
   reduceMotion: ['Reducir animaciones', 'Reduce motion'], reduceFlashes: ['Reducir efectos luminosos', 'Reduce light effects'],
   camSensitivity: ['Sensibilidad de cámara', 'Camera sensitivity'], invertY: ['Invertir eje vertical', 'Invert vertical axis'],
@@ -91,7 +91,7 @@ const D = {
   touchHint: ['Joystick izquierdo: moverse · arrastra a la derecha: cámara', 'Left stick: move · drag right side: camera'],
   version: ['Versión', 'Version'],
   phase: ['Fase', 'Phase'],
-  irisName: ['IRIS', 'IRIS'],
+  irisName: ['Lumi', 'Lumi'],
 } satisfies Record<string, [string, string]>;
 
 export type TKey = keyof typeof D;

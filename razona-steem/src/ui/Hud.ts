@@ -3,7 +3,7 @@
  * solo cuando hace falta, la integridad. Las tarjetas de capítulo cuentan la historia en orden.
  */
 import type { Game } from '../core/Game';
-import { i18n, t } from '../systems/I18n';
+import { i18n, t, L } from '../systems/I18n';
 import { keyLabel } from '../systems/Settings';
 import { Minimap, type MapMarker } from './Minimap';
 import { h } from './dom';
@@ -19,7 +19,7 @@ export const CHAPTERS: Chapter[] = [
     story: { es: 'NULL alteró la historia de una aldea antigua. La anomalía está en las canchas del colegio.', en: 'NULL altered the history of an ancient village. The anomaly is on the school courts.' },
     goal: { es: 'Ve a las canchas (sigue la flecha)', en: 'Go to the courts (follow the arrow)' } },
   { n: 2, title: { es: 'Las pistas', en: 'The clues' },
-    story: { es: 'Los restos de la aldea están en la excavación. Algunos solo se ven con el escáner.', en: 'The village remains are in the dig site. Some can only be seen with the scanner.' },
+    story: { es: 'NULL dispersó las 7 pistas por todo el colegio. Sigue la flecha naranja: te dice a dónde ir.', en: 'NULL scattered the 7 clues all over the school. Follow the orange arrow: it tells you where to go.' },
     goal: { es: 'Encuentra las pistas', en: 'Find the clues' } },
   { n: 3, title: { es: 'La verdad', en: 'The truth' },
     story: { es: 'Con las pistas reunidas, demuestra qué pasó de verdad y desmiente a NULL.', en: 'With the clues gathered, prove what really happened and expose NULL.' },
@@ -108,17 +108,29 @@ export class Hud {
       if (ci === 0) keys = [[touch ? '✋' : 'WASD', es ? 'moverse' : 'move']];
       if (ci === 1) {
         prog = `${p.collected.length}/${m.def.evidences.length}`;
-        const hidden = m.def.evidences.some(e => e.hidden && !p.revealed.includes(e.id));
-        if (hidden && p.collected.length >= 4) text = es ? 'Faltan pistas ocultas: usa el escáner' : 'Hidden clues remain: use the scanner';
-        keys = [[keyLabel(k.interact), es ? 'examinar' : 'examine'], [keyLabel(k.scan), es ? 'escanear' : 'scan']];
+        const nc = g.nextClue();
+        if (nc) {
+          const place = nc.e.def.place ? L(nc.e.def.place) : '';
+          if (nc.hidden) {
+            if (nc.d > 10) { text = es ? `Pista oculta en ${place} → ve allí` : `Hidden clue at ${place} → go there`; keys = [['➜', es ? 'sigue la flecha' : 'follow arrow']]; }
+            else { text = es ? 'Pulsa el escáner junto al «?» para revelar la pista' : 'Use the scanner next to the «?» to reveal the clue'; keys = [[touch ? (es ? 'Escáner' : 'Scan') : keyLabel(k.scan), es ? 'escanear' : 'scan']]; }
+          } else if (nc.d > 4) { text = es ? `Ve a: ${place}` : `Go to: ${place}`; keys = [['➜', es ? 'sigue la flecha' : 'follow arrow']]; }
+          else { text = es ? `Examina «${L(nc.e.def.title)}»` : `Examine «${L(nc.e.def.title)}»`; keys = [[touch ? (es ? 'Usar' : 'Use') : keyLabel(k.interact), es ? 'examinar' : 'examine']]; }
+        }
       }
-      if (ci === 2) keys = [[keyLabel(k.board), es ? 'tablero' : 'board']];
+      if (ci === 2) {
+        const fl = g.reportFlags();
+        if (fl < 3) { text = es ? 'Marca las 3 frases FALSAS del informe ARCH-7' : 'Flag the 3 FALSE statements in the ARCH-7 report'; prog = `${fl}/3`; keys = [[touch ? (es ? 'Usar' : 'Use') : keyLabel(k.interact), es ? 'abrir informe' : 'open report']]; }
+        else keys = [[touch ? (es ? 'Tablero' : 'Board') : keyLabel(k.board), es ? 'abrir tablero' : 'open board']];
+      }
       if (ci === 3) { prog = `${Math.min(p.answers.length, 5)}/5`; keys = [['▸', es ? 'clic aquí' : 'click here']]; }
       if (threat) { text = es ? '¡Criatura NULL! Purifícala con el escáner' : 'NULL creature! Purify it with the scanner'; keys = [[keyLabel(k.scan), es ? 'escanear' : 'scan']]; }
+      if (!touch && !threat) keys.push([keyLabel(k.help), 'Lumi']);
       const key = `${ci}|${text}|${prog}|${keys.join()}|${i18n.lang}|${threat}`;
       if (key !== this.barKey) {
         this.barKey = key;
         this.barChap.textContent = ci < 4 ? `${es ? 'CAPÍTULO' : 'CHAPTER'} ${ch.n} · ${ch.title[i18n.lang].toUpperCase()}` : ch.title[i18n.lang].toUpperCase();
+        if (this.barText.textContent !== text && !threat && g.mode === 'play') setTimeout(() => g.lumi.sayOnce(text), 900); // Lumi lo repite junto al jugador
         this.barText.textContent = text;
         this.barProg.textContent = prog; this.barProg.classList.toggle('hidden', !prog);
         this.barKeys.innerHTML = ''; this.barKeys.append(...keys.map(([a, b]) => h('span', null, h('kbd', null, a), b)));
@@ -187,7 +199,7 @@ export class Hud {
     let i = 0, timer = 0;
     const txt = h('span', { class: 'txt' });
     const el = h('div', { id: 'dialog', role: 'status', 'aria-live': 'polite', class: who ? 'npc npc-' + who.id : '' },
-      who ? h('span', { class: 'who' }, who.name, h('small', null, who.role)) : h('span', { class: 'who' }, 'IRIS'), txt);
+      who ? h('span', { class: 'who' }, who.name, h('small', null, who.role)) : h('span', { class: 'who' }, 'LUMI'), txt);
     this.dialogEl = el;
     document.getElementById('ui')!.appendChild(el);
     const show = () => {
@@ -273,7 +285,8 @@ export class Hud {
       h('div', { class: 'tbtns' },
         b(es ? 'Usar' : 'Use', 'big', () => g.input.tap('interact')),
         b(es ? 'Escáner' : 'Scan', 'big scan', () => g.input.tap('scan')),
-        b(es ? 'Tablero' : 'Board', '', () => g.input.tap('board'))));
+        b(es ? 'Tablero' : 'Board', '', () => g.input.tap('board')),
+        b('✦ Lumi', 'lumi', () => g.input.tap('help'))));
     document.getElementById('ui')!.appendChild(this.touch);
   }
 }

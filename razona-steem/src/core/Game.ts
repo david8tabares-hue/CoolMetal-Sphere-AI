@@ -8,6 +8,7 @@ import { Campus2D, type Entity, type Interactable } from '../world/Campus2D';
 import { SECTORS, SPAWN_PX, TREES, toWorld, type SectorId } from '../world/CampusLayout';
 import { Ambient } from '../world/Ambient';
 import { Npcs } from '../world/Npcs';
+import { Lumi } from '../world/Lumi';
 import { Mobs, PULSE_R, ZAP_R } from '../world/Mobs';
 import { DrawCache } from '../render/Cache';
 import { drawLights, type Light } from '../render/Glow';
@@ -74,6 +75,8 @@ export class Game {
   private saveWarnT = -999;
   mobs!: Mobs;
   npcs!: Npcs;
+  lumi = new Lumi();
+  private npcPointed = new Set<string>();
   private scanQueued = false;
   private idleT = 0;
   integrity = 100;
@@ -84,7 +87,7 @@ export class Game {
   private camFocus: { x: number; z: number; zoom: number; until: number } | null = null;
   private clickMark: { x: number; z: number; t: number } | null = null;
   recommended = { profile: 'balanced' as Settings['gfx'], reason: '' };
-  version = '0.8.0';
+  version = '0.9.0';
 
   async boot(onProgress: (p: number, msg: string) => void) {
     const t0 = performance.now();
@@ -108,13 +111,14 @@ export class Game {
       this.ambient.burst(m.x, m.z, 1.2, '#ffffff', m.kind === 'brute' ? 2.2 : 1.4);
       this.ambient.ring(m.x, m.z, '#ff2d55', m.kind === 'brute' ? 3 : 2, 0.45);
       if (m.kind === 'brute') this.player.play('cheer', 1.3);
+      this.lumi.setMood('happy', 1);
     };
     this.mobs.onDamage = m => {
       this.ambient.sparks(m.x, m.z, 1.4, '#00E5FF', 12); this.ambient.burst(m.x, m.z, 1.4, '#7ff3ff', 1.6);
       this.ambient.floatText(m.x, m.z, 1.2, i18n.lang === 'es' ? `¡Impacto! ${m.hp} más` : `Hit! ${m.hp} more`, '#7ff3ff');
       this.audio.click();
     };
-    this.mobs.onNotice = () => { if (this.elapsed - this.noticeT > 4) { this.noticeT = this.elapsed; this.audio.glitch(); } };
+    this.mobs.onNotice = () => { if (this.elapsed - this.noticeT > 4) { this.noticeT = this.elapsed; this.audio.glitch(); this.lumi.setMood('alert', 1.5); this.lumi.sayOnce(i18n.lang === 'es' ? '¡Cuidado, una criatura NULL! Pulsa Q.' : 'Careful, a NULL creature! Press Q.'); } };
     this.ambient = new Ambient(TREES.map(([x, y]) => toWorld(x, y)), () => this.v.P.details || this.v.profile === 'performance');
     this.input = new Input(canvas, this.settings);
     this.audio = new AudioSystem(this.settings);
@@ -209,7 +213,7 @@ export class Game {
     if (this.intro) pushVis(this.intro.entities());
     const showPlayer = this.mode !== 'menu';
     if (showPlayer) ents.push({ x: this.player.pos.x, z: this.player.pos.z + 0.01, r: 2, draw: (c, t2) => this.player.draw(c, t2, 1.55) });
-    if (showPlayer && this.mode !== 'map') ents.push({ x: this.iris.x, z: this.iris.z, r: 2, draw: (c, t2) => drawIris(c, this.iris.x, this.iris.z - this.iris.h * 0.62, t2, this.irisTalking > 0, Math.sign(this.player.pos.x - this.iris.x)) });
+    if (showPlayer && this.mode !== 'map') ents.push({ x: this.iris.x, z: this.iris.z, r: 2, draw: (c, t2) => drawIris(c, this.iris.x, this.iris.z - this.iris.h * 0.62, t2, this.irisTalking > 0 || !!this.lumi.bubble, Math.sign(this.player.pos.x - this.iris.x), this.lumi.mood, this.lumi.leading || this.lumi.mood === 'point' ? this.lumi.pointAng : null) });
     ents.sort((a, b) => a.z - b.z);
     const pp = this.player.pos;
     for (const e of ents) {
@@ -222,6 +226,7 @@ export class Game {
     }
     v.drawn = ents.length;
     this.ambient.drawParticles(ctx);
+    if (this.mode === 'play') this.lumi.drawTrail(ctx);
     // capa de luz (resplandores aditivos)
     const lights: Light[] = this.campus.lights.slice();
     if (this.mode !== 'menu') lights.push({ x: this.iris.x, z: this.iris.z, h: this.iris.h, color: '#00E5FF', r: 2.6, pulse: 1, a: 0.7 });
@@ -238,7 +243,7 @@ export class Game {
     // etiqueta de la reconstrucción (pantalla)
     v.screenTransform();
     this.ambient.drawOverlay(ctx, v, tt);
-    if (this.mode === 'play' && !this.modal) this.drawWaypoint(ctx);
+    if (this.mode === 'play' && !this.modal) { this.drawWaypoint(ctx); this.lumi.drawBubble(ctx, v); }
     const rc = this.mission?.recon;
     if (rc?.active && this.mode !== 'map') {
       const p = rc.labelPos(), s = v.toScreen(p.x, p.z, 4);
@@ -272,7 +277,9 @@ export class Game {
     const look = this.input.consumeLook();
     if (!blocked && look.wheel) this.userZoom = Math.max(0.9, Math.min(2.8, this.userZoom * (1 - look.wheel * 0.1)));
     const click = this.input.consumeClick();
-    if (click && !blocked) {
+    const ls = this.v.toScreen(this.lumi.x, this.lumi.z, this.lumi.h);
+    if (click && !blocked && Math.hypot(click.x - ls.x, click.y - ls.y) < 34) this.lumiHelp(); // tocar a Lumi = pedir ayuda
+    else if (click && !blocked) {
       const w = this.v.toWorld(click.x, click.y);
       const hit = this.findInteractableAt(w.x, w.z);
       this.player.target = hit ? { x: hit.pos.x + (this.player.pos.x > hit.pos.x ? 1.2 : -1.2), z: hit.pos.z + 0.8 } : w;
@@ -297,6 +304,8 @@ export class Game {
       if (this.input.pressed('files')) this.openCourses();
       if (this.input.pressed('inventory')) this.openInventory();
       if (this.input.pressed('pause')) this.openPause();
+      if (this.input.pressed('help')) this.lumiHelp();
+      this.lumiWatchNpcs();
     } else this.input.clearPressed();
     if (!this.hud.moved && Math.hypot(this.player.vel.x, this.player.vel.z) > 1) this.moveTime += dt;
     if (this.moveTime > 0.8) this.hud.moved = true;
@@ -317,7 +326,7 @@ export class Game {
     const m = this.mission, p = m?.prog;
     this.mobs.mode = this.settings.mobs;
     this.mobs.active = !!(m && p && !p.completed && !p.boardSolved && p.phase >= 2);
-    this.mobs.home = m ? m.anomalyPos : null;
+    this.mobs.home = m ? (p && p.phase === 4 ? this.nextClue()?.e.pos ?? m.anomalyPos : m.anomalyPos) : null; // las criaturas rondan la pista que buscas
     if (!blocked) this.mobs.update(dt, { x: this.player.pos.x, z: this.player.pos.z, y: this.player.y }, this.invuln > 0 || this.player.dodgeT > 0);
     if (this.elapsed - this.lastHit > 3 && this.integrity < 100) this.integrity = Math.min(100, this.integrity + 8 * dt);
     this.hud.setIntegrity(this.integrity, this.mobs.active && this.settings.mobs !== 'off');
@@ -328,6 +337,7 @@ export class Game {
     this.integrity = Math.max(this.showcase ? 15 : 0, this.integrity - dmg);
     this.lastHit = this.elapsed; this.invuln = 1.2;
     this.player.play('hurt', 0.5);
+    this.lumi.setMood('sad', 1.2); this.lumi.sayOnce(i18n.lang === 'es' ? '¡Ay! Pulsa Q para purificarlas antes de que lleguen.' : 'Ouch! Press Q to purify them before they reach you.');
     const dx = this.player.pos.x - from.x, dz = this.player.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.player.vel.x = dx / d * 9; this.player.vel.z = dz / d * 9;
     this.v.shake = this.settings.reduceMotion ? 0 : 0.35;
@@ -377,6 +387,95 @@ export class Game {
     ctx.restore();
   }
 
+  /** Presentación de Lumi al empezar: vuela alrededor del jugador, saluda y explica cómo ayuda. */
+  lumiIntro() {
+    if (this.mode !== 'play' || this.showcase) return;
+    const es = i18n.lang === 'es', touch = this.input.usingTouch;
+    this.lumi.setMood('hello', 2.4); this.player.play('wave', 1.6); this.audio.reveal();
+    this.ambient.sparks(this.player.pos.x, this.player.pos.z, 3.5, '#7ff3ff', 16);
+    const q = this.npcs?.list.find(n => n.def.id === 'quishpe');
+    this.say([
+      es ? '¡Hola! Soy Lumi, tu guía holográfica. Te acompaño en toda la investigación.' : "Hi! I'm Lumi, your holographic guide. I'll be with you for the whole investigation.",
+      es ? 'Cuando el objetivo esté lejos, iré DELANTE de ti con una flecha: solo sígueme.' : "When the goal is far away, I'll fly AHEAD of you with an arrow: just follow me.",
+      es ? (touch ? '¿No sabes qué hacer? Toca el botón «Lumi» o tócame a mí y te lo explico paso a paso.' : '¿No sabes qué hacer? Pulsa H (o haz clic sobre mí) y te lo explico paso a paso.') : (touch ? "Not sure what to do? Tap the «Lumi» button or tap me and I'll explain step by step." : "Not sure what to do? Press H (or click me) and I'll explain step by step."),
+      es ? 'Las personas con un «!» naranja tienen algo que contarte. ¡La Dra. Quishpe está aquí al lado!' : 'People with an orange «!» have something to tell you. Dr. Quishpe is right next to us!',
+    ], () => { if (q) { this.lumi.lookAt(q.pos, 3); this.lumi.say(es ? 'Habla con ella (E) o ve directo a las canchas.' : 'Talk to her (E) or head straight to the courts.'); } }, true);
+  }
+
+  /** Ayuda de Lumi (H, tocarla o botón): qué hacer ahora, paso a paso. */
+  lumiHelp() {
+    const es = i18n.lang === 'es', touch = this.input.usingTouch, m = this.mission;
+    const E = touch ? (es ? 'el botón «Usar»' : 'the «Use» button') : 'E', Q = touch ? (es ? 'el botón «Escáner»' : 'the «Scan» button') : 'Q', TAB = touch ? (es ? 'el botón «Tablero»' : 'the «Board» button') : 'Tab';
+    this.lumi.setMood('point', 2.5);
+    let lines: string[];
+    if (!m) lines = [es ? 'Ve a la Central de Operaciones (sigue mi flecha) y elige una investigación.' : 'Go to the Operations Centre (follow my arrow) and pick an investigation.'];
+    else {
+      const p = m.prog;
+      if (p.completed) lines = [es ? '¡Investigación completa! Puedes recorrer la aldea reconstruida, hablar con todos o entrenar en el Centro de Entrenamiento.' : 'Investigation complete! Walk through the rebuilt village, talk to everyone or train at the Training Centre.'];
+      else if (p.phase <= 3) lines = [
+        es ? 'Paso 1: ve a las canchas, donde está la anomalía roja. Yo voy delante: sígueme.' : 'Step 1: go to the courts, where the red anomaly is. I fly ahead: follow me.',
+        es ? `Por el camino, si una criatura roja te persigue, pulsa ${Q}.` : `On the way, if a red creature chases you, press ${Q}.`];
+      else if (p.phase === 4) {
+        const nc = this.nextClue(); const place = nc?.e.def.place ? L(nc.e.def.place) : '';
+        lines = [es ? `Paso 2: reúne las 7 pistas. Llevas ${p.collected.length} de 7.` : `Step 2: gather the 7 clues. You have ${p.collected.length} of 7.`];
+        if (nc?.hidden) lines.push(es ? `La siguiente está OCULTA en ${place}. Ve hasta el círculo con «?» y pulsa ${Q}.` : `The next one is HIDDEN at ${place}. Go to the circle with «?» and press ${Q}.`);
+        else if (nc) lines.push(es ? `La siguiente está en ${place}. Acércate y pulsa ${E} para examinarla.` : `The next one is at ${place}. Get close and press ${E} to examine it.`);
+        lines.push(es ? 'Al examinar: lee las frases. Se guarda sola. Si una frase te parece clave, tócala y márcala «Dato clave».' : 'When examining: read the sentences. It saves itself. If a sentence seems key, tap it and mark «Key fact».');
+        lines.push(es ? 'Puedes viajar rápido abriendo el mapa (M).' : 'You can fast-travel by opening the map (M).');
+      } else if ((p.phase === 5 || p.phase === 6) && this.reportFlags() < 3) lines = [
+        es ? `Paso 3a: abre el Informe ARCH-7 (junto a la anomalía) con ${E}.` : `Step 3a: open the ARCH-7 report (next to the anomaly) with ${E}.`,
+        es ? 'NULL metió 3 frases FALSAS. Toca cada frase que ninguna pista material respalde y pulsa «⚠ Contradicción».' : 'NULL slipped in 3 FALSE statements. Tap each one no material clue supports and press «⚠ Contradiction».',
+        es ? `Llevas ${this.reportFlags()} de 3.` : `You have ${this.reportFlags()} of 3.`];
+      else if (p.phase === 5 || p.phase === 6) lines = [
+        es ? `Paso 3b: abre el tablero con ${TAB}.` : `Step 3b: open the board with ${TAB}.`,
+        es ? 'Toca una pista, luego una hipótesis, y elige qué relación tienen (Evidencia, Contradicción, Causa…).' : 'Tap a clue, then a hypothesis, and choose how they relate (Evidence, Contradiction, Cause…).',
+        es ? 'A la derecha ves la lista de requisitos: se ponen en verde cuando los cumples. Luego pulsa «Comprobar».' : 'On the right you see the requirements list: they turn green when met. Then press «Check».'];
+      else if (p.phase === 7) lines = [es ? `Paso 4: vuelve al Informe ARCH-7 y pulsa ${E} para empezar el desafío de NULL. No hay límite de tiempo.` : `Step 4: go back to the ARCH-7 report and press ${E} to start NULL's challenge. There is no time limit.`];
+      else lines = [es ? 'Observa la reconstrucción: es lo que las evidencias permiten afirmar.' : 'Watch the reconstruction: it is what the evidence allows us to claim.'];
+    }
+    this.say(lines, undefined, true);
+  }
+
+  /** Lumi avisa cuando un personaje con novedades está cerca. */
+  private lumiWatchNpcs() {
+    if (!this.npcs || this.irisTalking > 0 || document.getElementById('dialog')) return;
+    const ci = this.hud.chapterIndex();
+    for (const n of this.npcs.list) {
+      const key = n.def.id + ':' + ci;
+      if (this.npcPointed.has(key) || !this.npcs.hasNews(n, ci)) continue;
+      if (Math.hypot(n.pos.x - this.player.pos.x, n.pos.z - this.player.pos.z) < 10) {
+        this.npcPointed.add(key);
+        this.lumi.lookAt(n.pos, 3.5); this.lumi.setMood('point', 2);
+        this.lumi.say(i18n.lang === 'es' ? `¡Mira! ${n.def.name.es} quiere hablarte. Acércate y pulsa E.` : `Look! ${n.def.name.en} wants to talk to you. Get close and press E.`);
+        n.greetT = 1.6;
+        break;
+      }
+    }
+  }
+
+  /** Pista pendiente más cercana (visible u oculta) y su distancia. */
+  nextClue() {
+    const m = this.mission; if (!m) return null;
+    let best: (typeof m.evidences)[number] | null = null, bd = Infinity;
+    for (const e of m.evidences) if (!m.prog.collected.includes(e.def.id)) { const d = dist(e.pos, this.player.pos); if (d < bd) { bd = d; best = e; } }
+    return best ? { e: best, d: bd, hidden: !best.visible } : null;
+  }
+  /** Frases falsas del informe ARCH-7 ya marcadas como contradicción (0–3). */
+  reportFlags() {
+    const m = this.mission; if (!m) return 0;
+    const ev = m.def.evidences.find(e => e.id === 'E6'); if (!ev) return 3;
+    return ev.fragments.filter(f => f.kind === 'manipulated' && m.prog.flagged[f.id] === 'contra').length;
+  }
+  /** Nombre del lugar hacia el que apunta la flecha. */
+  objectivePlace(): string {
+    const m = this.mission; if (!m) return '';
+    const p = m.prog;
+    if (p.phase <= 3) return i18n.lang === 'es' ? 'Canchas · anomalía' : 'Courts · anomaly';
+    if (p.phase === 4) { const nc = this.nextClue(); return nc?.e.def.place ? L(nc.e.def.place) : ''; }
+    if (p.phase === 5 || p.phase === 6 || p.phase === 7) return i18n.lang === 'es' ? 'Informe ARCH-7' : 'ARCH-7 report';
+    return '';
+  }
+
   /** Punto al que debe ir el jugador ahora mismo (o null si la siguiente acción no es caminar). */
   objectiveTarget(): { x: number; z: number } | null {
     const m = this.mission;
@@ -385,11 +484,8 @@ export class Game {
     const p = m.prog;
     if (p.completed) return p.phase >= 10 ? ops : null;
     if (p.phase <= 3) return m.anomalyPos;
-    if (p.phase === 4) {
-      let best: { x: number; z: number } | null = null, bd = Infinity;
-      for (const e of m.evidences) if (e.visible && !p.collected.includes(e.def.id)) { const d = dist(e.pos, this.player.pos); if (d < bd) { bd = d; best = e.pos; } }
-      return best ?? m.anomalyPos;
-    }
+    if (p.phase === 4) return this.nextClue()?.e.pos ?? m.anomalyPos;
+    if ((p.phase === 5 || p.phase === 6) && this.reportFlags() < 3) return m.evidences.find(e => e.def.id === 'E6')!.pos;
     if (p.phase === 7) return m.evidences.find(e => e.def.id === 'E6')!.pos;
     return null;
   }
@@ -412,7 +508,13 @@ export class Game {
     ctx.rotate(ang); ctx.fillStyle = '#FF8A34'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
     ctx.restore();
     ctx.font = '600 12px "Inter", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#F0F6FF'; ctx.fillText(`${d} m`, x, y + 33);
+    const place = this.objectivePlace();
+    const label = place ? `${place} · ${d} m` : `${d} m`;
+    ctx.font = '600 12px "Inter", system-ui, sans-serif';
+    const lw2 = ctx.measureText(label).width + 16;
+    const lx = Math.max(lw2 / 2 + 6, Math.min(v.W - lw2 / 2 - 6, x));
+    ctx.fillStyle = 'rgba(12,16,28,0.85)'; ctx.beginPath(); ctx.roundRect(lx - lw2 / 2, y + 24, lw2, 20, 10); ctx.fill();
+    ctx.fillStyle = '#FFD2A8'; ctx.fillText(label, lx, y + 34.5);
   }
 
   private followCamera(dt: number) {
@@ -427,12 +529,10 @@ export class Game {
 
   private updateIris(dt: number) {
     this.irisTalking = Math.max(0, this.irisTalking - dt);
-    const p = this.player.pos;
-    const side = Math.sin(this.player.facing) >= 0 ? -1 : 1;
-    const tx = p.x + side * 1.1, tz = p.z - 0.4;
-    const k = 1 - Math.exp(-3.5 * dt);
-    this.iris.x += (tx - this.iris.x) * k; this.iris.z += (tz - this.iris.z) * k;
-    this.iris.h = 3.8 + Math.sin(this.elapsed * 1.6) * 0.15 + this.player.y;
+    const pl = this.player;
+    const tgt = this.mode === 'play' ? this.objectiveTarget() : null;
+    this.lumi.update(dt, { x: pl.pos.x, z: pl.pos.z, y: pl.y, facing: pl.facing }, tgt, this.irisTalking > 0 || !!this.modal, this.settings.reduceMotion);
+    this.iris.x = this.lumi.x; this.iris.z = this.lumi.z; this.iris.h = this.lumi.h;
   }
 
   private updateMenuCamera(dt: number) {
@@ -478,7 +578,10 @@ export class Game {
       case 'archive': this.player.play('terminal'); Screens.openArchive(this); break;
       case 'npc': {
         const r = this.npcs.talk(it.id, this.hud.chapterIndex(), i18n.lang);
-        if (r) { this.player.play('talk', 2.2); this.hud.dialog(r.lines, undefined, { name: r.name, role: r.role, id: it.id }); }
+        if (r) {
+          this.player.play('talk', 2.2); this.lumi.lookAt(it.pos, 2);
+          this.hud.dialog(r.lines, () => { this.lumi.setMood('happy', 1); this.lumi.say(lumiComment(it.id, i18n.lang)); }, { name: r.name, role: r.role, id: it.id });
+        }
         break;
       }
       case 'nullGate':
@@ -529,7 +632,7 @@ export class Game {
     this.setModal(openEvidencePanel(def, ev, prog, {
       onCollect: eid => {
         if (!prog.collected.includes(eid)) {
-          prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist();
+          prog.collected.push(eid); this.audio.pickup(); this.player.play('pickup'); this.lumi.setMood('happy', 1.4); this.state.rewards.points += 20; this.mission!.syncVisibility(); this.persist();
           const e = this.mission!.evidences.find(x => x.def.id === eid)!;
           const sp = this.v.toScreen(e.pos.x, e.pos.z, 1.2);
           setTimeout(() => this.hud.flyToMission(sp.x, sp.y, `${eid} · ${L(e.def.title)}`), 350);
@@ -628,6 +731,12 @@ export class Game {
     const p = m.prog;
     if (p.phase === 2 && dist(m.anomalyPos, this.player.pos) < 30) {
       p.phase = 3; this.audio.glitch();
+      if (!this.showcase && m.def.evidences.some(e => e.spot)) {
+        const es = i18n.lang === 'es';
+        this.say([es ? 'La anomalía está aquí… pero NULL dispersó los 7 fragmentos de la excavación por TODO el colegio.' : 'The anomaly is here… but NULL scattered the 7 dig fragments across the WHOLE school.',
+          es ? 'Sigue la flecha naranja: te lleva a la pista más cercana y te dice dónde está. Las que tienen «?» están ocultas: acércate y pulsa Q.' : 'Follow the orange arrow: it leads to the nearest clue and tells you where it is. Those marked «?» are hidden: get close and press Q.',
+          es ? 'Puedes viajar rápido con el mapa (M).' : 'You can fast-travel with the map (M).']);
+      }
 
       this.audio.setMood('investigate');
     }
@@ -650,13 +759,13 @@ export class Game {
     this.mission?.dispose();
     const prog: MissionProgress = this.state.missions[id] ?? (this.state.missions[id] = newMissionProgress());
     this.state.activeMission = id;
-    this.mission = new MissionRuntime(def, this.campus, prog, i18n.lang);
+    this.mission = new MissionRuntime(def, this.campus, prog, i18n.lang, !this.showcase);
     this.enterPlay();
     if (prog.phase <= 1) {
       if (this.showcase) { prog.phase = 2; this.persist(); }
       else {
         this.mode = 'story'; this.hud.show(false);
-        this.prologue = new Prologue(this, () => { this.prologue = null; prog.phase = 2; this.persist(); this.mode = 'play'; this.hud.show(true); });
+        this.prologue = new Prologue(this, () => { this.prologue = null; prog.phase = 2; this.persist(); this.mode = 'play'; this.hud.show(true); setTimeout(() => this.lumiIntro(), 2600); });
       }
     } else if (prog.phase === 7 && !prog.completed) {
       setTimeout(() => this.startChallenge(), 400);
@@ -722,7 +831,7 @@ export class Game {
   }
 
   // ——————————————————— Interfaz ———————————————————
-  say(lines: string[], done?: () => void) { this.hud.dialog(lines, done); }
+  say(lines: string[], done?: () => void, _lumi = false) { this.hud.dialog(lines, done); }
   speak(line: string) { this.irisTalking = Math.min(6, line.length * 0.05); this.audio.iris(line, i18n.lang); }
   toast(msg: string, kind: 'info' | 'good' | 'warn' = 'info') { this.hud.toast(msg, kind); }
   setModal(m: Modal) { this.modal?.close(); this.modal = m; this.player.target = null; }
@@ -793,4 +902,17 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const words = text.split(' '); const out: string[] = []; let cur = '';
   for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > max && cur) { out.push(cur); cur = w; } else cur = tt; }
   if (cur) out.push(cur); return out;
+}
+
+/** Comentario de Lumi después de hablar con cada personaje. */
+function lumiComment(id: string, lang: 'es' | 'en') {
+  const c: Record<string, [string, string]> = {
+    quishpe: ['La Dra. Quishpe confía en ti. ¡Vamos!', 'Dr. Quishpe trusts you. Let’s go!'],
+    mateo: ['Mateo sabe de escáneres. Recuerda: círculo rojo = pulsa Q.', 'Mateo knows scanners. Remember: red circle = press Q.'],
+    cevallos: ['«¿Cómo sabemos que pasó?» Me encanta esa pregunta.', '"How do we know it happened?" I love that question.'],
+    valeria: ['Valeria tiene razón: lo espectacular necesita pruebas.', 'Valeria is right: spectacular claims need proof.'],
+    luis: ['Don Luis conoce el colegio mejor que nadie.', 'Don Luis knows the school better than anyone.'],
+  };
+  const v = c[id] ?? ['¡Sigamos!', 'Let’s keep going!'];
+  return lang === 'es' ? v[0] : v[1];
 }

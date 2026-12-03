@@ -101,7 +101,8 @@ export const NPC_DEFS: NpcDef[] = [
   },
 ];
 
-interface NpcState { def: NpcDef; home: Vec2; pos: Vec2; facing: number; t: number; speed: number; phase: number; talkT: number; dir: 1 | -1; along: number; }
+export interface NpcState { def: NpcDef; home: Vec2; pos: Vec2; facing: number; t: number; speed: number; phase: number; talkT: number; dir: 1 | -1; along: number;
+  greetT: number; gest: string; gestT: number; nextGest: number; near: boolean; }
 
 export class Npcs {
   list: NpcState[] = [];
@@ -111,15 +112,25 @@ export class Npcs {
     for (const def of NPC_DEFS) {
       const p0 = places[def.id]; if (!p0) continue;
       const p = world.nearestFree(p0.x, p0.z, 0.5, 8) ?? p0;
-      this.list.push({ def, home: { ...p }, pos: { ...p }, facing: 0, t: Math.random() * 10, speed: 0, phase: 0, talkT: 0, dir: 1, along: 0 });
+      this.list.push({ def, home: { ...p }, pos: { ...p }, facing: 0, t: Math.random() * 10, speed: 0, phase: 0, talkT: 0, dir: 1, along: 0, greetT: 0, gest: 'none', gestT: 0, nextGest: 4 + Math.random() * 6, near: false });
       if (!def.patrol) world.add({ type: 'circle', x: p.x, z: p.z, r: 0.45 });
     }
   }
 
   update(dt: number, player: Vec2) {
     for (const n of this.list) {
-      n.t += dt; n.talkT = Math.max(0, n.talkT - dt);
+      n.t += dt; n.talkT = Math.max(0, n.talkT - dt); n.greetT = Math.max(0, n.greetT - dt); n.gestT = Math.max(0, n.gestT - dt);
       const dx = player.x - n.pos.x, dz = player.z - n.pos.z, d = Math.hypot(dx, dz);
+      // saluda con la mano cuando llegas
+      if (d < 5 && !n.near) n.greetT = Math.max(n.greetT, 1.3);
+      n.near = d < 6;
+      // gestos propios en reposo
+      n.nextGest -= dt;
+      if (n.nextGest <= 0 && n.talkT <= 0) {
+        n.nextGest = 5 + Math.random() * 7;
+        const opts: Record<Idle, string[]> = { tablet: ['look', 'talk'], book: ['look', 'examine'], broom: ['wave', 'look'], scanner: ['scan', 'cheer', 'look'], clipboard: ['cheer', 'look', 'talk'] };
+        const o = opts[n.def.idle]; n.gest = o[Math.floor(Math.random() * o.length)]; n.gestT = 1.4;
+      }
       if (d < 4.5 || n.talkT > 0) {
         // se gira hacia el jugador y se detiene
         n.speed = 0;
@@ -146,7 +157,7 @@ export class Npcs {
     const n = this.list.find(x => x.def.id === id); if (!n) return null;
     this.heard.add(`${id}:${Math.min(ci, n.def.chapters.length - 1)}`);
     const lines = this.chapterLines(n, ci)[lang];
-    n.talkT = Math.max(4, lines.join(' ').length * 0.055);
+    n.talkT = Math.max(4, lines.join(' ').length * 0.055); n.greetT = 1.2;
     return { name: n.def.name[lang], role: n.def.role[lang], lines };
   }
 
@@ -160,11 +171,17 @@ export class Npcs {
       draw: (ctx: CanvasRenderingContext2D, t: number) => {
         const dir = dirOf(n.facing);
         const talking = n.talkT > 0;
-        const idleAct = n.def.idle === 'scanner' && Math.sin(n.t * 0.7) > 0.8 ? 'scan' : talking ? 'talk' : 'none';
+        // prioridad: saludo → hablar (con gestos) → gesto propio → reposo
+        let act = 'none', aT = 0, aD = 2;
+        if (n.greetT > 0) { act = 'wave'; aT = n.greetT; aD = 1.6; }
+        else if (talking) { act = Math.sin(n.t * 0.9) > 0.75 ? 'examine' : 'talk'; aT = 1; aD = 2; }
+        else if (n.gestT > 0) { act = n.gest; aT = n.gestT; aD = 1.4; }
         drawCharacter(ctx, n.pos.x, n.pos.z, {
           ap: n.def.ap, outfit: n.def.outfit, dir, phase: n.phase, speed: n.speed, y: 0, crouch: false, dodge: 0,
-          action: idleAct, actionT: idleAct === 'none' ? 0 : 1, actionDur: 2, t: t + n.t * 0.01, scale: 1.45, grounded: true, student: true,
+          action: act, actionT: aT, actionDur: aD, t: t + n.t * 0.01, scale: 1.45, grounded: true, student: true,
         });
+        // puntos de «hablando…»
+        if (talking) for (let i = 0; i < 3; i++) { ctx.fillStyle = `rgba(255,255,255,${0.4 + 0.6 * ((Math.floor(t * 4) % 3) === i ? 1 : 0)})`; ctx.beginPath(); ctx.arc(n.pos.x - 0.35 + i * 0.35, n.pos.z - 4.3, 0.12, 0, Math.PI * 2); ctx.fill(); }
         // «!» si tiene algo nuevo que contar en este capítulo
         if (this.hasNews(n, ci) && !talking) {
           const y = n.pos.z - 4.6 + Math.sin(t * 4) * 0.12;
