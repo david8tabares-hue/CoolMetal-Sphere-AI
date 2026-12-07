@@ -265,7 +265,7 @@ function renderPod(){const e=ep();if(!e)return;const u=Math.max(unit,0);stop();l
   $("eps").innerHTML=EP.map((x,i)=>`<button class="ep" data-u="${i}" aria-pressed="${i===u}">${i+1}. ${x.title}<small>${T?fmt(T[i+1].duracion):x.lines.length+" líneas"}</small></button>`).join("");
   $("tr").innerHTML=e.lines.map((l,i)=>`<p class="${l[0]}" data-i="${i}"><i>${l[0]=="A"?"A":"L"}</i><span><b>${l[0]=="A"?"Ana":"Luis"}${T?" · "+fmt(T[u+1].inicios[i]):""}</b>${l[1]}</span></p>`).join("");
   $("pDur").textContent=T?fmt(dur()):`${e.lines.length} líneas`;$("pCur").textContent=T?"0:00":"1";$("pSeek").value=0;
-  if(T){const src=`audio/episodio-${u+1}.mp3`;$("pDl").hidden=false;$("pDl").href=src;$("pDl").setAttribute("download",`biologia-episodio-${u+1}.mp3`);aud.dataset.src=src;aud.removeAttribute("src")}
+  if(T){const src=`audio/episodio-${u+1}.mp3`;$("pDl").hidden=window.top!==window.self;$("pDl").href=src;$("pDl").setAttribute("download",`biologia-episodio-${u+1}.mp3`);aud.dataset.src=src;aud.removeAttribute("src")}
   mark()}
 async function ensureAudio(){if(aud.src)return true;const src=aud.dataset.src;try{if(!blobs[src]){$("pMode").textContent="Descargando audio…";const r=await fetch(src);if(!r.ok)throw 0;blobs[src]=URL.createObjectURL(await r.blob());$("pMode").textContent="Voces neuronales (Microsoft Edge TTS)"}aud.src=blobs[src];aud.playbackRate=rate;return true}catch(e){$("pMode").textContent="No se pudo cargar el audio";return false}}
 function setPlaying(p){playing=p;$("player").classList.toggle("playing",p);$("pPlay").innerHTML=`<svg><use href="#i-${p?"pause":"play"}"/></svg>`;$("pPlay").setAttribute("aria-label",p?"Pausar":"Reproducir");mark()}
