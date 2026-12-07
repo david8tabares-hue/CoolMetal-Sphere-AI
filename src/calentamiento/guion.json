@@ -1,6 +1,8 @@
 {
+  "motor": "elevenlabs",
   "voz": "es-MX-JorgeNeural",
   "velocidad": "+10%",
+  "estiloMusica": "lofi",
   "escenas": {
     "gancho0": "¿Entrenas pesado sin calentar?",
     "gancho1": "Calentar no es perder el tiempo.",

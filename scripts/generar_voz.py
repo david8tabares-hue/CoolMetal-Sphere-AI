@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Genera la voz en off de un video con edge-tts (voces neurales de Microsoft, gratis).
+Genera la voz en off de un video: edge-tts (gratis) o clips de ElevenLabs ya descargados.
 
   python3 scripts/generar_voz.py                  # video "calentamiento"
   python3 scripts/generar_voz.py --video calentamiento --voz es-ES-AlvaroNeural
+  python3 scripts/generar_voz.py --motor elevenlabs    # usa los mp3 de ElevenLabs ya descargados
 
 Lee src/<video>/guion.json y escribe:
   public/audio/<video>/<escena>.mp3      una pista por escena
@@ -22,7 +23,6 @@ import math
 import os
 import subprocess
 
-import edge_tts
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BEAT = 0.5
@@ -37,12 +37,16 @@ ORDEN = ["gancho", "porque", "movilidad", "activacion", "aproximacion", "cierre"
 
 p = argparse.ArgumentParser()
 p.add_argument("--video", default="calentamiento")
+p.add_argument("--motor", choices=["edge", "elevenlabs"], default=None,
+               help="edge = edge-tts (gratis, sintetiza aquí). elevenlabs = usa los mp3 ya descargados en "
+                    "public/audio/<video>/ y los tiempos de src/<video>/palabras.elevenlabs.json (no gasta nada).")
 p.add_argument("--voz", default=None, help="sustituye la voz del guion (p. ej. es-ES-AlvaroNeural)")
 p.add_argument("--velocidad", default=None, help="p. ej. +6%%")
 args = p.parse_args()
 
 carpeta_src = os.path.join(RAIZ, "src", args.video)
 guion = json.load(open(os.path.join(carpeta_src, "guion.json"), encoding="utf-8"))
+args.motor = args.motor or guion.get("motor", "edge")  # en guion.json: "edge" (gratis) o "elevenlabs"
 VOZ = args.voz or guion["voz"]
 VELOCIDAD = args.velocidad or guion["velocidad"]
 salida_audio = os.path.join(RAIZ, "public", "audio", args.video)
@@ -51,11 +55,15 @@ PROXY = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
 
 
 async def sintetizar(nombre, texto, intentos=5):
+    if args.motor == "elevenlabs":
+        tiempos = json.load(open(os.path.join(carpeta_src, "palabras.elevenlabs.json"), encoding="utf-8"))
+        return os.path.join(salida_audio, f"{nombre}.mp3"), [dict(w) for w in tiempos[nombre]]
+    import edge_tts
     """Pide la voz al servicio; reintenta si corta la conexión (fallo temporal habitual)."""
     for n in range(intentos):
         try:
             return await _sintetizar(nombre, texto)
-        except edge_tts.exceptions.EdgeTTSException as e:
+        except edge_tts.exceptions.EdgeTTSException as e:  # noqa: F821
             if n == intentos - 1:
                 raise
             print(f"  … reintento {n + 1} ({type(e).__name__})")
@@ -163,9 +171,15 @@ async def main():
     musica = dict(duracion=total, drop=duraciones["gancho"],
                   a=(inicios["porque"], inicios["movilidad"]),
                   lleno=(inicios["movilidad"], inicios["cierre"]), ligero=None,
-                  final=(inicios["cierre"], total), salida=f"musica-{args.video}", efectos=False)
+                  final=(inicios["cierre"], total), salida=f"musica-{args.video}", efectos=False,
+                  estilo=guion.get("estiloMusica", "house"))
 
-    datos = {"voz": VOZ, "velocidad": VELOCIDAD, "fps": FPS, "entrada": ENTRADA, "orden": ORDEN,
+    if args.motor == "elevenlabs":
+        tiempos = json.load(open(os.path.join(carpeta_src, "palabras.elevenlabs.json"), encoding="utf-8"))
+        voz_txt = tiempos["_fuente"]
+    else:
+        voz_txt = VOZ
+    datos = {"motor": args.motor, "voz": voz_txt, "velocidad": VELOCIDAD, "fps": FPS, "entrada": ENTRADA, "orden": ORDEN,
              "duraciones": duraciones, "escenas": escenas, "musica": musica}
     ruta = os.path.join(carpeta_src, "voz.generated.json")
     with open(ruta, "w", encoding="utf-8") as f:

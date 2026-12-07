@@ -27,7 +27,8 @@ BPM = 120
 BEAT = 60 / BPM          # 0,5 s → 15 frames a 30 fps: los cortes caen en el beat
 BAR = 4 * BEAT
 # Secciones en segundos de video: a = ritmo base, lleno = todo, ligero = sin bajo, final = cierre.
-# estilo: "house" (por defecto, 4x4 con bombeo) o "trap" (medio tiempo, 808, hi-hats en ráfaga, campanas).
+# estilo: "house" (por defecto, 4x4 con bombeo), "trap" (medio tiempo, 808, hi-hats en ráfaga, campanas)
+# o "lofi" (groove tranquilo con swing, piano eléctrico, bajo redondo y crujido de vinilo).
 PERFILES = {
     "sobrecarga": dict(duracion=38.0, drop=3.0, a=(3, 8), lleno=(8, 26), ligero=(26, 32), final=(32, 38),
                        salida="musica", efectos=True),
@@ -167,6 +168,40 @@ def campana(f):
     return x * np.exp(-t / 0.35) * np.minimum(1, t / 0.002)
 
 
+def rhodes(f, largo):
+    """Piano eléctrico: seno + armónico tipo campana suave, con trémolo lento."""
+    n = int(largo * SR)
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t / 0.25)
+    x += 0.12 * np.sin(2 * np.pi * 7 * f * t) * np.exp(-t / 0.03)  # ataque "tine"
+    env = np.minimum(1, t / 0.006) * np.exp(-t / 1.1) * np.clip((largo - t) / 0.08, 0, 1)
+    return x * env * (1 + 0.15 * np.sin(2 * np.pi * 4.5 * t))
+
+
+def bajo_redondo(f, largo):
+    n = int(largo * SR)
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * f * t) + 0.18 * np.sin(2 * np.pi * 2 * f * t)
+    env = np.minimum(1, t / 0.01) * np.exp(-t / 0.6) * np.clip((largo - t) / 0.04, 0, 1)
+    return np.tanh(1.5 * x * env)
+
+
+def caja_suave():
+    n = int(0.3 * SR)
+    t = np.arange(n) / SR
+    ruido = bp(rng.standard_normal(n), 1200, 5000) * np.exp(-t / 0.07)
+    cuerpo = np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.04)
+    return (ruido * 0.6 + cuerpo * 0.5) * 0.7
+
+
+def vinilo(n):
+    """Crujido de vinilo: ruido filtrado muy bajo + chasquidos aleatorios."""
+    x = lp(rng.standard_normal(n), 3000) * 0.02
+    for i in rng.integers(0, n - 200, int(n / SR * 7)):
+        x[i : i + 60] += hp(rng.standard_normal(60), 2000) * rng.uniform(0.05, 0.25) * np.exp(-np.arange(60) / 12)
+    return x
+
+
 # ── Arreglo (tiempo musical u = t + PREVIA; u=4 s es el drop) ──
 ACORDES = [  # i - VI - III - VII en La menor
     ([57, 60, 64], 33),  # Am
@@ -234,6 +269,48 @@ if ESTILO == "trap":
             if (lleno or ligero) and paso in MELODIA:
                 tonos = notas + [notas[0] + 12]
                 poner("arp", campana(hz(tonos[MELODIA[paso]] + 12)), u, 0.55)
+elif ESTILO == "lofi":
+    # Groove tranquilo con swing: kick en 1 y "y" del 2, caja suave en el 2 y el 4 (a medio tiempo),
+    # shaker en corcheas con swing, bajo redondo y piano eléctrico (Fmaj7 - Em7 - Dm7 - Cmaj7).
+    ACORDES = [
+        ([53, 57, 60, 64], 29),  # Fmaj7
+        ([52, 55, 59, 62], 28),  # Em7
+        ([50, 53, 57, 60], 26),  # Dm7
+        ([48, 52, 55, 59], 24),  # Cmaj7
+    ]
+    PASO = BAR / 16
+    SWING = PASO * 0.33
+    CS = caja_suave()
+    for b in range(int(np.ceil(DURACION / BAR))):
+        notas, raiz = ACORDES[b % 4]
+        for paso in range(16):
+            u = b * BAR + paso * PASO + (SWING if paso % 4 == 2 else 0)
+            ritmo = any(dentro(u, s) for s in (S_A, S_FULL, S_EJ, S_FIN))
+            lleno = dentro(u, S_FULL) or dentro(u, S_FIN)
+            hueco = S_FIN[0] - 2 * BEAT <= u < S_FIN[0]
+            if not ritmo or hueco:
+                continue
+            if paso in (0, 6) or (lleno and paso == 10 and b % 2):
+                poner("kick", K[: int(0.25 * SR)], u, 0.6)
+                kicks.append(u)
+            if paso in (4, 12):
+                poner("clap", CS, u, 0.55 if lleno else 0.4)
+            if paso % 2 == 0:
+                poner("hat", hat(0.025), u, 0.13 if paso % 4 == 0 else 0.09)
+            if paso == 0:
+                poner("bajo", bajo_redondo(hz(raiz + 12), BEAT * 1.5), u, 0.7)
+            if lleno and paso == 7:
+                poner("bajo", bajo_redondo(hz(raiz + 12 + 7), BEAT * 0.9), u, 0.45)
+            if paso == 10:
+                poner("bajo", bajo_redondo(hz(raiz + 12), BEAT * 1.2), u, 0.55)
+    # Melodía suave del piano en la parte llena (notas del acorde, pocas y espaciadas).
+    FRASE = {2: 3, 7: 2, 11: 1, 14: 2}
+    for b in range(int(np.ceil(DURACION / BAR))):
+        notas, _ = ACORDES[b % 4]
+        for paso, idx in FRASE.items():
+            u = b * BAR + paso * PASO
+            if (dentro(u, S_FULL) or dentro(u, S_FIN)) and (b % 2 == 0 or paso < 10):
+                poner("arp", rhodes(hz(notas[idx] + 12), BEAT * 1.5), u, 0.5)
 else:
     for k in range(int(DURACION / BEAT)):
         u = k * BEAT
@@ -270,10 +347,15 @@ else:
             poner("arp", pluck(hz(m)), u, g)
 
 
-# Pad: un acorde por compás, toda la canción.
+# Pad: un acorde por compás, toda la canción (en lofi, acordes de piano eléctrico).
 for b in range(int(np.ceil(DURACION / BAR))):
     notas, _ = ACORDES[b % 4]
-    poner("pad", pad(notas, BAR), b * BAR, 1.0)
+    if ESTILO == "lofi":
+        for u0, largo, g in ((0, 1.5 * BEAT, 1.0), (1.5 * BEAT, 2.5 * BEAT, 0.7)):
+            for i, m in enumerate(notas):
+                poner("pad", rhodes(hz(m), largo), b * BAR + u0 + i * 0.012, g / len(notas) * 1.6)
+    else:
+        poner("pad", pad(notas, BAR), b * BAR, 1.0)
 
 # Subidas (ruido + tono ascendente) y redobles antes de cada drop.
 def subida(u0, u1, g=1.0):
@@ -292,24 +374,30 @@ def redoble(u0, u1):
         u += BEAT / 4 if p < 0.5 else BEAT / 8
 
 
-subida(0, S_A[0])
-redoble(S_A[0] - BAR / 2, S_A[0])
-subida(S_FIN[0] - BAR, S_FIN[0], 0.8)
-redoble(S_FIN[0] - BEAT * 2, S_FIN[0])
-for u in (S_A[0], S_FULL[0], S_FIN[0]):
-    poner("fx", CR, u, 0.35)
+if ESTILO == "lofi":  # transiciones discretas: subida suave y platillo bajo, sin redobles
+    subida(0, S_A[0], 0.35)
+    for u in (S_A[0], S_FIN[0]):
+        poner("fx", CR, u, 0.15)
+    poner("fx", vinilo(N + COLA), 0, 1.0)
+else:
+    subida(0, S_A[0])
+    redoble(S_A[0] - BAR / 2, S_A[0])
+    subida(S_FIN[0] - BAR, S_FIN[0], 0.8)
+    redoble(S_FIN[0] - BEAT * 2, S_FIN[0])
+    for u in (S_A[0], S_FULL[0], S_FIN[0]):
+        poner("fx", CR, u, 0.35)
 
 # ── Mezcla ────────────────────────────────────────────────────
 n_tot = N + COLA
 u_eje = np.arange(n_tot) / SR
 # Filtro del pad: se abre durante la subida, algo más cerrado en el ejemplo.
-CORTE_PAD = 3000 if ESTILO == "house" else 1600
+CORTE_PAD = {"house": 3000, "trap": 1600, "lofi": 2200}[ESTILO]
 corte = np.where(u_eje < S_A[0], 300 + (CORTE_PAD - 400) * (u_eje / S_A[0]) ** 2, CORTE_PAD)
 corte = np.where((u_eje >= S_EJ[0]) & (u_eje < S_EJ[1]), 1800, corte)
 pistas["pad"] = lp_variable(pistas["pad"], corte)
 # Sidechain: el kick "bombea" pad, bajo y arpegio.
 sc = np.ones(n_tot)
-PROF_SC = 0.65 if ESTILO == "house" else 0.3
+PROF_SC = {"house": 0.65, "trap": 0.3, "lofi": 0.2}[ESTILO]
 for u in kicks:
     i = int(u * SR)
     n = min(int(BEAT * SR), n_tot - i)

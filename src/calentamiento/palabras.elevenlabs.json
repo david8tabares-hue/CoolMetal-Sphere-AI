@@ -1,0 +1,414 @@
+{
+ "_fuente": "ElevenLabs (voz Silverio, lLu7VwiNjffLb7HZ3LFW, modelo eleven_v4). Tiempos por palabra devueltos por ElevenLabs.",
+ "gancho0": [
+  {
+   "texto": "¿Entrenas",
+   "inicio": 0,
+   "fin": 0.56
+  },
+  {
+   "texto": "pesado",
+   "inicio": 0.68,
+   "fin": 1.04
+  },
+  {
+   "texto": "sin",
+   "inicio": 1.12,
+   "fin": 1.28
+  },
+  {
+   "texto": "calentar?",
+   "inicio": 1.36,
+   "fin": 2.08
+  }
+ ],
+ "gancho1": [
+  {
+   "texto": "Calentar",
+   "inicio": 0,
+   "fin": 0.72
+  },
+  {
+   "texto": "no",
+   "inicio": 0.88,
+   "fin": 1.04
+  },
+  {
+   "texto": "es",
+   "inicio": 1.12,
+   "fin": 1.28
+  },
+  {
+   "texto": "perder",
+   "inicio": 1.36,
+   "fin": 1.6
+  },
+  {
+   "texto": "el",
+   "inicio": 1.68,
+   "fin": 1.76
+  },
+  {
+   "texto": "tiempo.",
+   "inicio": 1.84,
+   "fin": 2.56
+  }
+ ],
+ "gancho2": [
+  {
+   "texto": "El",
+   "inicio": 0,
+   "fin": 0.16
+  },
+  {
+   "texto": "paso",
+   "inicio": 0.24,
+   "fin": 0.48
+  },
+  {
+   "texto": "que",
+   "inicio": 0.56,
+   "fin": 0.72
+  },
+  {
+   "texto": "casi",
+   "inicio": 0.8,
+   "fin": 1.2
+  },
+  {
+   "texto": "todos",
+   "inicio": 1.36,
+   "fin": 1.68
+  },
+  {
+   "texto": "se",
+   "inicio": 1.76,
+   "fin": 1.84
+  },
+  {
+   "texto": "saltan.",
+   "inicio": 2,
+   "fin": 2.64
+  }
+ ],
+ "porque": [
+  {
+   "texto": "Calentar",
+   "inicio": 0,
+   "fin": 0.56
+  },
+  {
+   "texto": "prepara",
+   "inicio": 0.64,
+   "fin": 1.04
+  },
+  {
+   "texto": "a",
+   "inicio": 1.067,
+   "fin": 1.093
+  },
+  {
+   "texto": "tu",
+   "inicio": 1.12,
+   "fin": 1.2
+  },
+  {
+   "texto": "cuerpo",
+   "inicio": 1.28,
+   "fin": 1.68
+  },
+  {
+   "texto": "para",
+   "inicio": 1.8,
+   "fin": 1.92
+  },
+  {
+   "texto": "lo",
+   "inicio": 1.96,
+   "fin": 2
+  },
+  {
+   "texto": "que",
+   "inicio": 2.08,
+   "fin": 2.16
+  },
+  {
+   "texto": "viene.",
+   "inicio": 2.24,
+   "fin": 2.96
+  },
+  {
+   "texto": "Hazlo",
+   "inicio": 3.08,
+   "fin": 3.36
+  },
+  {
+   "texto": "en",
+   "inicio": 3.44,
+   "fin": 3.68
+  },
+  {
+   "texto": "tres",
+   "inicio": 3.8,
+   "fin": 3.92
+  },
+  {
+   "texto": "pasos.",
+   "inicio": 4,
+   "fin": 4.72
+  }
+ ],
+ "movilidad": [
+  {
+   "texto": "Paso",
+   "inicio": 0,
+   "fin": 0.32
+  },
+  {
+   "texto": "uno:",
+   "inicio": 0.4,
+   "fin": 1.04
+  },
+  {
+   "texto": "movilidad.",
+   "inicio": 1.12,
+   "fin": 2.08
+  },
+  {
+   "texto": "Mueve",
+   "inicio": 2.32,
+   "fin": 2.56
+  },
+  {
+   "texto": "con",
+   "inicio": 2.64,
+   "fin": 2.8
+  },
+  {
+   "texto": "calma",
+   "inicio": 2.88,
+   "fin": 3.12
+  },
+  {
+   "texto": "hombros,",
+   "inicio": 3.28,
+   "fin": 3.92
+  },
+  {
+   "texto": "cadera",
+   "inicio": 3.96,
+   "fin": 4.48
+  },
+  {
+   "texto": "y",
+   "inicio": 4.56,
+   "fin": 4.6
+  },
+  {
+   "texto": "tobillos.",
+   "inicio": 4.64,
+   "fin": 5.52
+  }
+ ],
+ "activacion": [
+  {
+   "texto": "Paso",
+   "inicio": 0,
+   "fin": 0.32
+  },
+  {
+   "texto": "dos:",
+   "inicio": 0.4,
+   "fin": 0.88
+  },
+  {
+   "texto": "activación.",
+   "inicio": 1.04,
+   "fin": 1.92
+  },
+  {
+   "texto": "Despierta",
+   "inicio": 2.4,
+   "fin": 2.88
+  },
+  {
+   "texto": "los",
+   "inicio": 2.96,
+   "fin": 3.04
+  },
+  {
+   "texto": "músculos",
+   "inicio": 3.12,
+   "fin": 3.52
+  },
+  {
+   "texto": "que",
+   "inicio": 3.6,
+   "fin": 3.68
+  },
+  {
+   "texto": "vas",
+   "inicio": 3.76,
+   "fin": 3.84
+  },
+  {
+   "texto": "a",
+   "inicio": 3.92,
+   "fin": 3.973
+  },
+  {
+   "texto": "usar,",
+   "inicio": 4.027,
+   "fin": 4.56
+  },
+  {
+   "texto": "sin",
+   "inicio": 4.64,
+   "fin": 4.8
+  },
+  {
+   "texto": "peso",
+   "inicio": 4.88,
+   "fin": 5.28
+  },
+  {
+   "texto": "o",
+   "inicio": 5.36,
+   "fin": 5.44
+  },
+  {
+   "texto": "con",
+   "inicio": 5.52,
+   "fin": 5.6
+  },
+  {
+   "texto": "banda.",
+   "inicio": 5.68,
+   "fin": 6.24
+  }
+ ],
+ "aproximacion": [
+  {
+   "texto": "Paso",
+   "inicio": 0,
+   "fin": 0.24
+  },
+  {
+   "texto": "tres:",
+   "inicio": 0.4,
+   "fin": 0.8
+  },
+  {
+   "texto": "aproximación.",
+   "inicio": 1.12,
+   "fin": 2.08
+  },
+  {
+   "texto": "Empieza",
+   "inicio": 2.56,
+   "fin": 2.96
+  },
+  {
+   "texto": "con",
+   "inicio": 3.04,
+   "fin": 3.2
+  },
+  {
+   "texto": "poco",
+   "inicio": 3.28,
+   "fin": 3.52
+  },
+  {
+   "texto": "peso",
+   "inicio": 3.6,
+   "fin": 4
+  },
+  {
+   "texto": "y",
+   "inicio": 4.16,
+   "fin": 4.24
+  },
+  {
+   "texto": "súbelo",
+   "inicio": 4.32,
+   "fin": 4.64
+  },
+  {
+   "texto": "poco",
+   "inicio": 4.8,
+   "fin": 5.12
+  },
+  {
+   "texto": "a",
+   "inicio": 5.16,
+   "fin": 5.2
+  },
+  {
+   "texto": "poco.",
+   "inicio": 5.28,
+   "fin": 5.92
+  }
+ ],
+ "cierre": [
+  {
+   "texto": "Unos",
+   "inicio": 0,
+   "fin": 0.24
+  },
+  {
+   "texto": "minutos",
+   "inicio": 0.32,
+   "fin": 0.72
+  },
+  {
+   "texto": "bien",
+   "inicio": 0.8,
+   "fin": 1.04
+  },
+  {
+   "texto": "usados",
+   "inicio": 1.12,
+   "fin": 1.6
+  },
+  {
+   "texto": "valen",
+   "inicio": 1.68,
+   "fin": 2
+  },
+  {
+   "texto": "más",
+   "inicio": 2.08,
+   "fin": 2.32
+  },
+  {
+   "texto": "que",
+   "inicio": 2.36,
+   "fin": 2.4
+  },
+  {
+   "texto": "una",
+   "inicio": 2.48,
+   "fin": 2.64
+  },
+  {
+   "texto": "serie",
+   "inicio": 2.72,
+   "fin": 2.96
+  },
+  {
+   "texto": "mal",
+   "inicio": 3.04,
+   "fin": 3.2
+  },
+  {
+   "texto": "hecha.",
+   "inicio": 3.28,
+   "fin": 3.6
+  },
+  {
+   "texto": "Guárdalo.",
+   "inicio": 4.08,
+   "fin": 4.8
+  }
+ ]
+}
