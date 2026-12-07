@@ -1,0 +1,30 @@
+name: Podcast de Biología
+
+on:
+  push:
+    paths:
+      - "biologia-3bgu/podcast.json"
+      - "biologia-3bgu/generar_podcast.py"
+      - ".github/workflows/podcast-biologia.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts
+      - run: python biologia-3bgu/generar_podcast.py
+      - name: Guardar los MP3 en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add biologia-3bgu/audio
+          git diff --cached --quiet || git commit -m "Generar audio del podcast de Biología con edge-tts"
+          git push
