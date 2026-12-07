@@ -7,6 +7,8 @@ import { MusculosSentadilla } from "./musculos/MusculosSentadilla";
 import * as Musculos from "./musculos/config";
 import { RangoMovimientoPressBanca } from "./press/RangoMovimientoPressBanca";
 import * as Press from "./press/config";
+import { CalentamientoPrevio } from "./calentamiento/CalentamientoPrevio";
+import * as Calentamiento from "./calentamiento/config";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -80,6 +82,28 @@ export const RemotionRoot: React.FC = () => (
           fps={Press.FPS}
           width={Press.ANCHO}
           height={Press.ALTO}
+          defaultProps={{ indiceGancho: i }}
+        />
+      ))}
+      <Composition
+        id="CalentamientoPrevio"
+        component={CalentamientoPrevio}
+        durationInFrames={Calentamiento.DURACION_TOTAL_FRAMES}
+        fps={Calentamiento.FPS}
+        width={Calentamiento.ANCHO}
+        height={Calentamiento.ALTO}
+        defaultProps={{ indiceGancho: Calentamiento.GANCHO_ACTIVO }}
+      />
+      {/* Cada variante de gancho usa su propia pista de voz. */}
+      {Calentamiento.GANCHOS.map((_, i) => (
+        <Composition
+          key={i}
+          id={`CalentamientoPrevio-Gancho${i + 1}`}
+          component={CalentamientoPrevio}
+          durationInFrames={Calentamiento.DURACION_TOTAL_FRAMES}
+          fps={Calentamiento.FPS}
+          width={Calentamiento.ANCHO}
+          height={Calentamiento.ALTO}
           defaultProps={{ indiceGancho: i }}
         />
       ))}

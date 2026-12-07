@@ -4,7 +4,8 @@ import { Audio, Sequence, staticFile } from "remotion";
 export type TipoEfecto = "whoosh" | "golpe" | "pop";
 export type RecursosSonido = {
   musica: string | null;
-  volumenMusica: number;
+  /** Volumen fijo o por frame (p. ej. para bajar la música mientras habla la voz en off). */
+  volumenMusica: number | ((frame: number) => number);
   efectos: Record<TipoEfecto, string> | null;
   volumenEfectos: Record<TipoEfecto, number>;
 };

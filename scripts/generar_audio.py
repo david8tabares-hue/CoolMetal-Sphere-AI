@@ -6,6 +6,7 @@ Música original sintetizada (sin licencias de terceros).
   python3 scripts/generar_audio.py                    # SobrecargaProgresiva (+ efectos)
   python3 scripts/generar_audio.py --perfil musculos  # MusculosSentadilla
   python3 scripts/generar_audio.py --perfil press     # RangoMovimientoPressBanca
+  python3 scripts/generar_audio.py --json src/calentamiento/voz.generated.json  # CalentamientoPrevio
 
 Salida en public/audio/: musica.mp3 / musica-musculos.mp3 y (perfil sobrecarga)
 whoosh.mp3, golpe.mp3, pop.mp3
@@ -13,6 +14,7 @@ Requiere numpy y scipy. Si cambias la duración de un video o sus escenas,
 ajusta su entrada en PERFILES y vuelve a ejecutarlo.
 """
 import argparse
+import json
 import os
 import subprocess
 import wave
@@ -36,7 +38,13 @@ PERFILES = {
 }
 _args = argparse.ArgumentParser()
 _args.add_argument("--perfil", choices=PERFILES, default="sobrecarga")
-PERFIL = PERFILES[_args.parse_args().perfil]
+_args.add_argument("--json", help="lee el perfil de la clave 'musica' de un JSON (p. ej. el que escribe generar_voz.py)")
+_ARGS = _args.parse_args()
+if _ARGS.json:
+    with open(_ARGS.json, encoding="utf-8") as _f:
+        PERFIL = json.load(_f)["musica"]
+else:
+    PERFIL = PERFILES[_ARGS.perfil]
 DURACION = PERFIL["duracion"]  # duración total del video (s)
 DROP = PERFIL["drop"]          # fin del gancho: aquí entra el ritmo
 ESTILO = PERFIL.get("estilo", "house")

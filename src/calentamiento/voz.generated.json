@@ -1,0 +1,1013 @@
+{
+ "voz": "es-MX-JorgeNeural",
+ "velocidad": "+10%",
+ "fps": 30,
+ "entrada": 0.3,
+ "orden": [
+  "gancho",
+  "porque",
+  "movilidad",
+  "activacion",
+  "aproximacion",
+  "cierre"
+ ],
+ "duraciones": {
+  "gancho": 3.5,
+  "porque": 6.0,
+  "movilidad": 7.0,
+  "activacion": 7.5,
+  "aproximacion": 7.0,
+  "cierre": 9.0
+ },
+ "escenas": {
+  "gancho0": {
+   "texto": "¿Entrenas pesado sin calentar?",
+   "audio": "audio/calentamiento/gancho0.mp3",
+   "duracionAudio": 2.568,
+   "palabras": [
+    {
+     "texto": "¿Entrenas",
+     "inicio": 0.095,
+     "fin": 0.63
+    },
+    {
+     "texto": "pesado",
+     "inicio": 0.641,
+     "fin": 1.016
+    },
+    {
+     "texto": "sin",
+     "inicio": 1.027,
+     "fin": 1.198
+    },
+    {
+     "texto": "calentar?",
+     "inicio": 1.209,
+     "fin": 1.777
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.777,
+     "palabras": [
+      {
+       "texto": "¿Entrenas",
+       "inicio": 0.095,
+       "fin": 0.63
+      },
+      {
+       "texto": "pesado",
+       "inicio": 0.641,
+       "fin": 1.016
+      },
+      {
+       "texto": "sin",
+       "inicio": 1.027,
+       "fin": 1.198
+      },
+      {
+       "texto": "calentar?",
+       "inicio": 1.209,
+       "fin": 1.777
+      }
+     ]
+    }
+   ]
+  },
+  "gancho1": {
+   "texto": "Calentar no es perder el tiempo.",
+   "audio": "audio/calentamiento/gancho1.mp3",
+   "duracionAudio": 2.568,
+   "palabras": [
+    {
+     "texto": "Calentar",
+     "inicio": 0.095,
+     "fin": 0.595
+    },
+    {
+     "texto": "no",
+     "inicio": 0.607,
+     "fin": 0.789
+    },
+    {
+     "texto": "es",
+     "inicio": 0.8,
+     "fin": 0.925
+    },
+    {
+     "texto": "perder",
+     "inicio": 0.936,
+     "fin": 1.255
+    },
+    {
+     "texto": "el",
+     "inicio": 1.266,
+     "fin": 1.368
+    },
+    {
+     "texto": "tiempo.",
+     "inicio": 1.38,
+     "fin": 1.777
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.777,
+     "palabras": [
+      {
+       "texto": "Calentar",
+       "inicio": 0.095,
+       "fin": 0.595
+      },
+      {
+       "texto": "no",
+       "inicio": 0.607,
+       "fin": 0.789
+      },
+      {
+       "texto": "es",
+       "inicio": 0.8,
+       "fin": 0.925
+      },
+      {
+       "texto": "perder",
+       "inicio": 0.936,
+       "fin": 1.255
+      },
+      {
+       "texto": "el",
+       "inicio": 1.266,
+       "fin": 1.368
+      },
+      {
+       "texto": "tiempo.",
+       "inicio": 1.38,
+       "fin": 1.777
+      }
+     ]
+    }
+   ]
+  },
+  "gancho2": {
+   "texto": "El paso que casi todos se saltan.",
+   "audio": "audio/calentamiento/gancho2.mp3",
+   "duracionAudio": 2.76,
+   "palabras": [
+    {
+     "texto": "El",
+     "inicio": 0.095,
+     "fin": 0.277
+    },
+    {
+     "texto": "paso",
+     "inicio": 0.289,
+     "fin": 0.573
+    },
+    {
+     "texto": "que",
+     "inicio": 0.584,
+     "fin": 0.709
+    },
+    {
+     "texto": "casi",
+     "inicio": 0.72,
+     "fin": 1.05
+    },
+    {
+     "texto": "todos",
+     "inicio": 1.061,
+     "fin": 1.357
+    },
+    {
+     "texto": "se",
+     "inicio": 1.368,
+     "fin": 1.459
+    },
+    {
+     "texto": "saltan.",
+     "inicio": 1.47,
+     "fin": 1.959
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.959,
+     "palabras": [
+      {
+       "texto": "El",
+       "inicio": 0.095,
+       "fin": 0.277
+      },
+      {
+       "texto": "paso",
+       "inicio": 0.289,
+       "fin": 0.573
+      },
+      {
+       "texto": "que",
+       "inicio": 0.584,
+       "fin": 0.709
+      },
+      {
+       "texto": "casi",
+       "inicio": 0.72,
+       "fin": 1.05
+      },
+      {
+       "texto": "todos",
+       "inicio": 1.061,
+       "fin": 1.357
+      },
+      {
+       "texto": "se",
+       "inicio": 1.368,
+       "fin": 1.459
+      },
+      {
+       "texto": "saltan.",
+       "inicio": 1.47,
+       "fin": 1.959
+      }
+     ]
+    }
+   ]
+  },
+  "porque": {
+   "texto": "Calentar prepara a tu cuerpo para lo que viene. Hazlo en tres pasos.",
+   "audio": "audio/calentamiento/porque.mp3",
+   "duracionAudio": 4.968,
+   "palabras": [
+    {
+     "texto": "Calentar",
+     "inicio": 0.095,
+     "fin": 0.584
+    },
+    {
+     "texto": "prepara",
+     "inicio": 0.595,
+     "fin": 0.959
+    },
+    {
+     "texto": "a",
+     "inicio": 0.97,
+     "fin": 1.005
+    },
+    {
+     "texto": "tu",
+     "inicio": 1.016,
+     "fin": 1.141
+    },
+    {
+     "texto": "cuerpo",
+     "inicio": 1.152,
+     "fin": 1.493
+    },
+    {
+     "texto": "para",
+     "inicio": 1.505,
+     "fin": 1.686
+    },
+    {
+     "texto": "lo",
+     "inicio": 1.698,
+     "fin": 1.8
+    },
+    {
+     "texto": "que",
+     "inicio": 1.811,
+     "fin": 1.902
+    },
+    {
+     "texto": "viene.",
+     "inicio": 1.914,
+     "fin": 2.266
+    },
+    {
+     "texto": "Hazlo",
+     "inicio": 3.045,
+     "fin": 3.341
+    },
+    {
+     "texto": "en",
+     "inicio": 3.352,
+     "fin": 3.443
+    },
+    {
+     "texto": "tres",
+     "inicio": 3.455,
+     "fin": 3.682
+    },
+    {
+     "texto": "pasos.",
+     "inicio": 3.693,
+     "fin": 4.182
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.141,
+     "palabras": [
+      {
+       "texto": "Calentar",
+       "inicio": 0.095,
+       "fin": 0.584
+      },
+      {
+       "texto": "prepara",
+       "inicio": 0.595,
+       "fin": 0.959
+      },
+      {
+       "texto": "a",
+       "inicio": 0.97,
+       "fin": 1.005
+      },
+      {
+       "texto": "tu",
+       "inicio": 1.016,
+       "fin": 1.141
+      }
+     ]
+    },
+    {
+     "inicio": 1.152,
+     "fin": 2.266,
+     "palabras": [
+      {
+       "texto": "cuerpo",
+       "inicio": 1.152,
+       "fin": 1.493
+      },
+      {
+       "texto": "para",
+       "inicio": 1.505,
+       "fin": 1.686
+      },
+      {
+       "texto": "lo",
+       "inicio": 1.698,
+       "fin": 1.8
+      },
+      {
+       "texto": "que",
+       "inicio": 1.811,
+       "fin": 1.902
+      },
+      {
+       "texto": "viene.",
+       "inicio": 1.914,
+       "fin": 2.266
+      }
+     ]
+    },
+    {
+     "inicio": 3.045,
+     "fin": 4.182,
+     "palabras": [
+      {
+       "texto": "Hazlo",
+       "inicio": 3.045,
+       "fin": 3.341
+      },
+      {
+       "texto": "en",
+       "inicio": 3.352,
+       "fin": 3.443
+      },
+      {
+       "texto": "tres",
+       "inicio": 3.455,
+       "fin": 3.682
+      },
+      {
+       "texto": "pasos.",
+       "inicio": 3.693,
+       "fin": 4.182
+      }
+     ]
+    }
+   ]
+  },
+  "movilidad": {
+   "texto": "Paso uno: movilidad. Mueve con calma hombros, cadera y tobillos.",
+   "audio": "audio/calentamiento/movilidad.mp3",
+   "duracionAudio": 5.688,
+   "palabras": [
+    {
+     "texto": "Paso",
+     "inicio": 0.095,
+     "fin": 0.402
+    },
+    {
+     "texto": "uno:",
+     "inicio": 0.414,
+     "fin": 0.755
+    },
+    {
+     "texto": "movilidad.",
+     "inicio": 1.005,
+     "fin": 1.63
+    },
+    {
+     "texto": "Mueve",
+     "inicio": 2.42,
+     "fin": 2.693
+    },
+    {
+     "texto": "con",
+     "inicio": 2.705,
+     "fin": 2.875
+    },
+    {
+     "texto": "calma",
+     "inicio": 2.886,
+     "fin": 3.216
+    },
+    {
+     "texto": "hombros,",
+     "inicio": 3.227,
+     "fin": 3.625
+    },
+    {
+     "texto": "cadera",
+     "inicio": 3.852,
+     "fin": 4.205
+    },
+    {
+     "texto": "y",
+     "inicio": 4.216,
+     "fin": 4.284
+    },
+    {
+     "texto": "tobillos.",
+     "inicio": 4.295,
+     "fin": 4.886
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.63,
+     "palabras": [
+      {
+       "texto": "Paso",
+       "inicio": 0.095,
+       "fin": 0.402
+      },
+      {
+       "texto": "uno:",
+       "inicio": 0.414,
+       "fin": 0.755
+      },
+      {
+       "texto": "movilidad.",
+       "inicio": 1.005,
+       "fin": 1.63
+      }
+     ]
+    },
+    {
+     "inicio": 2.42,
+     "fin": 3.625,
+     "palabras": [
+      {
+       "texto": "Mueve",
+       "inicio": 2.42,
+       "fin": 2.693
+      },
+      {
+       "texto": "con",
+       "inicio": 2.705,
+       "fin": 2.875
+      },
+      {
+       "texto": "calma",
+       "inicio": 2.886,
+       "fin": 3.216
+      },
+      {
+       "texto": "hombros,",
+       "inicio": 3.227,
+       "fin": 3.625
+      }
+     ]
+    },
+    {
+     "inicio": 3.852,
+     "fin": 4.886,
+     "palabras": [
+      {
+       "texto": "cadera",
+       "inicio": 3.852,
+       "fin": 4.205
+      },
+      {
+       "texto": "y",
+       "inicio": 4.216,
+       "fin": 4.284
+      },
+      {
+       "texto": "tobillos.",
+       "inicio": 4.295,
+       "fin": 4.886
+      }
+     ]
+    }
+   ]
+  },
+  "activacion": {
+   "texto": "Paso dos: activación. Despierta los músculos que vas a usar, sin peso o con banda.",
+   "audio": "audio/calentamiento/activacion.mp3",
+   "duracionAudio": 6.504,
+   "palabras": [
+    {
+     "texto": "Paso",
+     "inicio": 0.095,
+     "fin": 0.38
+    },
+    {
+     "texto": "dos:",
+     "inicio": 0.391,
+     "fin": 0.72
+    },
+    {
+     "texto": "activación.",
+     "inicio": 0.936,
+     "fin": 1.607
+    },
+    {
+     "texto": "Despierta",
+     "inicio": 2.386,
+     "fin": 2.898
+    },
+    {
+     "texto": "los",
+     "inicio": 2.909,
+     "fin": 3.08
+    },
+    {
+     "texto": "músculos",
+     "inicio": 3.091,
+     "fin": 3.523
+    },
+    {
+     "texto": "que",
+     "inicio": 3.534,
+     "fin": 3.636
+    },
+    {
+     "texto": "vas",
+     "inicio": 3.648,
+     "fin": 3.841
+    },
+    {
+     "texto": "a",
+     "inicio": 3.852,
+     "fin": 3.898
+    },
+    {
+     "texto": "usar,",
+     "inicio": 3.909,
+     "fin": 4.216
+    },
+    {
+     "texto": "sin",
+     "inicio": 4.466,
+     "fin": 4.693
+    },
+    {
+     "texto": "peso",
+     "inicio": 4.705,
+     "fin": 5.057
+    },
+    {
+     "texto": "o",
+     "inicio": 5.068,
+     "fin": 5.159
+    },
+    {
+     "texto": "con",
+     "inicio": 5.17,
+     "fin": 5.33
+    },
+    {
+     "texto": "banda.",
+     "inicio": 5.341,
+     "fin": 5.705
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.607,
+     "palabras": [
+      {
+       "texto": "Paso",
+       "inicio": 0.095,
+       "fin": 0.38
+      },
+      {
+       "texto": "dos:",
+       "inicio": 0.391,
+       "fin": 0.72
+      },
+      {
+       "texto": "activación.",
+       "inicio": 0.936,
+       "fin": 1.607
+      }
+     ]
+    },
+    {
+     "inicio": 2.386,
+     "fin": 3.841,
+     "palabras": [
+      {
+       "texto": "Despierta",
+       "inicio": 2.386,
+       "fin": 2.898
+      },
+      {
+       "texto": "los",
+       "inicio": 2.909,
+       "fin": 3.08
+      },
+      {
+       "texto": "músculos",
+       "inicio": 3.091,
+       "fin": 3.523
+      },
+      {
+       "texto": "que",
+       "inicio": 3.534,
+       "fin": 3.636
+      },
+      {
+       "texto": "vas",
+       "inicio": 3.648,
+       "fin": 3.841
+      }
+     ]
+    },
+    {
+     "inicio": 3.852,
+     "fin": 5.705,
+     "palabras": [
+      {
+       "texto": "a",
+       "inicio": 3.852,
+       "fin": 3.898
+      },
+      {
+       "texto": "usar,",
+       "inicio": 3.909,
+       "fin": 4.216
+      },
+      {
+       "texto": "sin",
+       "inicio": 4.466,
+       "fin": 4.693
+      },
+      {
+       "texto": "peso",
+       "inicio": 4.705,
+       "fin": 5.057
+      },
+      {
+       "texto": "o",
+       "inicio": 5.068,
+       "fin": 5.159
+      },
+      {
+       "texto": "con",
+       "inicio": 5.17,
+       "fin": 5.33
+      },
+      {
+       "texto": "banda.",
+       "inicio": 5.341,
+       "fin": 5.705
+      }
+     ]
+    }
+   ]
+  },
+  "aproximacion": {
+   "texto": "Paso tres: aproximación. Empieza con poco peso y súbelo poco a poco.",
+   "audio": "audio/calentamiento/aproximacion.mp3",
+   "duracionAudio": 5.664,
+   "palabras": [
+    {
+     "texto": "Paso",
+     "inicio": 0.095,
+     "fin": 0.391
+    },
+    {
+     "texto": "tres:",
+     "inicio": 0.402,
+     "fin": 0.777
+    },
+    {
+     "texto": "aproximación.",
+     "inicio": 0.993,
+     "fin": 1.777
+    },
+    {
+     "texto": "Empieza",
+     "inicio": 2.557,
+     "fin": 2.977
+    },
+    {
+     "texto": "con",
+     "inicio": 2.989,
+     "fin": 3.159
+    },
+    {
+     "texto": "poco",
+     "inicio": 3.17,
+     "fin": 3.42
+    },
+    {
+     "texto": "peso",
+     "inicio": 3.432,
+     "fin": 3.716
+    },
+    {
+     "texto": "y",
+     "inicio": 3.727,
+     "fin": 3.773
+    },
+    {
+     "texto": "súbelo",
+     "inicio": 3.784,
+     "fin": 4.17
+    },
+    {
+     "texto": "poco",
+     "inicio": 4.182,
+     "fin": 4.443
+    },
+    {
+     "texto": "a",
+     "inicio": 4.455,
+     "fin": 4.489
+    },
+    {
+     "texto": "poco.",
+     "inicio": 4.5,
+     "fin": 4.864
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.777,
+     "palabras": [
+      {
+       "texto": "Paso",
+       "inicio": 0.095,
+       "fin": 0.391
+      },
+      {
+       "texto": "tres:",
+       "inicio": 0.402,
+       "fin": 0.777
+      },
+      {
+       "texto": "aproximación.",
+       "inicio": 0.993,
+       "fin": 1.777
+      }
+     ]
+    },
+    {
+     "inicio": 2.557,
+     "fin": 3.716,
+     "palabras": [
+      {
+       "texto": "Empieza",
+       "inicio": 2.557,
+       "fin": 2.977
+      },
+      {
+       "texto": "con",
+       "inicio": 2.989,
+       "fin": 3.159
+      },
+      {
+       "texto": "poco",
+       "inicio": 3.17,
+       "fin": 3.42
+      },
+      {
+       "texto": "peso",
+       "inicio": 3.432,
+       "fin": 3.716
+      }
+     ]
+    },
+    {
+     "inicio": 3.727,
+     "fin": 4.864,
+     "palabras": [
+      {
+       "texto": "y",
+       "inicio": 3.727,
+       "fin": 3.773
+      },
+      {
+       "texto": "súbelo",
+       "inicio": 3.784,
+       "fin": 4.17
+      },
+      {
+       "texto": "poco",
+       "inicio": 4.182,
+       "fin": 4.443
+      },
+      {
+       "texto": "a",
+       "inicio": 4.455,
+       "fin": 4.489
+      },
+      {
+       "texto": "poco.",
+       "inicio": 4.5,
+       "fin": 4.864
+      }
+     ]
+    }
+   ]
+  },
+  "cierre": {
+   "texto": "Unos minutos bien usados valen más que una serie mal hecha. Guárdalo.",
+   "audio": "audio/calentamiento/cierre.mp3",
+   "duracionAudio": 5.232,
+   "palabras": [
+    {
+     "texto": "Unos",
+     "inicio": 0.095,
+     "fin": 0.38
+    },
+    {
+     "texto": "minutos",
+     "inicio": 0.391,
+     "fin": 0.789
+    },
+    {
+     "texto": "bien",
+     "inicio": 0.8,
+     "fin": 0.959
+    },
+    {
+     "texto": "usados",
+     "inicio": 0.97,
+     "fin": 1.368
+    },
+    {
+     "texto": "valen",
+     "inicio": 1.38,
+     "fin": 1.664
+    },
+    {
+     "texto": "más",
+     "inicio": 1.675,
+     "fin": 1.914
+    },
+    {
+     "texto": "que",
+     "inicio": 1.925,
+     "fin": 2.039
+    },
+    {
+     "texto": "una",
+     "inicio": 2.05,
+     "fin": 2.243
+    },
+    {
+     "texto": "serie",
+     "inicio": 2.255,
+     "fin": 2.561
+    },
+    {
+     "texto": "mal",
+     "inicio": 2.573,
+     "fin": 2.766
+    },
+    {
+     "texto": "hecha.",
+     "inicio": 2.777,
+     "fin": 3.095
+    },
+    {
+     "texto": "Guárdalo.",
+     "inicio": 3.875,
+     "fin": 4.432
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0.095,
+     "fin": 1.664,
+     "palabras": [
+      {
+       "texto": "Unos",
+       "inicio": 0.095,
+       "fin": 0.38
+      },
+      {
+       "texto": "minutos",
+       "inicio": 0.391,
+       "fin": 0.789
+      },
+      {
+       "texto": "bien",
+       "inicio": 0.8,
+       "fin": 0.959
+      },
+      {
+       "texto": "usados",
+       "inicio": 0.97,
+       "fin": 1.368
+      },
+      {
+       "texto": "valen",
+       "inicio": 1.38,
+       "fin": 1.664
+      }
+     ]
+    },
+    {
+     "inicio": 1.675,
+     "fin": 3.095,
+     "palabras": [
+      {
+       "texto": "más",
+       "inicio": 1.675,
+       "fin": 1.914
+      },
+      {
+       "texto": "que",
+       "inicio": 1.925,
+       "fin": 2.039
+      },
+      {
+       "texto": "una",
+       "inicio": 2.05,
+       "fin": 2.243
+      },
+      {
+       "texto": "serie",
+       "inicio": 2.255,
+       "fin": 2.561
+      },
+      {
+       "texto": "mal",
+       "inicio": 2.573,
+       "fin": 2.766
+      },
+      {
+       "texto": "hecha.",
+       "inicio": 2.777,
+       "fin": 3.095
+      }
+     ]
+    },
+    {
+     "inicio": 3.875,
+     "fin": 4.432,
+     "palabras": [
+      {
+       "texto": "Guárdalo.",
+       "inicio": 3.875,
+       "fin": 4.432
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "musica": {
+  "duracion": 40.0,
+  "drop": 3.5,
+  "a": [
+   3.5,
+   9.5
+  ],
+  "lleno": [
+   9.5,
+   31.0
+  ],
+  "ligero": null,
+  "final": [
+   31.0,
+   40.0
+  ],
+  "salida": "musica-calentamiento",
+  "efectos": false
+ }
+}

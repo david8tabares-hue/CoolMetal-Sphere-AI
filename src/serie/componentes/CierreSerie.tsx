@@ -28,12 +28,15 @@ export const CierreSerie: React.FC<{
   framesPuente: number;
   framesSalida: number;
   tamanoMensaje?: number;
-}> = ({ duracion, datos: CIERRE, ctaEn: CTA, framesPuente, framesSalida, tamanoMensaje = 86 }) => {
+  /** Frames entre palabras del mensaje y frame de la primera (p. ej. al ritmo de la voz en off). */
+  escalonado?: number;
+  inicio?: number;
+}> = ({ duracion, datos: CIERRE, ctaEn: CTA, framesPuente, framesSalida, tamanoMensaje = 86, escalonado = ESCALONADO, inicio = 0 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Impacto cuando aparece la parte resaltada del mensaje.
   const idxResaltado = CIERRE.mensaje.slice(0, CIERRE.mensaje.indexOf(CIERRE.resaltar)).split(" ").length - 1;
-  const impactoMensaje = idxResaltado * ESCALONADO + 6;
+  const impactoMensaje = inicio + idxResaltado * escalonado + 6;
   const sacudida = useSacudida([impactoMensaje, CTA + 4]);
   const cta = spring({ frame: frame - CTA, fps, config: { damping: 9, mass: 0.7 } });
   const pulso = frame > CTA + 20 ? 1 + 0.045 * Math.max(0, Math.sin(((frame - CTA - 20) / 22) * Math.PI)) : 1;
@@ -43,7 +46,7 @@ export const CierreSerie: React.FC<{
     <Escena duracion={duracion} finSalida={duracion - framesPuente} framesSalida={framesSalida}>
       <div style={{ position: "absolute", inset: 0, transform: sacudida }}>
         <ZonaSegura gap={80}>
-          <TextoCinetico texto={CIERRE.mensaje} resaltar={CIERRE.resaltar} tamano={tamanoMensaje} escalonado={ESCALONADO} />
+          <TextoCinetico texto={CIERRE.mensaje} resaltar={CIERRE.resaltar} tamano={tamanoMensaje} escalonado={escalonado} inicio={inicio} />
           <div style={{ position: "relative" }}>
             <div
               style={{

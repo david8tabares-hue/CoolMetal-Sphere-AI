@@ -7,7 +7,9 @@
     "render": "remotion render CoolMetalPromo out/promo.mp4",
     "render:sobrecarga": "remotion render SobrecargaProgresiva out/SobrecargaProgresiva.mp4",
     "render:musculos": "remotion render MusculosSentadilla out/MusculosSentadilla.mp4",
-    "render:press": "remotion render RangoMovimientoPressBanca out/RangoMovimientoPressBanca.mp4"
+    "render:press": "remotion render RangoMovimientoPressBanca out/RangoMovimientoPressBanca.mp4",
+    "render:calentamiento": "remotion render CalentamientoPrevio out/CalentamientoPrevio.mp4",
+    "voz:calentamiento": "python3 scripts/generar_voz.py --video calentamiento && python3 scripts/generar_audio.py --json src/calentamiento/voz.generated.json"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",

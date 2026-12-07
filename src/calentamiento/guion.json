@@ -1,0 +1,14 @@
+{
+  "voz": "es-MX-JorgeNeural",
+  "velocidad": "+10%",
+  "escenas": {
+    "gancho0": "¿Entrenas pesado sin calentar?",
+    "gancho1": "Calentar no es perder el tiempo.",
+    "gancho2": "El paso que casi todos se saltan.",
+    "porque": "Calentar prepara a tu cuerpo para lo que viene. Hazlo en tres pasos.",
+    "movilidad": "Paso uno: movilidad. Mueve con calma hombros, cadera y tobillos.",
+    "activacion": "Paso dos: activación. Despierta los músculos que vas a usar, sin peso o con banda.",
+    "aproximacion": "Paso tres: aproximación. Empieza con poco peso y súbelo poco a poco.",
+    "cierre": "Unos minutos bien usados valen más que una serie mal hecha. Guárdalo."
+  }
+}
