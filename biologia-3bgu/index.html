@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biología 3.º BGU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: clear, friendly, focused
+   IDEA a biology field notebook with tabbed sections, one tab per way of studying
+   PICTURE each unit opens with its own working diagram: energy pyramid, inventory bars, reflex arc, wetland cascade
+   COLOUR white ground, leaf green dominant, deep moss ink, coral accent for nerves and answers
+   TYPE Outfit display + Source Sans 3 text
+   LAYOUT green band with title, unit chips and tabs; below, diagram beside the explanation on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1712);--ink:light-dark(#10261b,#e4f1e9);--mut:light-dark(#4b6357,#9db8aa);--leaf:light-dark(#1d7a4c,#2f9e66);--leaf2:light-dark(#e6f4ec,#13281d);--line:light-dark(#cfe3d7,#24402f);--coral:light-dark(#d9482b,#ff7a5c);--card:light-dark(#ffffff,#112019);--band:light-dark(#1d7a4c,#123d27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px;margin-top:1.1em}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding-inline:max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-top:clamp(24px,4vw,44px)}
+.top p{color:#d6efe0;margin:0 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid #ffffff66;background:transparent;color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:#14533a;border-color:#fff}
+.tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+.tab{font:700 16px Outfit,sans-serif;min-height:48px;padding:10px 20px;border:0;border-radius:12px 12px 0 0;background:#ffffff22;color:#fff;cursor:pointer;flex:none}
+.tab[aria-selected=true]{background:var(--bg);color:var(--leaf)}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
+.pic{background:var(--leaf2);border-radius:18px;padding:20px;position:sticky;top:16px}
+.pic figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+.lvl{display:flex;justify-content:center;margin:6px 0}
+.lvl div{background:var(--leaf);color:#fff;border-radius:6px;padding:8px 10px;font-weight:600;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl:nth-child(2) div{background:color-mix(in srgb,var(--leaf) 80%,var(--coral))}.lvl:nth-child(3) div{background:color-mix(in srgb,var(--leaf) 55%,var(--coral))}.lvl:nth-child(4) div{background:var(--coral)}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.bar i{display:block;height:26px;border-radius:5px;background:var(--leaf)}
+.bar b{text-align:right;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:600 14px "Source Sans 3",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--leaf2);stroke-width:4px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--leaf2)}
+.scroll{overflow-x:auto}
+.ans{color:var(--coral);font-weight:700}
+.note{font-size:14px;color:var(--mut)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}
+.box h3{margin-top:0;color:var(--leaf)}
+.box ul{margin:0;padding-left:1.1em}.box li{margin:4px 0}
+.btn{font:700 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--leaf);background:var(--card);color:var(--leaf);cursor:pointer}
+.btn.pri{background:var(--leaf);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.pod{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:start}
+.deck{background:var(--leaf2);border-radius:18px;padding:22px}
+.wave{display:flex;gap:4px;align-items:center;height:70px;margin:12px 0 16px}
+.wave span{flex:1;background:var(--leaf);border-radius:3px;height:20%;transition:height .25s}
+.playing .wave span{animation:w 1s ease-in-out infinite alternate}
+@keyframes w{to{height:95%}}
+.wave span:nth-child(3n){animation-delay:-.3s}.wave span:nth-child(3n+1){animation-delay:-.6s}
+select,input[type=range]{font:16px "Source Sans 3",sans-serif;min-height:44px;width:100%;accent-color:var(--leaf)}
+select{padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.tr p{max-width:none;padding:10px 14px;border-radius:12px;margin:0 0 8px;cursor:pointer;border:1.5px solid transparent}
+.tr p b{color:var(--leaf);margin-right:6px}.tr p.L b{color:var(--coral)}
+.tr p.on{border-color:var(--leaf);background:var(--leaf2)}
+.fc{max-width:640px;margin:0 auto}
+.card{perspective:1200px;height:clamp(260px,42vw,340px);cursor:pointer;margin:16px 0}
+.inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1.5px solid var(--line);background:var(--card)}
+.face.back{transform:rotateY(180deg);background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.face small{position:absolute;top:16px;left:20px;font-size:14px;color:var(--mut)}.back small{color:#d6efe0}
+.face q{font:600 clamp(20px,3vw,26px)/1.25 Outfit,sans-serif;quotes:none}
+.face .a{font-size:clamp(17px,2.2vw,20px);line-height:1.45}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--coral);transition:width .3s}
+.ctr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid,.pod{grid-template-columns:minmax(0,1fr)}.pic{position:static}}
+@media(max-width:600px){.tab{padding:10px 12px;font-size:15px}table{font-size:14px}th,td{padding:6px 5px}.bar{grid-template-columns:5.5em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.playing .wave span{animation:none;height:60%}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <h1>Biología 3.º BGU · Repaso</h1>
+  <p>Primer trimestre 2026–2027 · Basado en el cuestionario de repaso de la Lcda. Melissa Yánez</p>
+  <div class="row" id="units" role="group" aria-label="Unidad"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="explicacion">Explicación</button>
+    <button class="tab" role="tab" data-v="resumen">Resumen</button>
+    <button class="tab" role="tab" data-v="podcast">Podcast</button>
+    <button class="tab" role="tab" data-v="flashcards">Flashcards</button>
+  </div>
+</header>
+<main>
+<section id="v-explicacion"></section>
+<section id="v-resumen" hidden></section>
+<section id="v-podcast" hidden>
+  <div class="pod">
+    <div class="deck" id="deck">
+      <h2 id="pTitle">Podcast</h2>
+      <p class="note" id="pInfo">Dos voces conversan sobre cada tema. Toca una línea para escuchar desde ahí.</p>
+      <div class="wave" aria-hidden="true"></div>
+      <div class="row"><button class="btn pri" id="pPlay">▶ Reproducir</button><button class="btn" id="pStop">■ Detener</button></div>
+      <label for="pRate">Velocidad: <span id="pRateV">1.0×</span></label>
+      <input type="range" id="pRate" min="0.7" max="1.5" step="0.1" value="1">
+      <label for="pVa">Voz de Ana</label><select id="pVa"></select>
+      <label for="pVl">Voz de Luis</label><select id="pVl"></select>
+      <p class="note" style="margin-top:14px">Usa las voces de tu navegador. Para descargar MP3 con voces neuronales, ejecuta <code>python generar_podcast.py</code> (usa edge-tts).</p>
+    </div>
+    <div class="tr" id="tr"></div>
+  </div>
+</section>
+<section id="v-flashcards" hidden>
+  <div class="fc">
+    <h2>Flashcards</h2>
+    <p class="note" id="fInfo"></p>
+    <div class="prog"><i id="fBar"></i></div>
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Voltear tarjeta">
+      <div class="inner"><div class="face"><small id="fNum"></small><q id="fQ"></q></div><div class="face back"><small>Respuesta</small><div class="a" id="fA"></div></div></div>
+    </div>
+    <div class="ctr">
+      <button class="btn" id="fPrev">← Anterior</button>
+      <button class="btn" id="fFlip">Voltear</button>
+      <button class="btn" id="fNext">Siguiente →</button>
+    </div>
+    <div class="ctr" style="margin-top:10px">
+      <button class="btn" id="fAgain">Repasar otra vez</button>
+      <button class="btn pri" id="fKnow">✓ Me la sé</button>
+    </div>
+    <div class="ctr" style="margin-top:18px">
+      <button class="btn" id="fShuf">Mezclar</button>
+      <button class="btn" id="fOnly">Solo pendientes</button>
+      <button class="btn" id="fReset">Reiniciar progreso</button>
+    </div>
+    <p class="note" style="text-align:center;margin:14px auto 0">Teclas: espacio voltea, ← → cambian de tarjeta. Tu progreso queda guardado en este navegador.</p>
+  </div>
+</section>
+</main>
+<script>
+{
+const U=[
+{n:"Ecosistemas",t:"Ecosistemas, cadenas tróficas y relaciones interespecíficas"},
+{n:"Biodiversidad",t:"Biodiversidad del Ecuador y Antropoceno"},
+{n:"Sistema nervioso",t:"Organización y funcionamiento del sistema nervioso"},
+{n:"Integradoras",t:"Preguntas integradoras de análisis"}];
+
+const PICS=[
+`<h3 style="margin-top:0">Pirámide de energía (regla del 10 %)</h3>
+${[["Terciarios","50 kJ",22],["Secundarios","500 kJ",44],["Primarios","5 000 kJ",70],["Productores","50 000 kJ",100]].map(r=>`<div class="lvl"><div style="width:${r[2]}%">${r[0]} · ${r[1]}</div></div>`).join('')}
+<figcaption>Cada nivel recibe ≈10 % del anterior; el 90 % se pierde como calor, movimiento y restos no consumidos.</figcaption>`,
+`<h3 style="margin-top:0">Inventario: 40 individuos, 3 especies</h3>
+${[["Iguanas",12],["Pinzones",18],["Lagartijas",10]].map(r=>`<div class="bar"><span>${r[0]}</span><i style="width:${r[1]/18*100}%;${r[0]=="Pinzones"?"background:var(--coral)":""}"></i><b>${r[1]}</b></div>`).join('')}
+<p style="margin-top:14px"><b>Abundancia relativa de pinzones</b> = 18 ÷ 40 × 100 = <span class="ans">45 %</span></p>
+<figcaption>Abundancia total = 12 + 18 + 10 = 40 · Riqueza = 3 especies.</figcaption>`,
+`<h3 style="margin-top:0">Arco reflejo ante el dolor</h3><div class="fig" id="arc"></div>
+<figcaption>Recibe, sube, integra, baja, actúa: la médula responde antes de que el cerebro sienta el dolor.</figcaption>`,
+`<h3 style="margin-top:0">Humedal contaminado: efecto en cascada</h3>
+${[["Plantas acuáticas","−50 %",100,"var(--leaf)"],["Peces herbívoros, patos","menos energía",60,"color-mix(in srgb,var(--leaf) 60%,var(--coral))"],["Garzas, aves rapaces","aún menos",30,"var(--coral)"]].map(r=>`<div class="bar" style="grid-template-columns:9em minmax(0,1fr) 6.5em"><span>${r[0]}</span><i style="width:${r[2]}%;background:${r[3]}"></i><b style="font-weight:600">${r[1]}</b></div>`).join('')}
+<figcaption>Valores ilustrativos: si falla la base, la falta de energía se arrastra hacia arriba.</figcaption>`];
+
+const EXP=[
+`<h2>Ecosistemas y energía</h2>
+<h3>Cadena trófica vs. red trófica</h3>
+<p>Una <b>cadena trófica</b> es una secuencia lineal de quién se alimenta de quién: pasto → saltamontes → rana → serpiente. Una <b>red trófica</b> une muchas cadenas que se cruzan, porque casi todos los organismos tienen varias fuentes de alimento.</p>
+<p><b>Cuándo la red explica mejor:</b> si en el páramo disminuye el conejo, la cadena hace pensar que el lobo de páramo desaparece; la red muestra que también come ratones y aves, así que sobrevive pero presiona más a esas presas.</p>
+<h3>Regla del 10 % (pregunta 2)</h3>
+<div class="scroll"><table><tr><th>Nivel trófico</th><th>Operación</th><th>Energía (kJ)</th></tr>
+<tr><td>Productores</td><td>dato</td><td>50 000</td></tr><tr><td>Consumidores primarios</td><td>50 000 × 0,10</td><td class="ans">5 000</td></tr>
+<tr><td>Consumidores secundarios</td><td>5 000 × 0,10</td><td class="ans">500</td></tr><tr><td>Consumidores terciarios</td><td>500 × 0,10</td><td class="ans">50</td></tr></table></div>
+<h3>¿Por qué disminuye la energía?</h3>
+<p>En cada paso cerca del 90 % se pierde: se libera como <b>calor</b> en la respiración celular, se gasta en <b>movimiento</b> y mantenimiento, y queda en partes <b>no consumidas o no digeridas</b> (raíces, huesos, heces). Por eso la pirámide energética tiene la <b>base ancha</b>: los productores concentran la mayor energía y cada nivel superior es menor. Nunca se invierte.</p>
+<h3>Relaciones interespecíficas (pregunta 4)</h3>
+<div class="scroll"><table><tr><th>Situación</th><th>Relación</th><th>Efecto</th></tr>
+<tr><td>Mariposa toma néctar y transporta polen</td><td class="ans">Mutualismo</td><td>+ / +</td></tr>
+<tr><td>Helecho sobre el tronco sin quitarle nutrientes</td><td class="ans">Comensalismo</td><td>+ / 0</td></tr>
+<tr><td>Hongo extrae nutrientes de un árbol vivo</td><td class="ans">Parasitismo</td><td>+ / −</td></tr>
+<tr><td>Dos aves usan el mismo alimento escaso</td><td class="ans">Competencia</td><td>− / −</td></tr>
+<tr><td>Mantis captura una mosca</td><td class="ans">Depredación</td><td>+ / −, la presa muere</td></tr></table></div>
+<h3>Especie clave (pregunta 5)</h3>
+<p>Una <b>especie clave</b> tiene un efecto sobre el ecosistema mucho mayor que su abundancia. La estrella de mar depreda a los moluscos y evita que monopolicen el espacio; cuando desaparece, los moluscos lo ocupan casi todo, desplazan a otras especies y <b>la diversidad cae</b>. Su presencia mantiene el equilibrio de toda la comunidad.</p>`,
+`<h2>Biodiversidad y Antropoceno</h2>
+<h3>Los tres niveles</h3>
+<div class="scroll"><table><tr><th>Nivel</th><th>Qué es</th><th>Ejemplo</th></tr>
+<tr><td>Genética</td><td>Variedad de genes dentro de una especie</td><td>Cientos de variedades de papa o de maíz andino</td></tr>
+<tr><td>De especies</td><td>Número y variedad de especies en un lugar</td><td>Las más de 130 especies de colibríes del Ecuador</td></tr>
+<tr><td>De ecosistemas</td><td>Variedad de ambientes y comunidades</td><td>Páramo, manglar, bosque amazónico, arrecifes de Galápagos</td></tr></table></div>
+<p class="note">La guía pide ejemplos propios: usa estos como modelo y busca otros de tu entorno.</p>
+<h3>Cálculos del inventario (pregunta 6)</h3>
+<p><b>Abundancia total</b>: suma de individuos = 12 + 18 + 10 = <span class="ans">40</span>. <b>Riqueza de especies</b>: número de especies = <span class="ans">3</span>. <b>Abundancia relativa</b> de pinzones = 18 ÷ 40 × 100 = <span class="ans">45 %</span>.</p>
+<h3>¿Por qué Ecuador es megadiverso? (pregunta 7)</h3>
+<p>1) <b>Ubicación ecuatorial</b>: radiación solar intensa y constante todo el año. 2) <b>Cordillera de los Andes</b>: crea muchos pisos climáticos y hábitats en poca distancia. 3) <b>Corrientes marinas</b> (fría de Humboldt y cálida de Panamá) e <b>islas aisladas</b> como Galápagos, que favorecen especies endémicas. También suma la Amazonía, con alta humedad y lluvias.</p>
+<h3>Antropoceno (pregunta 8)</h3>
+<p>Época geológica propuesta en la que las <b>actividades humanas</b> son la principal fuerza que transforma la Tierra. Evidencias: aumento del CO₂ atmosférico por quema de combustibles fósiles; plásticos y microplásticos en suelos y océanos; deforestación masiva; extinción acelerada de especies.</p>
+<h3>Actividad humana → consecuencia (pregunta 9)</h3>
+<div class="scroll"><table><tr><th>Actividad</th><th>Consecuencia posible</th></tr>
+<tr><td>Vertido de residuos en un río</td><td>Contaminación, baja el oxígeno disuelto, mueren peces e invertebrados</td></tr>
+<tr><td>Especie exótica invasora</td><td>Compite o depreda a especies nativas sin enemigos naturales; pueden extinguirse</td></tr>
+<tr><td>Tala para ampliar cultivos</td><td>Pérdida y fragmentación del hábitat, erosión del suelo, desplazamiento de fauna</td></tr></table></div>`,
+`<h2>Sistema nervioso</h2>
+<h3>SNC y SNP (pregunta 10)</h3>
+<div class="scroll"><table><tr><th>Estructura</th><th>División</th></tr><tr><td>Encéfalo</td><td class="ans">SNC</td></tr><tr><td>Médula espinal</td><td class="ans">SNC</td></tr><tr><td>Nervios craneales</td><td class="ans">SNP</td></tr><tr><td>Nervios espinales</td><td class="ans">SNP</td></tr></table></div>
+<p>El <b>SNC</b> recibe, procesa y decide; el <b>SNP</b> son los nervios que llevan la información entre el SNC y el resto del cuerpo.</p>
+<h3>Partes del encéfalo (pregunta 11)</h3>
+<div class="scroll"><table><tr><th>Función</th><th>Estructura</th></tr><tr><td>Memoria, lenguaje, razonamiento, movimientos voluntarios</td><td class="ans">Cerebro</td></tr><tr><td>Equilibrio y precisión de movimientos</td><td class="ans">Cerebelo</td></tr><tr><td>Funciones vitales automáticas (respiración)</td><td class="ans">Tronco encefálico</td></tr></table></div>
+<h3>Aprender una canción (pregunta 12)</h3>
+<p>Se activan la <b>audición</b> (lóbulo temporal) para escucharla, la <b>memoria</b> para guardar la letra y la melodía, el <b>lenguaje</b> para comprenderla, el <b>razonamiento y la toma de decisiones</b> (lóbulo frontal) al decidir cantarla y el control de <b>movimientos voluntarios</b> de labios, lengua y cuerdas vocales. El cerebelo afina la coordinación.</p>
+<h3>Somático o autónomo (pregunta 13)</h3>
+<div class="scroll"><table><tr><th>Acción</th><th>Predomina</th></tr><tr><td>Escribir con un lápiz</td><td class="ans">Somático</td></tr><tr><td>Regular la frecuencia cardíaca en reposo</td><td class="ans">Autónomo</td></tr><tr><td>Saltar un obstáculo</td><td class="ans">Somático</td></tr><tr><td>Actividad del estómago tras comer</td><td class="ans">Autónomo</td></tr></table></div>
+<h3>Simpático vs. parasimpático (pregunta 14)</h3>
+<div class="scroll"><table><tr><th></th><th>Alarma: simpático</th><th>Descanso: parasimpático</th></tr><tr><td>Corazón</td><td>Se acelera</td><td>Se desacelera</td></tr><tr><td>Respiración</td><td>Más rápida, bronquios dilatados</td><td>Más lenta</td></tr><tr><td>Pupilas</td><td>Se dilatan</td><td>Se contraen</td></tr><tr><td>Digestión</td><td>Se frena</td><td>Se activa</td></tr><tr><td>Idea</td><td>Lucha o huida</td><td>Reposo y digestión</td></tr></table></div>
+<h3>Arco reflejo (pregunta 15)</h3>
+<p>1 <b>Receptor</b> → 2 <b>Neurona sensitiva</b> → 3 <b>Centro integrador en la médula espinal</b> → 4 <b>Neurona motora</b> → 5 <b>Efector (músculo)</b>.</p>
+<h3>Enfermedades (pregunta 16)</h3>
+<p>Elige las expuestas en clase. Ejemplos: <b>Alzheimer</b>, pérdida progresiva de memoria; <b>Parkinson</b>, temblor en reposo y rigidez; <b>epilepsia</b>, convulsiones por descargas eléctricas anormales; <b>esclerosis múltiple</b>, daño a la mielina con debilidad y hormigueo.</p>`,
+`<h2>Preguntas integradoras</h2>
+<h3>El humedal contaminado (pregunta 17)</h3>
+<p>Las plantas acuáticas son los <b>productores</b>, la base de la pirámide de energía. Si disminuyen:</p>
+<p><b>1.</b> Los <b>consumidores primarios</b> (peces herbívoros, patos, caracoles) tienen menos alimento y energía disponible: su población disminuye o migra.</p>
+<p><b>2.</b> Como cada nivel recibe solo ≈10 % del anterior, la pérdida se <b>propaga hacia arriba</b>: los consumidores secundarios y terciarios (garzas, peces carnívoros) quedan con aún menos energía, bajan sus poblaciones y la red trófica se simplifica.</p>
+<h3>La superficie caliente (pregunta 18)</h3>
+<p><b>Respuesta refleja:</b> retirar la mano de inmediato. Es un <b>arco reflejo</b> integrado en la médula espinal, involuntario y más rápido que la percepción consciente del dolor.</p>
+<p><b>Corazón acelerado:</b> lo produce la división <b>simpática</b> del sistema nervioso autónomo, que ante el peligro o el susto prepara al cuerpo para reaccionar (lucha o huida).</p>
+<h3>Cómo responder preguntas de análisis</h3>
+<p><b>Concepto</b> (nombra la idea: productor, 10 %, reflejo) → <b>mecanismo</b> (explica cómo ocurre) → <b>consecuencia</b> (predice qué pasa). Usa ejemplos propios, como pide la guía.</p>`];
+
+const SUM=[
+[["Cadenas y redes","Cadena: secuencia lineal.|Red: muchas cadenas conectadas, más realista.|La red permite predecir efectos de perder una especie."],["Energía","Solo ≈10 % pasa al siguiente nivel.|50 000 → 5 000 → 500 → 50 kJ.|El 90 % se pierde como calor, movimiento y restos.|Pirámide energética: base ancha, nunca invertida."],["Relaciones","Mutualismo + / +|Comensalismo + / 0|Parasitismo + / −|Competencia − / −|Depredación + / −"],["Especie clave","Efecto grande aunque sea poco abundante.|Estrella de mar controla moluscos; sin ella baja la diversidad."]],
+[["Niveles","Genética: variedad de genes en una especie.|Especies: cuántas especies hay.|Ecosistemas: variedad de ambientes."],["Fórmulas","Abundancia total = suma de individuos.|Riqueza = número de especies.|Abundancia relativa = individuos de la especie ÷ total × 100.|Inventario: 40 · 3 · pinzones 45 %."],["Ecuador megadiverso","Línea ecuatorial: sol constante.|Andes: muchos pisos climáticos.|Corrientes de Humboldt y Panamá; Galápagos y Amazonía."],["Antropoceno","Época en que el ser humano transforma el planeta.|Evidencias: CO₂, plásticos, deforestación.|Residuos → contaminación; invasoras → desplazan nativas; tala → pérdida de hábitat."]],
+[["Organización","SNC: encéfalo y médula espinal.|SNP: nervios craneales y espinales."],["Encéfalo","Cerebro: memoria, lenguaje, razonamiento, voluntario.|Cerebelo: equilibrio y precisión.|Tronco encefálico: respiración, latido."],["Somático y autónomo","Somático: voluntario (escribir, saltar).|Autónomo: involuntario (corazón, estómago).|Simpático: alarma, lucha o huida.|Parasimpático: reposo y digestión."],["Arco reflejo","Receptor → neurona sensitiva → médula → neurona motora → músculo.|Enfermedades: Alzheimer, Parkinson, epilepsia, esclerosis múltiple."]],
+[["Humedal","Menos productores = menos energía en toda la red.|Primarios bajan primero; secundarios y terciarios sufren más."],["Superficie caliente","Retirar la mano = arco reflejo medular.|Corazón rápido = autónomo simpático."],["Método","Concepto → mecanismo → consecuencia.|Justifica y usa ejemplos propios."]]];
+
+const FC=[
+[0,"¿Qué diferencia una cadena trófica de una red trófica?","La cadena es una secuencia lineal de alimentación; la red es un conjunto de cadenas interconectadas, más realista."],
+[0,"Productores con 50 000 kJ: ¿cuánta energía llega a consumidores primarios, secundarios y terciarios?","5 000 kJ → 500 kJ → 50 kJ (regla del 10 %)."],
+[0,"¿A dónde va el 90 % de energía que no pasa al siguiente nivel?","Se pierde como calor en la respiración celular, en movimiento y mantenimiento, y en restos no consumidos o no digeridos."],
+[0,"¿Por qué la pirámide energética tiene base ancha?","Porque los productores almacenan la mayor cantidad de energía y cada nivel superior recibe solo ≈10 %."],
+[0,"Mariposa toma néctar y transporta polen","Mutualismo (+ / +)"],
+[0,"Helecho crece sobre un árbol sin quitarle nutrientes","Comensalismo (+ / 0)"],
+[0,"Hongo extrae nutrientes de un árbol vivo","Parasitismo (+ / −)"],
+[0,"Dos aves usan el mismo alimento escaso","Competencia (− / −)"],
+[0,"Mantis captura y come una mosca","Depredación"],
+[0,"¿Qué es una especie clave?","Una especie cuyo efecto en el ecosistema es mucho mayor que su abundancia; si desaparece, la comunidad se desequilibra (ej. estrella de mar)."],
+[1,"Biodiversidad genética","Variedad de genes dentro de una misma especie. Ej.: variedades de papa andina."],
+[1,"Biodiversidad de especies","Número y variedad de especies en un lugar. Ej.: colibríes del Ecuador."],
+[1,"Biodiversidad de ecosistemas","Variedad de ambientes. Ej.: páramo, manglar, Amazonía, Galápagos."],
+[1,"12 iguanas, 18 pinzones, 10 lagartijas: abundancia total y riqueza","Abundancia total = 40 individuos; riqueza = 3 especies."],
+[1,"Abundancia relativa de los pinzones (18 de 40)","18 ÷ 40 × 100 = 45 %"],
+[1,"Tres factores de la biodiversidad del Ecuador","Ubicación ecuatorial, cordillera de los Andes, corrientes marinas (Humboldt y Panamá)."],
+[1,"¿Qué es el Antropoceno?","Época geológica propuesta en que la actividad humana es la principal fuerza que transforma el planeta."],
+[1,"Dos evidencias del Antropoceno","Aumento del CO₂ atmosférico; plásticos en océanos y sedimentos; deforestación masiva."],
+[1,"Vertido de residuos en un río →","Contaminación, baja el oxígeno, mueren peces e invertebrados."],
+[1,"Especie exótica invasora →","Compite o depreda a especies nativas y puede extinguirlas."],
+[1,"Tala para ampliar cultivos →","Pérdida y fragmentación del hábitat, erosión, desplazamiento de fauna."],
+[2,"Encéfalo y médula espinal: ¿SNC o SNP?","SNC (sistema nervioso central)."],
+[2,"Nervios craneales y espinales: ¿SNC o SNP?","SNP (sistema nervioso periférico)."],
+[2,"Función del cerebro","Memoria, lenguaje, razonamiento y movimientos voluntarios."],
+[2,"Función del cerebelo","Coordinar el equilibrio y la precisión de los movimientos."],
+[2,"Función del tronco encefálico","Funciones vitales automáticas: respiración, frecuencia cardíaca."],
+[2,"Escribir con un lápiz: ¿somático o autónomo?","Somático (voluntario)."],
+[2,"Regular el corazón en reposo: ¿somático o autónomo?","Autónomo (involuntario)."],
+[2,"Sistema simpático","Alarma, lucha o huida: acelera el corazón, dilata pupilas, frena la digestión."],
+[2,"Sistema parasimpático","Reposo y digestión: baja la frecuencia cardíaca, activa la digestión."],
+[2,"Orden del arco reflejo","Receptor → neurona sensitiva → centro integrador (médula) → neurona motora → efector (músculo)."],
+[2,"Funciones del cerebro al aprender y cantar una canción","Audición, memoria, lenguaje, toma de decisiones (lóbulo frontal) y movimientos voluntarios."],
+[2,"Alzheimer y Parkinson: una característica de cada uno","Alzheimer: pérdida progresiva de memoria. Parkinson: temblor en reposo y rigidez."],
+[3,"Disminuyen las plantas de un humedal: efecto en consumidores primarios","Tienen menos alimento y energía; su población disminuye o migra."],
+[3,"Disminuyen las plantas de un humedal: efecto en niveles superiores","La falta de energía se propaga hacia arriba; secundarios y terciarios se reducen aún más."],
+[3,"Retirar la mano de algo caliente es…","Una respuesta refleja: arco reflejo integrado en la médula espinal."],
+[3,"¿Qué división acelera el corazón tras el susto?","El sistema nervioso autónomo simpático."]];
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let unit=store.get("bio-unit",0),view="explicacion";
+
+function renderUnits(){$("units").innerHTML=["Todas",...U.map(u=>u.n)].map((n,i)=>`<button class="chip" data-u="${i-1}" aria-pressed="${unit===i-1}"${i===0&&view!=="flashcards"?" hidden":""}>${n}</button>`).join("")}
+function arc(){const s=$("arc");if(!s)return;const d=()=>{const W=s.clientWidth,H=s.clientHeight,st=["Receptor (piel)","Neurona sensitiva","Médula espinal","Neurona motora","Músculo (efector)"];const pts=st.map((_,i)=>{const t=i/4;return[24+t*(W-48),H*.78-Math.sin(t*Math.PI)*H*.56]});s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path d="M${pts.map(p=>p.join(" ")).join(" L")}" fill="none" stroke="var(--coral)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${i==2?'var(--coral)':'var(--leaf)'}"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" style="fill:#fff;stroke:none">${i+1}</text><text x="${W<420?Math.min(Math.max(p[0]+(i==1?14:i==3?-14:0),36),W-36):i==1?p[0]+14:i==3?p[0]-14:Math.min(Math.max(p[0],60),W-60)}" y="${i==2?p[1]-26:p[1]+38}" text-anchor="${W<420?"middle":i==1?"start":i==3?"end":"middle"}">${W<420?["Receptor","N. sensitiva","Médula","N. motora","Músculo"][i]:st[i]}</text>`).join("")}</svg>`};new ResizeObserver(d).observe(s);d()}
+function renderExp(){const u=Math.max(unit,0);$("v-explicacion").innerHTML=`<div class="grid"><figure class="pic" style="margin:0">${PICS[u]}</figure><article>${EXP[u]}</article></div>`;arc()}
+function renderSum(){const us=unit<0?[0,1,2,3]:[unit];$("v-resumen").innerHTML=us.map(u=>`<h2>${U[u].t}</h2><div class="sum" style="margin-bottom:32px">${SUM[u].map(b=>`<div class="box"><h3>${b[0]}</h3><ul>${b[1].split("|").map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>`).join("")}
+
+/* Podcast */
+let EP=null,pi=0,playing=false,voices=[];
+const synth=window.speechSynthesis;
+fetch("podcast.json").then(r=>r.json()).then(j=>{EP=j;renderPod()}).catch(()=>{$("tr").innerHTML='<p class="note">No se pudo cargar el guion del podcast.</p>'});
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^es/i.test(v.lang));const pref=["es-EC","es-MX","es-CO","es-US","es-ES"];voices.sort((a,b)=>(pref.indexOf(a.lang)+99)%99-(pref.indexOf(b.lang)+99)%99);const opt=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&]/g,"")} (${v.lang})</option>`).join("")||'<option>Voz predeterminada</option>';$("pVa").innerHTML=opt;$("pVl").innerHTML=opt;if(voices.length>1)$("pVl").value=1}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else{$("pPlay").disabled=true;$("pInfo").textContent="Tu navegador no tiene síntesis de voz; puedes leer el guion o generar los MP3 con edge-tts."}
+function ep(){return EP&&EP[Math.max(unit,0)]}
+function renderPod(){const e=ep();if(!e)return;$("pTitle").textContent=`Episodio ${Math.max(unit,0)+1}: ${e.title}`;$("tr").innerHTML=e.lines.map((l,i)=>`<p class="${l[0]}" data-i="${i}"><b>${l[0]=="A"?"Ana":"Luis"}</b>${l[1]}</p>`).join("");mark()}
+function mark(){document.querySelectorAll(".tr p").forEach(p=>p.classList.toggle("on",+p.dataset.i===pi&&playing))}
+function say(){const e=ep();if(!e||pi>=e.lines.length){stop();pi=0;mark();return}const l=e.lines[pi],u=new SpeechSynthesisUtterance(l[1]);const v=voices[+$(l[0]=="A"?"pVa":"pVl").value];if(v){u.voice=v;u.lang=v.lang}else u.lang="es-ES";u.rate=+$("pRate").value;u.onend=()=>{if(playing){pi++;say()}};mark();const el=document.querySelector(`.tr p[data-i="${pi}"]`);el&&el.scrollIntoView({block:"nearest",behavior:"smooth"});synth.speak(u)}
+function play(){if(!synth)return;if(playing){playing=false;synth.cancel();$("pPlay").textContent="▶ Reproducir";$("deck").classList.remove("playing");mark();return}playing=true;$("pPlay").textContent="❚❚ Pausar";$("deck").classList.add("playing");synth.cancel();say()}
+function stop(){playing=false;synth&&synth.cancel();$("pPlay").textContent="▶ Reproducir";$("deck").classList.remove("playing");mark()}
+$("deck").querySelector(".wave").innerHTML="<span></span>".repeat(28);
+$("pPlay").onclick=play;$("pStop").onclick=()=>{stop();pi=0};
+$("pRate").oninput=e=>$("pRateV").textContent=(+e.target.value).toFixed(1)+"×";
+$("tr").onclick=e=>{const p=e.target.closest("p[data-i]");if(!p||!synth)return;pi=+p.dataset.i;playing=false;play()};
+
+/* Flashcards */
+let known=store.get("bio-known",{}),order=[],fi=0,onlyPend=false;
+function build(){order=FC.map((c,i)=>i).filter(i=>(unit<0||FC[i][0]===unit)&&(!onlyPend||!known[i]));fi=Math.min(fi,Math.max(order.length-1,0));showCard()}
+function showCard(){$("card").classList.remove("flip");const all=FC.filter(c=>unit<0||c[0]===unit).length,k=FC.filter((c,i)=>(unit<0||c[0]===unit)&&known[i]).length;$("fInfo").textContent=`${unit<0?"Todas las unidades":U[unit].t} · Dominadas ${k} de ${all}`;$("fBar").style.width=(all?k/all*100:0)+"%";if(!order.length){$("fNum").textContent="";$("fQ").textContent=onlyPend?"¡Dominaste todas las tarjetas de esta unidad!":"Sin tarjetas";$("fA").textContent="";return}const i=order[fi],c=FC[i];$("fNum").textContent=`${fi+1} / ${order.length} · ${U[c[0]].n}${known[i]?" · ✓":""}`;$("fQ").textContent=c[1];$("fA").textContent=c[2]}
+const flip=()=>$("card").classList.toggle("flip"),mv=d=>{if(order.length){fi=(fi+d+order.length)%order.length;showCard()}};
+$("card").onclick=flip;$("fFlip").onclick=flip;$("fPrev").onclick=()=>mv(-1);$("fNext").onclick=()=>mv(1);
+$("fKnow").onclick=()=>{if(!order.length)return;known[order[fi]]=1;store.set("bio-known",known);if(onlyPend){build()}else mv(1)};
+$("fAgain").onclick=()=>{if(!order.length)return;delete known[order[fi]];store.set("bio-known",known);mv(1)};
+$("fShuf").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}fi=0;showCard()};
+$("fOnly").onclick=e=>{onlyPend=!onlyPend;e.target.setAttribute("aria-pressed",onlyPend);e.target.classList.toggle("pri",onlyPend);fi=0;build()};
+$("fReset").onclick=()=>{known={};store.set("bio-known",known);build()};
+document.addEventListener("keydown",e=>{if(view!=="flashcards"||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key===" "){e.preventDefault();flip()}else if(e.key==="ArrowRight")mv(1);else if(e.key==="ArrowLeft")mv(-1)});
+
+function show(v){if(!["explicacion","resumen","podcast","flashcards"].includes(v))v="explicacion";view=v;if(v!=="flashcards"&&unit<0)unit=0;if(v!=="podcast")stop();document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+v);renderUnits();render()}
+function render(){if(view==="explicacion")renderExp();else if(view==="resumen")renderSum();else if(view==="podcast"){pi=0;renderPod()}else{fi=0;build()}}
+document.querySelector(".tabs").onclick=e=>{const t=e.target.closest(".tab");if(t)location.hash=t.dataset.v};
+$("units").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;stop();unit=+b.dataset.u;store.set("bio-unit",Math.max(unit,0));renderUnits();render()};
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
