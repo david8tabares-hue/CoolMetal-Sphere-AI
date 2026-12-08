@@ -23,7 +23,7 @@ export const Activacion: React.FC<{ duracion: number }> = ({ duracion }) => {
   const tension = frame < DESPIERTA ? 0 : Easing.inOut(Easing.sin)(0.5 - 0.5 * Math.cos((t / PERIODO) * Math.PI * 2));
 
   return (
-    <Escena duracion={duracion}>
+    <Escena duracion={duracion} fundidoSalida={false}>
       <ZonaSegura gap={34} abajoExtra={ALTO_SUBTITULOS}>
         <InsigniaPaso numero={PASO.numero} inicio={2} />
         <TextoCinetico texto={PASO.titulo} resaltar={PASO.titulo} tamano={110} inicio={momento("activacion", "activación") - 4} />

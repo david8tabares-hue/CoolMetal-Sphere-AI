@@ -3,22 +3,33 @@
  "voz": "ElevenLabs (voz Silverio, lLu7VwiNjffLb7HZ3LFW, modelo eleven_v4). Tiempos por palabra devueltos por ElevenLabs.",
  "velocidad": "+10%",
  "fps": 30,
- "entrada": 0.3,
+ "entrada": 0.15,
+ "entradas": {
+  "gancho": 0,
+  "porque": 0.15,
+  "movilidad": 0.15,
+  "activacion": 0.15,
+  "regancho": 0,
+  "aproximacion": 0.15,
+  "cierre": 0.15
+ },
  "orden": [
   "gancho",
   "porque",
   "movilidad",
   "activacion",
+  "regancho",
   "aproximacion",
   "cierre"
  ],
  "duraciones": {
-  "gancho": 3.5,
-  "porque": 6.0,
-  "movilidad": 6.5,
-  "activacion": 7.5,
-  "aproximacion": 7.0,
-  "cierre": 7.5
+  "gancho": 3.0,
+  "porque": 5.5,
+  "movilidad": 6.0,
+  "activacion": 7.0,
+  "regancho": 3.0,
+  "aproximacion": 6.5,
+  "cierre": 7.0
  },
  "escenas": {
   "gancho0": {
@@ -697,6 +708,91 @@
     }
    ]
   },
+  "regancho": {
+   "texto": "El paso que casi todos se saltan.",
+   "audio": "audio/calentamiento/regancho.mp3",
+   "duracionAudio": 2.586,
+   "palabras": [
+    {
+     "texto": "El",
+     "inicio": 0,
+     "fin": 0.16
+    },
+    {
+     "texto": "paso",
+     "inicio": 0.24,
+     "fin": 0.48
+    },
+    {
+     "texto": "que",
+     "inicio": 0.56,
+     "fin": 0.72
+    },
+    {
+     "texto": "casi",
+     "inicio": 0.8,
+     "fin": 1.2
+    },
+    {
+     "texto": "todos",
+     "inicio": 1.36,
+     "fin": 1.68
+    },
+    {
+     "texto": "se",
+     "inicio": 1.76,
+     "fin": 1.84
+    },
+    {
+     "texto": "saltan.",
+     "inicio": 2,
+     "fin": 2.64
+    }
+   ],
+   "subtitulos": [
+    {
+     "inicio": 0,
+     "fin": 2.64,
+     "palabras": [
+      {
+       "texto": "El",
+       "inicio": 0,
+       "fin": 0.16
+      },
+      {
+       "texto": "paso",
+       "inicio": 0.24,
+       "fin": 0.48
+      },
+      {
+       "texto": "que",
+       "inicio": 0.56,
+       "fin": 0.72
+      },
+      {
+       "texto": "casi",
+       "inicio": 0.8,
+       "fin": 1.2
+      },
+      {
+       "texto": "todos",
+       "inicio": 1.36,
+       "fin": 1.68
+      },
+      {
+       "texto": "se",
+       "inicio": 1.76,
+       "fin": 1.84
+      },
+      {
+       "texto": "saltan.",
+       "inicio": 2,
+       "fin": 2.64
+      }
+     ]
+    }
+   ]
+  },
   "aproximacion": {
    "texto": "Paso tres: aproximación. Empieza con poco peso y súbelo poco a poco.",
    "audio": "audio/calentamiento/aproximacion.mp3",
@@ -994,18 +1090,21 @@
  },
  "musica": {
   "duracion": 38.0,
-  "drop": 3.5,
+  "drop": 3.0,
   "a": [
-   3.5,
-   9.5
+   3.0,
+   8.5
   ],
   "lleno": [
-   9.5,
-   30.5
+   8.5,
+   31.0
   ],
-  "ligero": null,
+  "ligero": [
+   21.5,
+   24.5
+  ],
   "final": [
-   30.5,
+   31.0,
    38.0
   ],
   "salida": "musica-calentamiento",

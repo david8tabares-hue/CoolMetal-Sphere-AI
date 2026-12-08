@@ -22,7 +22,7 @@ export const Porque: React.FC<{ duracion: number }> = ({ duracion }) => {
   const sacudida = useSacudida([TRES], 14);
 
   return (
-    <Escena duracion={duracion}>
+    <Escena duracion={duracion} fundidoSalida={false}>
       <div style={{ position: "absolute", inset: 0, transform: sacudida }}>
         <ZonaSegura gap={60} abajoExtra={ALTO_SUBTITULOS}>
           <TextoCinetico texto={PORQUE_TEXTO.titulo} resaltar={PORQUE_TEXTO.resaltar} tamano={84} inicio={4} />
@@ -47,7 +47,7 @@ export const Porque: React.FC<{ duracion: number }> = ({ duracion }) => {
                       background: COLORES.secundario,
                       boxShadow: `0 0 36px rgba(255,210,63,0.6)`,
                       opacity: Math.min(1, s * 2),
-                      transform: `scale(${s}) rotate(${(1 - s) * 90}deg)`,
+                      transform: `scale(${s * (1 + 0.05 * Math.max(0, Math.sin((frame - TRES - i * 5) / 5)))}) rotate(${(1 - s) * 90}deg)`,
                     }}
                   >
                     {n}

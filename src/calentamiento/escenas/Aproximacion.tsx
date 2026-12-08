@@ -1,7 +1,8 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { evolvePath } from "@remotion/paths";
-import { COLORES, PASOS, inicioVoz, momento, pistaVoz } from "../config";
+import { COLORES, PASOS, STICKERS, inicioVoz, momento, pistaVoz } from "../config";
+import { Sticker } from "../../serie/componentes/Sticker";
 import { Escena } from "../../serie/componentes/Escena";
 import { TextoCinetico } from "../../serie/componentes/TextoCinetico";
 import { ZonaSegura } from "../../serie/componentes/ZonaSegura";
@@ -27,7 +28,7 @@ export const Aproximacion: React.FC<{ duracion: number }> = ({ duracion }) => {
   const trazo = evolvePath(flecha, "M 40 250 C 240 230 480 150 700 30");
 
   return (
-    <Escena duracion={duracion}>
+    <Escena duracion={duracion} fundidoSalida={false}>
       <ZonaSegura gap={30} abajoExtra={ALTO_SUBTITULOS}>
         <InsigniaPaso numero={PASO.numero} inicio={2} />
         <TextoCinetico texto={PASO.titulo} resaltar={PASO.titulo} tamano={100} inicio={momento("aproximacion", "aproximación") - 4} />
@@ -50,7 +51,7 @@ export const Aproximacion: React.FC<{ duracion: number }> = ({ duracion }) => {
                         background: d % 2 ? COLORES.secundario : COLORES.primario,
                         boxShadow: `0 0 24px ${d % 2 ? "rgba(255,210,63,0.5)" : "rgba(255,90,31,0.5)"}`,
                         opacity: Math.min(1, s * 2),
-                        transform: `translateY(${(1 - s) * -260}px)`,
+                        transform: `translateY(${(1 - s) * -260 + Math.sin((frame + i * 7) / 10) * 3}px)`,
                       }}
                     />
                   );
@@ -69,6 +70,8 @@ export const Aproximacion: React.FC<{ duracion: number }> = ({ duracion }) => {
           <TextoCinetico texto={PASO.nota} resaltar="poco a poco" tamano={72} inicio={SUBELO} escalonado={4} />
         </div>
       </ZonaSegura>
+      <Sticker texto={STICKERS.aproximacion.texto} en={momento("aproximacion", STICKERS.aproximacion.palabra)} x={760} y={1215} giro={-6} hasta={SUBELO}
+        fondo={COLORES.alerta} color={COLORES.texto} />
       <Subtitulos bloques={pistaVoz("aproximacion").subtitulos} desde={inicioVoz("aproximacion")} />
     </Escena>
   );

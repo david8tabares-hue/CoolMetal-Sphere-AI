@@ -7,8 +7,11 @@ import {
   FRAMES_PUENTE_BUCLE,
   GANCHO_ACTIVO,
   ORDEN,
+  PROGRESO,
   RECURSOS,
+  STICKERS,
   VOLUMEN_VOZ,
+  momento,
   inicioVoz,
   pistaVoz,
   seg,
@@ -23,7 +26,10 @@ import { Porque, TRES } from "./escenas/Porque";
 import { Movilidad, ENTRADAS_ZONAS } from "./escenas/Movilidad";
 import { Activacion, ENTRADAS_OPCIONES } from "./escenas/Activacion";
 import { Aproximacion, ENTRADAS_SERIES } from "./escenas/Aproximacion";
-import { Cierre, CTA } from "./escenas/Cierre";
+import { Cierre, CTA, PREGUNTA } from "./escenas/Cierre";
+import { Regancho, IMPACTO_REGANCHO } from "./escenas/Regancho";
+import { CamaraViva } from "../serie/componentes/CamaraViva";
+import { ProgresoPasos } from "../serie/componentes/ProgresoPasos";
 
 export type CalentamientoProps = { indiceGancho: number };
 
@@ -39,8 +45,17 @@ const EFECTOS: [TipoEfecto, number][] = [
   ...pops("movilidad", ENTRADAS_ZONAS),
   ...pops("activacion", ENTRADAS_OPCIONES),
   ...pops("aproximacion", ENTRADAS_SERIES),
+  ["golpe", ESCENAS.regancho.desde + IMPACTO_REGANCHO],
+  // Stickers de retención: cada uno entra con un "pop".
+  ["pop", ESCENAS.gancho.desde + STICKERS.gancho.en],
+  ["pop", ESCENAS.movilidad.desde + momento("movilidad", STICKERS.movilidad.palabra)],
+  ["pop", ESCENAS.aproximacion.desde + momento("aproximacion", STICKERS.aproximacion.palabra)],
   ["golpe", ESCENAS.cierre.desde + CTA + 4],
+  ["pop", ESCENAS.cierre.desde + PREGUNTA],
 ];
+
+const FRAMES_BEAT = 15; // 120 BPM a 30 fps: la cámara late con la música
+const TRAMOS_PROGRESO = PROGRESO.pasos.map((p) => ({ desde: ESCENAS[p].desde, hasta: ESCENAS[p].desde + ESCENAS[p].duracion }));
 
 /** Tramos (frames globales) en los que habla la voz → la música baja (ducking). */
 const tramosVoz = (indiceGancho: number) =>
@@ -70,6 +85,7 @@ export const CalentamientoPrevio: React.FC<CalentamientoProps> = ({ indiceGancho
         </Sequence>
       ))}
 
+      <CamaraViva framesBeat={FRAMES_BEAT} desde={ESCENAS.porque.desde} hasta={DURACION_TOTAL_FRAMES - FRAMES_PUENTE_BUCLE}>
       <Sequence name="1 · Gancho" from={ESCENAS.gancho.desde} durationInFrames={ESCENAS.gancho.duracion}>
         <Gancho duracion={ESCENAS.gancho.duracion} indice={indiceGancho} />
       </Sequence>
@@ -82,12 +98,16 @@ export const CalentamientoPrevio: React.FC<CalentamientoProps> = ({ indiceGancho
       <Sequence name="4 · Activación" from={ESCENAS.activacion.desde} durationInFrames={ESCENAS.activacion.duracion}>
         <Activacion duracion={ESCENAS.activacion.duracion} />
       </Sequence>
-      <Sequence name="5 · Aproximación" from={ESCENAS.aproximacion.desde} durationInFrames={ESCENAS.aproximacion.duracion}>
+      <Sequence name="5 · Re-gancho" from={ESCENAS.regancho.desde} durationInFrames={ESCENAS.regancho.duracion}>
+        <Regancho duracion={ESCENAS.regancho.duracion} />
+      </Sequence>
+      <Sequence name="6 · Aproximación" from={ESCENAS.aproximacion.desde} durationInFrames={ESCENAS.aproximacion.duracion}>
         <Aproximacion duracion={ESCENAS.aproximacion.duracion} />
       </Sequence>
-      <Sequence name="6 · Cierre" from={ESCENAS.cierre.desde} durationInFrames={ESCENAS.cierre.duracion}>
+      <Sequence name="7 · Cierre" from={ESCENAS.cierre.desde} durationInFrames={ESCENAS.cierre.duracion}>
         <Cierre duracion={ESCENAS.cierre.duracion} />
       </Sequence>
+      </CamaraViva>
       <Sequence name="Puente de bucle" from={DURACION_TOTAL_FRAMES - FRAMES_PUENTE_BUCLE} durationInFrames={FRAMES_PUENTE_BUCLE}>
         <PuenteBucle duracion={FRAMES_PUENTE_BUCLE}>
           <Gancho duracion={ESCENAS.gancho.duracion} indice={indiceGancho} />
@@ -95,6 +115,7 @@ export const CalentamientoPrevio: React.FC<CalentamientoProps> = ({ indiceGancho
       </Sequence>
 
       <InsigniaSerie />
+      <ProgresoPasos tramos={TRAMOS_PROGRESO} aparece={ESCENAS.movilidad.desde} desaparece={ESCENAS.cierre.desde + 6} />
       {CORTES.map((c) => (
         <Sequence key={c} name="Barrido" from={c - FRAMES_BARRIDO / 2} durationInFrames={FRAMES_BARRIDO}>
           <Barrido duracion={FRAMES_BARRIDO} />

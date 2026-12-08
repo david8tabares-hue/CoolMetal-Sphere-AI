@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
-import { COLORES, GANCHOS } from "../config";
+import { COLORES, GANCHOS, STICKERS } from "../config";
+import { Sticker } from "../../serie/componentes/Sticker";
 import { Escena } from "../../serie/componentes/Escena";
 import { TextoCinetico } from "../../serie/componentes/TextoCinetico";
 import { ZonaSegura } from "../../serie/componentes/ZonaSegura";
@@ -41,6 +42,7 @@ export const Gancho: React.FC<{ duracion: number; indice: number }> = ({ duracio
         <Chispas en={IMPACTOS_GANCHO[0]} x={540} y={1150} semilla="gancho-calentamiento" fuerza={30}
           colores={[COLORES.cian, COLORES.texto, COLORES.secundario]} />
       </div>
+      <Sticker texto={STICKERS.gancho.texto} en={STICKERS.gancho.en} x={790} y={1190} giro={8} fondo={COLORES.secundario} />
       <Destello impactos={IMPACTOS_GANCHO} maximo={0.3} />
     </Escena>
   );

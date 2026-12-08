@@ -410,5 +410,42 @@
    "inicio": 4.08,
    "fin": 4.8
   }
+ ],
+ "regancho": [
+  {
+   "texto": "El",
+   "inicio": 0,
+   "fin": 0.16
+  },
+  {
+   "texto": "paso",
+   "inicio": 0.24,
+   "fin": 0.48
+  },
+  {
+   "texto": "que",
+   "inicio": 0.56,
+   "fin": 0.72
+  },
+  {
+   "texto": "casi",
+   "inicio": 0.8,
+   "fin": 1.2
+  },
+  {
+   "texto": "todos",
+   "inicio": 1.36,
+   "fin": 1.68
+  },
+  {
+   "texto": "se",
+   "inicio": 1.76,
+   "fin": 1.84
+  },
+  {
+   "texto": "saltan.",
+   "inicio": 2,
+   "fin": 2.64
+  }
  ]
 }

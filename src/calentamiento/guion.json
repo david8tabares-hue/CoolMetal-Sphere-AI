@@ -10,7 +10,9 @@
     "porque": "Calentar prepara a tu cuerpo para lo que viene. Hazlo en tres pasos.",
     "movilidad": "Paso uno: movilidad. Mueve con calma hombros, cadera y tobillos.",
     "activacion": "Paso dos: activación. Despierta los músculos que vas a usar, sin peso o con banda.",
+    "regancho": "El paso que casi todos se saltan.",
     "aproximacion": "Paso tres: aproximación. Empieza con poco peso y súbelo poco a poco.",
     "cierre": "Unos minutos bien usados valen más que una serie mal hecha. Guárdalo."
-  }
+  },
+  "_nota": "regancho reutiliza el audio de gancho2 con ElevenLabs (mismo texto, sin coste extra)."
 }

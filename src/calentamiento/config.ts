@@ -21,7 +21,7 @@ export const ALTO = 1920;
 export const seg = (segundos: number) => Math.round(segundos * FPS);
 
 // ── Escenas (duración = voz + margen, redondeada al beat de la música) ──
-export const ORDEN = ["gancho", "porque", "movilidad", "activacion", "aproximacion", "cierre"] as const;
+export const ORDEN = ["gancho", "porque", "movilidad", "activacion", "regancho", "aproximacion", "cierre"] as const;
 export type NombreEscena = (typeof ORDEN)[number];
 
 export const FRAMES_PUENTE_BUCLE = 12;
@@ -50,8 +50,8 @@ export const claveVoz = (escena: NombreEscena, indiceGancho = 0) =>
   escena === "gancho" ? `gancho${indiceGancho}` : escena;
 export const pistaVoz = (escena: NombreEscena, indiceGancho = 0): PistaVoz => PISTAS[claveVoz(escena, indiceGancho)];
 
-/** Frame (local de la escena) en el que empieza la voz. El gancho empieza en 0 por el bucle. */
-export const inicioVoz = (escena: NombreEscena) => (escena === "gancho" ? 0 : seg(VOZ.entrada));
+/** Frame (local de la escena) en el que empieza la voz. Gancho y re-gancho empiezan en 0 (golpe directo). */
+export const inicioVoz = (escena: NombreEscena) => seg((VOZ.entradas as Record<string, number>)[escena] ?? VOZ.entrada);
 
 const normalizar = (s: string) => s.toLowerCase().replace(/[¿¡?!.,:;]/g, "");
 /**
@@ -75,6 +75,23 @@ export const GANCHOS = [
   { texto: "El paso que casi todos se saltan", resaltar: "se saltan" },
 ] as const;
 export const GANCHO_ACTIVO = 0;
+
+/** Re-gancho a mitad de video (retención): misma frase que la voz. */
+export const REGANCHO = { texto: "El paso que casi todos se saltan", resaltar: "se saltan", aviso: "OJO" };
+
+/**
+ * Stickers de retención (texto ≥ 60 px). `escena` + `palabra` = aparece cuando la voz dice esa palabra;
+ * `en` = frame local fijo. Son frases de ánimo/curiosidad, no datos.
+ */
+export const STICKERS = {
+  gancho: { texto: "Mira el paso 3", en: 22 },
+  movilidad: { texto: "Sin prisa", palabra: "calma" },
+  aproximacion: { texto: "No te lo saltes", palabra: "empieza" },
+  cierre: { texto: "¿Cuál te saltabas tú?", palabra: "guárdalo" },
+} as const;
+
+/** Barra de progreso de los 3 pasos (visible de "movilidad" a "aproximación"): engancha hasta el final. */
+export const PROGRESO = { pasos: ["movilidad", "activacion", "aproximacion"] as const };
 
 export const PORQUE_TEXTO = { titulo: "Prepara tu cuerpo para lo que viene", resaltar: "tu cuerpo" };
 

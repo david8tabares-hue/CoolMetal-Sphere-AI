@@ -28,12 +28,15 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BEAT = 0.5
 BAR = 2.0
 FPS = 30
-ENTRADA = 0.3          # s de silencio al inicio de cada escena (el gancho empieza en 0 por el bucle)
-MARGEN = 0.6           # s tras la última palabra antes del corte
+ENTRADA = 0.15         # s de silencio al inicio de cada escena (gancho y re-gancho empiezan en 0)
+MARGEN = 0.35          # s tras la última palabra antes del corte (poco aire = ritmo ágil)
+MARGEN_REGANCHO = 0.2
 MIN_GANCHO = 3.0
 MARGEN_CIERRE = 1.5    # el cierre deja ver el CTA y el puente de bucle sin voz
 MAX_CARACTERES = 34    # por bloque de subtítulo (2 líneas a 60 px dentro de la zona segura)
-ORDEN = ["gancho", "porque", "movilidad", "activacion", "aproximacion", "cierre"]
+# "regancho": frase corta que reengancha a mitad de video, justo antes del último paso.
+ORDEN = ["gancho", "porque", "movilidad", "activacion", "regancho", "aproximacion", "cierre"]
+SIN_ENTRADA = ("gancho", "regancho")
 
 p = argparse.ArgumentParser()
 p.add_argument("--video", default="calentamiento")
@@ -58,8 +61,8 @@ async def sintetizar(nombre, texto, intentos=5):
     if args.motor == "elevenlabs":
         tiempos = json.load(open(os.path.join(carpeta_src, "palabras.elevenlabs.json"), encoding="utf-8"))
         return os.path.join(salida_audio, f"{nombre}.mp3"), [dict(w) for w in tiempos[nombre]]
-    import edge_tts
     """Pide la voz al servicio; reintenta si corta la conexión (fallo temporal habitual)."""
+    import edge_tts
     for n in range(intentos):
         try:
             return await _sintetizar(nombre, texto)
@@ -154,8 +157,8 @@ async def main():
     for nombre in ORDEN:
         claves = ganchos if nombre == "gancho" else [nombre]
         voz = max(escenas[k]["duracionAudio"] for k in claves)
-        entrada = 0 if nombre == "gancho" else ENTRADA
-        margen = MARGEN_CIERRE if nombre == "cierre" else MARGEN
+        entrada = 0 if nombre in SIN_ENTRADA else ENTRADA
+        margen = {"cierre": MARGEN_CIERRE, "regancho": MARGEN_REGANCHO}.get(nombre, MARGEN)
         d = math.ceil((entrada + voz + margen) / BEAT) * BEAT
         if nombre == "gancho":
             d = max(d, MIN_GANCHO)
@@ -170,7 +173,7 @@ async def main():
         t += duraciones[nombre]
     musica = dict(duracion=total, drop=duraciones["gancho"],
                   a=(inicios["porque"], inicios["movilidad"]),
-                  lleno=(inicios["movilidad"], inicios["cierre"]), ligero=None,
+                  lleno=(inicios["movilidad"], inicios["cierre"]), ligero=(inicios["regancho"], inicios["aproximacion"]),
                   final=(inicios["cierre"], total), salida=f"musica-{args.video}", efectos=False,
                   estilo=guion.get("estiloMusica", "house"))
 
@@ -179,7 +182,8 @@ async def main():
         voz_txt = tiempos["_fuente"]
     else:
         voz_txt = VOZ
-    datos = {"motor": args.motor, "voz": voz_txt, "velocidad": VELOCIDAD, "fps": FPS, "entrada": ENTRADA, "orden": ORDEN,
+    datos = {"motor": args.motor, "voz": voz_txt, "velocidad": VELOCIDAD, "fps": FPS, "entrada": ENTRADA,
+             "entradas": {n: 0 if n in SIN_ENTRADA else ENTRADA for n in ORDEN}, "orden": ORDEN,
              "duraciones": duraciones, "escenas": escenas, "musica": musica}
     ruta = os.path.join(carpeta_src, "voz.generated.json")
     with open(ruta, "w", encoding="utf-8") as f:

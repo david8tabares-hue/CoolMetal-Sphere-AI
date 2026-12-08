@@ -288,7 +288,7 @@ elif ESTILO == "lofi":
             ritmo = any(dentro(u, s) for s in (S_A, S_FULL, S_EJ, S_FIN))
             lleno = dentro(u, S_FULL) or dentro(u, S_FIN)
             hueco = S_FIN[0] - 2 * BEAT <= u < S_FIN[0]
-            if not ritmo or hueco:
+            if not ritmo or hueco or dentro(u, S_EJ):  # re-gancho: solo piano, la batería vuelve con fuerza
                 continue
             if paso in (0, 6) or (lleno and paso == 10 and b % 2):
                 poner("kick", K[: int(0.25 * SR)], u, 0.6)
@@ -378,6 +378,9 @@ if ESTILO == "lofi":  # transiciones discretas: subida suave y platillo bajo, si
     subida(0, S_A[0], 0.35)
     for u in (S_A[0], S_FIN[0]):
         poner("fx", CR, u, 0.15)
+    if PERFIL["ligero"]:
+        poner("fx", CR, S_EJ[1], 0.3)
+        poner("kick", K, S_EJ[1], 0.8)
     poner("fx", vinilo(N + COLA), 0, 1.0)
 else:
     subida(0, S_A[0])

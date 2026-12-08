@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { COLORES, PASOS, inicioVoz, momento, pistaVoz } from "../config";
+import { COLORES, PASOS, STICKERS, inicioVoz, momento, pistaVoz } from "../config";
+import { Sticker } from "../../serie/componentes/Sticker";
 import { Escena } from "../../serie/componentes/Escena";
 import { TextoCinetico } from "../../serie/componentes/TextoCinetico";
 import { ZonaSegura } from "../../serie/componentes/ZonaSegura";
@@ -17,7 +18,7 @@ export const Movilidad: React.FC<{ duracion: number }> = ({ duracion }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
-    <Escena duracion={duracion}>
+    <Escena duracion={duracion} fundidoSalida={false}>
       <ZonaSegura gap={34} abajoExtra={ALTO_SUBTITULOS}>
         <InsigniaPaso numero={PASO.numero} inicio={2} />
         <TextoCinetico texto={PASO.titulo} resaltar={PASO.titulo} tamano={110} inicio={momento("movilidad", "movilidad") - 4} />
@@ -39,7 +40,7 @@ export const Movilidad: React.FC<{ duracion: number }> = ({ duracion }) => {
                   border: `4px solid rgba(61,245,255,${0.25 + activa * 0.75})`,
                   boxShadow: `0 0 ${activa * 50}px rgba(61,245,255,0.6)`,
                   opacity: Math.min(1, s * 2),
-                  transform: `translateX(${(1 - s) * (i % 2 ? 300 : -300)}px)`,
+                  transform: `translateX(${(1 - s) * (i % 2 ? 300 : -300)}px) translateY(${Math.sin((frame + i * 9) / 11) * 5}px)`,
                 }}
               >
                 {/* Gira despacio y sin parar: "con calma". */}
@@ -50,6 +51,7 @@ export const Movilidad: React.FC<{ duracion: number }> = ({ duracion }) => {
           })}
         </div>
       </ZonaSegura>
+      <Sticker texto={STICKERS.movilidad.texto} en={momento("movilidad", STICKERS.movilidad.palabra)} x={760} y={1245} giro={-6} hasta={ENTRADAS_ZONAS[2]} fondo={COLORES.cian} />
       <Subtitulos bloques={pistaVoz("movilidad").subtitulos} desde={inicioVoz("movilidad")} />
     </Escena>
   );
