@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "the Mis Finanzas profile logo: three green bars rising, a white trend line going up to a green dot, on dark navy; the name Mis Finanzas; it replays its growth animation on tap", "asked": "animated profile picture: green bars and trend line on dark blue background", "theme": false, "build": "pet",
+ "things": ["bar chart", "trend line", "coin", "piggy bank", "ledger", "receipt"],
+ "ideas": [
+  {"name": "Logo medallion", "body": "the round navy medallion with three green bars and a white rising line ending in a green dot, dashed green ring", "holds": "bars and line are the logo itself; name beside it from medium on", "detail": "no numbers, no money values", "own": false, "ground": "#0B1120 #111A2E #22C55E #F8FAFC, dark twin same", "type": "default", "rows": "none", "fit": 5, "calm": false},
+  {"name": "Full bleed bars", "body": "bars fill the whole widget from the bottom edge, line crosses the width", "holds": "the logo fills the frame", "detail": "no ring", "own": false, "ground": "#0B1120 #22C55E #16A34A #F8FAFC", "type": "default", "rows": "none", "fit": 4, "calm": false},
+  {"name": "Green card", "body": "green ground, navy bars and line", "holds": "inverted logo", "detail": "no ring", "own": false, "ground": "#22C55E #0B1120 #F8FAFC, dark #15803D", "type": "rounded", "rows": "none", "fit": 3, "calm": false},
+  {"name": "Calm white", "body": "white card, ink text Mis Finanzas, small green chart icon", "holds": "name and icon", "detail": "no ring, no glow", "own": false, "ground": "#FFFFFF #0F172A #16A34A, dark #111A2E", "type": "default", "rows": "none", "fit": 2, "calm": true}
+ ]}
