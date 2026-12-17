@@ -1,0 +1,22 @@
+{
+  "name": "control-financiero",
+  "version": "1.0.0",
+  "description": "Control financiero personal con base de datos y Excel sincronizado",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.3",
+    "jszip": "^3.10.2",
+    "pg": "^8.23.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}
