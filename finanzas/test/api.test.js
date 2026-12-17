@@ -214,3 +214,31 @@ test('contraseña opcional (APP_PASSWORD)', async (t) => {
   const cookie = ok.headers.get('set-cookie').split(';')[0];
   assert.equal((await call('/movements', { headers: { cookie } })).status, 200);
 });
+
+test('resumen para el widget (y WIDGET_PUBLIC)', async (t) => {
+  const priv = await startServer({ password: 'secreta' });
+  t.after(priv.close);
+  assert.equal((await priv.call('/widget')).status, 401);
+
+  const pub = await startServer({ password: 'secreta', widgetPublic: true });
+  t.after(pub.close);
+  await pub.call('/login', { method: 'POST', body: { password: 'secreta' } });
+  assert.equal((await pub.call('/movements')).status, 401, 'el resto de la API sigue protegido');
+  const w0 = (await pub.call(`/widget?today=${TODAY}`));
+  assert.equal(w0.status, 200);
+  assert.equal(w0.data.status, 'sin_datos');
+});
+
+test('el widget refleja los movimientos', async (t) => {
+  const { call, close } = await startServer();
+  t.after(close);
+  await call('/movements', { method: 'POST', body: mov({ type: 'ingreso', amount: '1000', category: 'Salario', date: '2026-12-01' }) });
+  await call('/movements', { method: 'POST', body: mov({ amount: '250', category: 'Entretenimiento', date: '2026-12-03' }) });
+  const w = (await call(`/widget?today=${TODAY}`)).data;
+  assert.equal(w.balance, 75000);
+  assert.equal(w.month.expense, 25000);
+  assert.equal(w.topCategory.name, 'Entretenimiento');
+  assert.equal(w.status, 'positivo');
+  assert.equal(w.months.length, 1);
+  assert.ok(w.alert);
+});

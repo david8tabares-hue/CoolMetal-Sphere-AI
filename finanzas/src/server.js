@@ -17,6 +17,9 @@ const config = {
   dataDir: path.resolve(process.env.DATA_DIR || path.join(__dirname, '..', 'data')),
   databaseUrl: process.env.DATABASE_URL || '',
   password: process.env.APP_PASSWORD || '',
+  // El widget del iPhone no puede iniciar sesión. Con WIDGET_PUBLIC=true, /api/widget
+  // responde sin contraseña (solo el resumen; el resto de la API sigue protegido).
+  widgetPublic: /^(1|true|yes|si|sí)$/i.test(process.env.WIDGET_PUBLIC || ''),
   sessionSecret: process.env.SESSION_SECRET || '',
 };
 
@@ -118,6 +121,37 @@ async function createApp(options = {}) {
   api.get('/auth', (req, res) => res.json({ required: auth.enabled, authenticated: auth.isAuthed(req) }));
   api.post('/login', auth.login);
   api.post('/logout', auth.logout);
+
+  // Resumen compacto para el widget de la pantalla de inicio.
+  api.get('/widget', (req, res, next) => (cfg.widgetPublic ? next() : auth.require(req, res, next)), wrap(async (req, res) => {
+    const [all, settings] = await Promise.all([store.list(), store.getSettings()]);
+    const today = todayOf(req);
+    const s = analysis.summarize(all, today, catalog.moneyFormatter(settings.currency));
+    const top = s.monthCategories[0];
+    const pick = (lvl) => s.alerts.find((a) => a.level === lvl);
+    const alert = pick('critical') || pick('warning') || pick('good') || pick('info');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      currency: settings.currency,
+      locale: catalog.CURRENCY_LOCALES[settings.currency],
+      today,
+      status: s.totals.status,
+      balance: s.totals.balance,
+      income: s.totals.income,
+      expense: s.totals.expense,
+      expenseRatio: s.totals.expenseRatio,
+      count: s.totals.count,
+      month: {
+        key: s.month.key, label: s.month.label, income: s.month.income, expense: s.month.expense,
+        balance: s.month.balance, savings: s.month.savings, savingsRate: s.month.savingsRate, expenseRatio: s.month.expenseRatio,
+      },
+      previousMonthExpense: s.previousMonth.expense,
+      topCategory: top ? { name: top.category, total: top.total, share: top.share } : null,
+      categories: s.monthCategories.slice(0, 5).map((c) => ({ name: c.category, total: c.total, share: c.share })),
+      months: s.monthly.slice(-6).map((m) => ({ key: m.period, income: m.income, expense: m.expense, balance: m.balance })),
+      alert: alert ? { level: alert.level, title: alert.title, message: alert.message } : null,
+    });
+  }));
 
   api.use(auth.require);
 
