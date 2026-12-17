@@ -1,0 +1,24 @@
+{
+  "name": "Mis Finanzas · Control financiero personal",
+  "short_name": "Mis Finanzas",
+  "description": "Registra ingresos y gastos, consulta tu balance y descarga tu Excel actualizado.",
+  "lang": "es",
+  "id": "/",
+  "start_url": "/#dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f9",
+  "theme_color": "#0e7a3c",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuevo movimiento", "short_name": "Nuevo", "url": "/#nuevo", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Movimientos", "url": "/#historial", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Descargar Excel", "url": "/#excel", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

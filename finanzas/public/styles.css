@@ -328,7 +328,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ne
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
   .sidebar { display: none; }
-  .main { padding: 16px 14px 96px; }
+  .main { padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 96px calc(14px + env(safe-area-inset-left)); }
   .grid-2 { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }
   .topbar-actions .btn-primary { display: none; }
@@ -364,6 +364,11 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ne
   .kpi { padding: 12px 14px; }
   .row-2 { grid-template-columns: 1fr; }
   .topbar h1 { font-size: 1.2rem; }
+}
+/* Abierta desde la pantalla de inicio (sin barra del navegador) */
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+  .sidebar { padding-top: calc(20px + env(safe-area-inset-top)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

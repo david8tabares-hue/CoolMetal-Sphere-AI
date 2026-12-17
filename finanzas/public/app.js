@@ -124,6 +124,11 @@
     excel: ['Excel', 'Tu información organizada en un libro de Excel'],
   };
   function route() {
+    // Atajo de la app instalada (mantener pulsado el icono → "Nuevo movimiento").
+    if (location.hash === '#nuevo') {
+      history.replaceState(null, '', '#dashboard');
+      setTimeout(() => openForm(), 50);
+    }
     const view = (location.hash || '#dashboard').slice(1);
     state.view = VIEWS[view] ? view : 'dashboard';
     $$('.view').forEach((v) => { v.hidden = v.dataset.view !== state.view; });
@@ -667,6 +672,11 @@
 
     $('#app').hidden = false;
     route();
+  }
+
+  // App instalable: registra el service worker (necesario para "Instalar app" en Android).
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   }
 
   start().catch((err) => {

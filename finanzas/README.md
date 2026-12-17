@@ -14,6 +14,23 @@ siempre un **Excel actualizado** con todos tus movimientos.
 - **Importación** desde Excel: añade o reemplaza movimientos a partir de un `.xlsx` (por ejemplo, uno exportado y editado).
 - Modo claro y oscuro, diseño adaptable a móvil y contraseña opcional.
 
+## Agregar a la pantalla de inicio (app en el móvil)
+
+La app es instalable (PWA): se abre a pantalla completa, con su icono y sin la barra del navegador.
+
+- **iPhone / iPad (Safari)**: abre la URL de la app → botón *Compartir* (□↑) → **Agregar a inicio** → *Agregar*.
+- **Android (Chrome)**: abre la URL → menú ⋮ → **Instalar app** (o *Agregar a pantalla principal*).
+- **Ordenador (Chrome/Edge)**: icono de instalar en la barra de direcciones.
+
+Al mantener pulsado el icono aparecen accesos directos: *Nuevo movimiento*, *Movimientos* y *Descargar Excel*
+(en Android y escritorio).
+
+Notas:
+- La instalación completa requiere **HTTPS** (cualquier hosting como Render o Railway lo da). En `localhost` también funciona.
+- En iPhone, la app instalada guarda su sesión aparte de Safari: la primera vez pedirá la contraseña otra vez.
+- Tus datos nunca se guardan en el móvil: siempre se leen de la base de datos, así que ves lo mismo en todos tus dispositivos.
+  Sin conexión, la interfaz abre, pero no carga ni guarda movimientos hasta que vuelva la red.
+
 ## Arquitectura
 
 ```
