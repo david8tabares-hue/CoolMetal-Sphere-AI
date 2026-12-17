@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "balance (income minus expenses) with positive/break-even/red verdict; month income, month spending, % of income spent; top spending category; register income or expense with amount, category, payment method; undo/delete",
+  "asked": "modern, minimal, professional, like a banking app dashboard; green for income, red for expenses; light and dark mode",
+  "theme": false,
+  "build": "subs",
+  "things": ["bank card", "receipt slip", "wallet", "coin stack", "cash register display", "bank statement line"],
+  "ideas": [
+    {"name": "Bank card balance", "body": "a dark navy card shape at the top holding the balance in white, green or red verdict dot", "holds": "card shows balance and verdict; under it month in/out split bar green/red", "detail": "no chip, no logo, no shine", "own": false, "ground": "#F4F6FA, #0F1B3D, #1E7B34, #C62828; dark #0E1117", "type": "rounded", "rows": "category name left, signed amount right in green or red", "fit": 5},
+    {"name": "Receipt slip", "body": "a white paper slip with a zigzag bottom, monospaced totals line by line", "holds": "TOTAL line is the balance; lines for in, out, % spent", "detail": "no stains, no texture", "own": false, "ground": "#ECE8E1, #FFFFFF, #222222, #1E7B34; dark #1A1A1A", "type": "default", "rows": "dotted leader between label and amount", "fit": 3},
+    {"name": "Register display", "body": "a black display band with big green digits for the amount being entered, keys below", "holds": "display shows the draft amount; balance small above", "detail": "no LCD segments, no glow", "own": false, "ground": "#111418, #1C2128, #3DDC84, #FF6B6B; dark #111418", "type": "default", "rows": "keys as flat tiles", "fit": 3},
+    {"name": "Calm ledger", "body": "white card, black ink, gray labels, one blue accent for the balance bar", "holds": "balance big top left, a thin spent-of-income bar, month numbers below", "detail": "no shapes beyond the bar", "own": false, "ground": "#FFFFFF, #191919, #666666, #257DE0; dark #151820", "type": "default", "rows": "label gray, value ink", "fit": 4, "calm": true}
+  ]
+}

@@ -1,0 +1,6 @@
+# Archivos generados por el comprobador del widget
+*.svg
+kept/
+start.js
+index.html
+preview.json
