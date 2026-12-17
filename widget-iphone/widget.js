@@ -11,7 +11,9 @@ const SHORT = {
 };
 const METHODS = ["Efectivo", "Transferencia", "Tarjeta", "Otro"];
 const METHOD_ICONS = ["money", "arrows-left-right", "credit-card", "dots-three"];
-const STEPS = [5, 10, 20, 50, 100, 500];
+// Importes en centavos: enteros y, con el botón 0,01, decimales
+const STEPS = [500, 1000, 2000, 5000, 10000, 50000];
+const DEC_STEPS = [1, 5, 10, 25, 50, 100];
 const MERGE_MS = 45000; // toques seguidos en el mismo concepto suman al mismo movimiento
 const MAX_LOG = 1500;
 
@@ -40,9 +42,11 @@ const MINE = { privacy: true, monospacedDigit: true };
 
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const money = (ctx, cents, sign) => {
-  const v = new Intl.NumberFormat(ctx.locale, { style: "currency", currency: CUR, maximumFractionDigits: 0, notation: Math.abs(cents) >= 1e7 ? "compact" : "standard" }).format(Math.abs(cents) / 100);
+  const dec = Math.abs(cents) % 100 !== 0 && Math.abs(cents) < 1e7 ? 2 : 0;
+  const v = new Intl.NumberFormat(ctx.locale, { style: "currency", currency: CUR, minimumFractionDigits: dec, maximumFractionDigits: dec, notation: Math.abs(cents) >= 1e7 ? "compact" : "standard" }).format(Math.abs(cents) / 100);
   return (cents < 0 ? "−" : sign && cents > 0 ? "+" : "") + v;
 };
+const amountLabel = (ctx, c) => new Intl.NumberFormat(ctx.locale, { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(c / 100);
 const pct = r => Math.round(r * 100) + " %";
 
 function stats(ctx) {
@@ -98,29 +102,31 @@ function monthBlock(ctx, st, w) {
       Rectangle({ fill: share >= 1 ? RED : share >= 0.8 ? P("#B45309", "#F2B33D") : GREEN, width: Math.max(0, w * share), height: 8, privacy: true })));
 }
 
-const quiet = (label, action, args, o = {}) => Button({ action, args }, Text(label, { font: 15, weight: "semibold", color: INK, lineLimit: 1, minScale: 0.8, height: 32, maxWidth: "infinity", border: { color: LINE, width: 1 }, cornerRadius: 10, ...o }));
 const typeColor = d => (d.k === "i" ? GREEN : RED);
 
-// Controles del concepto: tipo, categoría y método (compact: tipo con icono y Deshacer)
+// Controles del concepto: tipo, categoría, decimales y método (compact: tipo con icono)
 function conceptRow(ctx, w, compact) {
-  const d = ctx.state.draft, cat = SHORT[d.k][d.g], last = ctx.state.log[ctx.state.log.length - 1];
+  const d = ctx.state.draft, cat = SHORT[d.k][d.g];
   const typeBtn = compact
     ? Button({ action: "flip" }, Icon(d.k === "i" ? "arrow-up" : "arrow-down", { font: 17, weight: "bold", color: typeColor(d), width: 32, height: 32, border: { color: LINE, width: 1 }, cornerRadius: 10, label: d.k === "i" ? "Tipo: ingreso" : "Tipo: gasto" }))
     : Button({ action: "flip" }, HStack({ spacing: 6, height: 32, width: 106, padding: { leading: 10, trailing: 14 }, border: { color: LINE, width: 1 }, cornerRadius: 10 },
       Icon(d.k === "i" ? "arrow-up" : "arrow-down", { font: 17, weight: "bold", color: typeColor(d) }),
       Text(d.k === "i" ? "Ingreso" : "Gasto", { font: 15, weight: "semibold", color: typeColor(d), lineLimit: 1, fixedSize: true })));
+  const dec = !!d.dec, DEEP = P("#0F1B3D", "#3B5BBF");
+  const decBtn = Button({ action: "dec" }, Text(amountLabel(ctx, 1), { font: 13, weight: dec ? "bold" : "semibold", color: dec ? ON : INK, lineLimit: 1, width: compact ? 38 : 44, height: 32, textAlign: "center", minScale: 0.9, background: dec ? DEEP : { color: INK, opacity: 0 }, border: { color: dec ? DEEP : LINE, width: 1 }, cornerRadius: 10, label: dec ? "Decimales activados" : "Decimales desactivados" }));
   return HStack({ spacing: 8, width: w },
     typeBtn,
-    Button({ action: "cat" }, Text(cat, { font: 13, weight: "semibold", color: INK, lineLimit: 1, textAlign: "center", height: 32, maxWidth: "infinity", padding: { horizontal: 6 }, border: { color: LINE, width: 1 }, cornerRadius: 10 })),
+    Button({ action: "cat" }, Text(cat, { font: 13, weight: "semibold", color: INK, lineLimit: 1, minScale: 0.8, textAlign: "center", height: 32, maxWidth: "infinity", padding: { horizontal: 4 }, border: { color: LINE, width: 1 }, cornerRadius: 10 })),
+    decBtn,
     compact ? null : Button({ action: "method" }, Icon(METHOD_ICONS[d.m], { font: 17, color: INK, width: 32, height: 32, border: { color: LINE, width: 1 }, cornerRadius: 10, label: "Método de pago: " + METHODS[d.m] })));
 }
 
 // Botones de importe: cada toque registra (o suma al último toque reciente)
-function amountGrid(ctx, w, steps, perRow) {
-  const d = ctx.state.draft, rows = [];
+function amountGrid(ctx, w, whole, perRow) {
+  const d = ctx.state.draft, rows = [], steps = d.dec ? DEC_STEPS : whole;
   for (let i = 0; i < steps.length; i += perRow) rows.push(steps.slice(i, i + perRow));
   return VStack({ spacing: 8, width: w }, rows.map(r => HStack({ spacing: 8, width: w },
-    r.map(n => Button({ action: "add", args: { n } }, Text((d.k === "i" ? "+" : "−") + n, { font: 13, weight: "semibold", color: typeColor(d), height: 32, maxWidth: "infinity", lineLimit: 1, minScale: 0.8, background: { color: d.k === "i" ? "#1E7B34" : "#C62828", opacity: 0.1 }, cornerRadius: 10, label: (d.k === "i" ? "Ingreso de " : "Gasto de ") + n }))))));
+    r.map(c => Button({ action: "add", args: { c } }, Text((d.k === "i" ? "+" : "−") + amountLabel(ctx, c), { font: 13, weight: "semibold", color: typeColor(d), height: 32, maxWidth: "infinity", lineLimit: 1, minScale: 0.8, background: { color: d.k === "i" ? "#1E7B34" : "#C62828", opacity: 0.1 }, cornerRadius: 10, label: (d.k === "i" ? "Ingreso de " : "Gasto de ") + amountLabel(ctx, c) }))))));
 }
 
 function lastRow(ctx, w) {
@@ -150,7 +156,7 @@ function catBlock(ctx, st, w) {
     rows.length ? rows.map(r => HStack({ spacing: 8, width: w },
       t(CATS.e[r.g], 13, "regular", { color: GRAY, width: 110 }),
       ZStack({ align: "leading", width: w - 200, height: 8, clip: "capsule" }, Rectangle({ fill: TRACK, width: w - 200, height: 8 }), Rectangle({ fill: RED, width: Math.max(4, (w - 200) * r.c / max), height: 8, privacy: true })),
-      t(money(ctx, r.c), 13, "semibold", { width: 74, textAlign: "trailing", frameAlign: "trailing", ...MINE })))
+      t(money(ctx, r.c), 13, "semibold", { width: 74, textAlign: "trailing", frameAlign: "trailing", minScale: 0.85, ...MINE })))
       : t("Aún no hay gastos este mes", 13, "regular", { color: GRAY }));
 }
 
@@ -159,7 +165,7 @@ widget = {
   initialState: { log: [], next: 1, base: null, draft: { k: "e", g: 0, m: 0 } },
   refreshMinutes: 720,
   timeline(ctx) { return midnights(ctx.now); },
-  leftOut: { small: ["add", "flip", "cat", "method", "undo", "del"], medium: ["method", "undo", "del"], large: ["del"] },
+  leftOut: { small: ["add", "flip", "cat", "dec", "method", "undo", "del"], medium: ["method", "undo", "del"], large: ["del"] },
   render(ctx) {
     const f = ctx.family, W = ctx.width, H = ctx.height, st = stats(ctx);
     const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: P("#0F1B3D", "#8FB3FF"), color: INK, lineGap: 3, padding: 4, ...FULL };
@@ -201,9 +207,11 @@ widget = {
   actions: {
     async flip(ctx) { const d = ctx.state.draft; d.k = d.k === "i" ? "e" : "i"; d.g = 0; },
     async cat(ctx) { const d = ctx.state.draft; d.g = (d.g + 1) % CATS[d.k].length; },
+    async dec(ctx) { const d = ctx.state.draft; d.dec = !d.dec; },
     async method(ctx) { const d = ctx.state.draft; d.m = (d.m + 1) % METHODS.length; },
     async add(ctx, args) {
-      const s = ctx.state, d = s.draft, n = Math.round(Number(args?.n) || 0) * 100, day = dayOf(ctx.now, ctx.timeZone);
+      const s = ctx.state, d = s.draft, day = dayOf(ctx.now, ctx.timeZone);
+      const n = args?.c !== undefined ? Math.round(Number(args.c) || 0) : Math.round(Number(args?.n) || 0) * 100;
       if (!(n > 0)) return;
       const last = s.log[s.log.length - 1];
       if (last && last.k === d.k && last.g === d.g && last.m === d.m && last.d === day && ctx.now - last.at < MERGE_MS) { last.c += n; last.at = ctx.now; return; }
