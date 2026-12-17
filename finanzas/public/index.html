@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mis finanzas · Control financiero personal</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    // Tema antes de pintar para evitar parpadeo
+    (function () {
+      var t = localStorage.getItem('fin-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
+    })();
+  </script>
+</head>
+<body>
+  <main class="widget" id="widget" aria-live="polite">
+    <!-- Cabecera -->
+    <header class="w-head">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 17h3v4H3zm5-5h3v9H8zm5 3h3v6h-3zm5-8h3v14h-3zM3 12l5-5 5 4 7-8 1.4 1.4L13 13.8l-5-4-3.6 3.6z"/></svg>
+        </span>
+        <div>
+          <h1>Mis finanzas</h1>
+          <p class="sub" id="syncLabel">Conectando…</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" id="themeBtn" type="button" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro">
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+        <button class="icon-btn" id="logoutBtn" type="button" title="Cerrar sesión" aria-label="Cerrar sesión" hidden>
+          <svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pantalla de acceso -->
+    <section class="login" id="login" hidden>
+      <form id="loginForm" class="card login-card">
+        <h2>Acceso protegido</h2>
+        <p class="muted">Introduce la contraseña configurada en el servidor.</p>
+        <label class="field"><span>Contraseña</span><input type="password" id="loginPass" autocomplete="current-password" required></label>
+        <p class="error" id="loginError" hidden></p>
+        <button class="btn primary block" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <div class="w-body" id="app" hidden>
+      <!-- ===================== RESUMEN ===================== -->
+      <section class="view" id="view-resumen" data-view="resumen">
+        <article class="hero" id="hero">
+          <div class="hero-top">
+            <span class="hero-label">Balance actual</span>
+            <span class="pill" id="statusPill">—</span>
+          </div>
+          <div class="hero-amount" id="kBalance">—</div>
+          <div class="hero-meta">
+            <span>Saldo disponible <strong id="kAvailable">—</strong></span>
+            <span class="hint" id="kAvailableHint"></span>
+          </div>
+        </article>
+
+        <div class="kpis">
+          <article class="kpi inc"><span class="k-label"><i class="dot"></i>Ingresos totales</span><strong id="kIncome">—</strong></article>
+          <article class="kpi exp"><span class="k-label"><i class="dot"></i>Egresos totales</span><strong id="kExpense">—</strong></article>
+          <article class="kpi inc"><span class="k-label"><i class="dot"></i>Ingresos del mes</span><strong id="kMonthIncome">—</strong><small id="kMonthName"></small></article>
+          <article class="kpi exp"><span class="k-label"><i class="dot"></i>Gastos del mes</span><strong id="kMonthExpense">—</strong><small id="kMonthDelta"></small></article>
+        </div>
+
+        <article class="card meter-card">
+          <div class="row-between">
+            <span class="k-label">Porcentaje de gastos sobre ingresos</span>
+            <strong id="kRatio">—</strong>
+          </div>
+          <div class="meter" role="meter" aria-label="Porcentaje de gastos sobre ingresos" aria-valuemin="0" aria-valuemax="100" id="ratioMeter"><span id="ratioBar"></span></div>
+          <div class="row-between small muted">
+            <span>Este mes: <strong id="kMonthRatio">—</strong></span>
+            <span>Ahorro total: <strong id="kSavings">—</strong></span>
+          </div>
+        </article>
+
+        <section class="block">
+          <h2 class="block-title">Análisis inteligente</h2>
+          <ul class="alerts" id="alerts"></ul>
+        </section>
+
+        <section class="block">
+          <div class="row-between">
+            <h2 class="block-title">Últimos movimientos</h2>
+            <button class="link-btn" type="button" data-goto="historial">Ver todos</button>
+          </div>
+          <ul class="mov-list" id="recentList"></ul>
+        </section>
+      </section>
+
+      <!-- ===================== GRÁFICOS ===================== -->
+      <section class="view" id="view-graficos" data-view="graficos" hidden>
+        <div class="filters-row">
+          <div class="seg" role="tablist" aria-label="Agrupar por" id="granSeg">
+            <button type="button" data-gran="dia">Día</button>
+            <button type="button" data-gran="semana">Semana</button>
+            <button type="button" data-gran="mes" class="on">Mes</button>
+            <button type="button" data-gran="anio">Año</button>
+          </div>
+        </div>
+        <div class="filters-row dates">
+          <label class="field compact"><span>Desde</span><input type="date" id="chFrom"></label>
+          <label class="field compact"><span>Hasta</span><input type="date" id="chTo"></label>
+        </div>
+        <p class="muted small" id="chRangeInfo"></p>
+
+        <article class="card chart-card">
+          <h3>Ingresos frente a egresos</h3>
+          <div class="legend"><span><i class="sw inc"></i>Ingresos</span><span><i class="sw exp"></i>Egresos</span></div>
+          <div class="chart-box"><canvas id="chIncExp"></canvas></div>
+          <details class="data-table"><summary>Ver datos</summary><div id="tIncExp"></div></details>
+        </article>
+        <article class="card chart-card">
+          <h3>Evolución del balance</h3>
+          <div class="chart-box"><canvas id="chBalance"></canvas></div>
+          <details class="data-table"><summary>Ver datos</summary><div id="tBalance"></div></details>
+        </article>
+        <article class="card chart-card">
+          <h3>Distribución de gastos por categoría</h3>
+          <div class="chart-box tall" id="catBox"><canvas id="chCats"></canvas></div>
+          <details class="data-table"><summary>Ver datos</summary><div id="tCats"></div></details>
+        </article>
+        <article class="card chart-card">
+          <h3>Comparación de gastos entre periodos</h3>
+          <p class="muted small" id="cmpInfo"></p>
+          <div class="legend"><span><i class="sw prev"></i><span id="cmpPrevLabel">Anterior</span></span><span><i class="sw exp"></i><span id="cmpCurLabel">Actual</span></span></div>
+          <div class="chart-box tall" id="cmpBox"><canvas id="chCompare"></canvas></div>
+          <details class="data-table"><summary>Ver datos</summary><div id="tCompare"></div></details>
+        </article>
+        <article class="card chart-card">
+          <h3>Evolución del ahorro</h3>
+          <p class="muted small">Ingresos menos egresos de cada periodo.</p>
+          <div class="chart-box"><canvas id="chSavings"></canvas></div>
+          <details class="data-table"><summary>Ver datos</summary><div id="tSavings"></div></details>
+        </article>
+      </section>
+
+      <!-- ===================== HISTORIAL ===================== -->
+      <section class="view" id="view-historial" data-view="historial" hidden>
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="search" id="fSearch" placeholder="Buscar por descripción…" aria-label="Buscar por descripción">
+        </div>
+        <div class="filters-grid">
+          <label class="field compact"><span>Tipo</span>
+            <select id="fType"><option value="">Todos</option><option value="ingreso">Ingresos</option><option value="egreso">Egresos</option></select>
+          </label>
+          <label class="field compact"><span>Categoría</span><select id="fCategory"></select></label>
+          <label class="field compact"><span>Desde</span><input type="date" id="fFrom"></label>
+          <label class="field compact"><span>Hasta</span><input type="date" id="fTo"></label>
+          <label class="field compact span2"><span>Ordenar por</span>
+            <select id="fSort">
+              <option value="date-desc">Fecha (más reciente)</option>
+              <option value="date-asc">Fecha (más antigua)</option>
+              <option value="amount-desc">Cantidad (mayor)</option>
+              <option value="amount-asc">Cantidad (menor)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-between small">
+          <span class="muted" id="fCount"></span>
+          <button class="link-btn" type="button" id="fClear">Limpiar filtros</button>
+        </div>
+        <div class="filter-totals" id="fTotals"></div>
+        <ul class="mov-list" id="histList"></ul>
+      </section>
+
+      <!-- ===================== EXCEL ===================== -->
+      <section class="view" id="view-excel" data-view="excel" hidden>
+        <article class="card excel-card">
+          <div class="excel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8l8 8M16 8l-8 8"/></svg>
+          </div>
+          <h2>Archivo Excel sincronizado</h2>
+          <p class="muted small">Cada vez que guardas, editas o eliminas un movimiento, el servidor regenera el archivo <code id="xFile">finanzas.xlsx</code> desde la base de datos.</p>
+          <dl class="excel-stats">
+            <div><dt>Estado</dt><dd id="xState">—</dd></div>
+            <div><dt>Última actualización</dt><dd id="xTime">—</dd></div>
+            <div><dt>Movimientos</dt><dd id="xRows">—</dd></div>
+            <div><dt>Gráficos</dt><dd id="xCharts">—</dd></div>
+          </dl>
+          <button class="btn primary block" type="button" id="xDownload">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Descargar Excel actualizado
+          </button>
+          <ul class="sheet-list small">
+            <li><strong>Movimientos</strong> · historial completo con balance acumulado</li>
+            <li><strong>Resumen mensual</strong> · ingresos, egresos, balance y % de ahorro</li>
+            <li><strong>Categorías</strong> · gasto por categoría y por mes</li>
+            <li><strong>Dashboard</strong> · indicadores, alertas y 4 gráficos nativos</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Ajustes</h3>
+          <label class="field"><span>Moneda</span><select id="sCurrency"></select></label>
+          <p class="muted small">Base de datos: <strong id="sEngine">—</strong></p>
+        </article>
+
+        <article class="card">
+          <h3>Usar como widget</h3>
+          <p class="muted small">Instálalo en el móvil desde el menú del navegador («Añadir a pantalla de inicio») o incrústalo en otra página:</p>
+          <pre class="code" id="embedCode"></pre>
+          <button class="btn ghost block" type="button" id="copyEmbed">Copiar código</button>
+        </article>
+      </section>
+    </div>
+
+    <!-- Botón flotante -->
+    <button class="fab" id="fab" type="button" aria-label="Registrar movimiento" title="Registrar movimiento" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <!-- Navegación -->
+    <nav class="tabs" id="tabs" hidden>
+      <button type="button" data-tab="resumen" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Resumen</span></button>
+      <button type="button" data-tab="graficos"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Gráficos</span></button>
+      <button type="button" data-tab="historial"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Historial</span></button>
+      <button type="button" data-tab="excel"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Excel</span></button>
+    </nav>
+
+    <!-- Formulario -->
+    <dialog class="sheet" id="formDlg" aria-labelledby="formTitle">
+      <form id="movForm" novalidate>
+        <div class="sheet-head">
+          <h2 id="formTitle">Nuevo movimiento</h2>
+          <button class="icon-btn" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="seg type-seg" role="radiogroup" aria-label="Tipo de movimiento">
+          <label><input type="radio" name="type" value="ingreso"><span>Ingreso</span></label>
+          <label><input type="radio" name="type" value="egreso" checked><span>Egreso</span></label>
+        </div>
+        <label class="field amount-field"><span>Cantidad</span>
+          <div class="amount-wrap"><span id="curSymbol">$</span><input name="amount" id="mAmount" inputmode="decimal" autocomplete="off" placeholder="0,00" required></div>
+          <em class="ferr" data-err="amount"></em>
+        </label>
+        <div class="grid2">
+          <label class="field"><span>Categoría</span><select name="category" id="mCategory" required></select><em class="ferr" data-err="category"></em></label>
+          <label class="field"><span>Fecha</span><input type="date" name="date" id="mDate" required><em class="ferr" data-err="date"></em></label>
+        </div>
+        <label class="field"><span>Descripción o motivo</span><input name="description" id="mDesc" maxlength="300" placeholder="Ej. Supermercado, nómina de diciembre…"><em class="ferr" data-err="description"></em></label>
+        <fieldset class="field">
+          <legend>Método de pago</legend>
+          <div class="chips" id="mMethods"></div>
+          <em class="ferr" data-err="method"></em>
+        </fieldset>
+        <p class="error" id="formError" hidden></p>
+        <div class="sheet-actions">
+          <button class="btn danger" type="button" id="mDelete" hidden>Eliminar</button>
+          <button class="btn ghost" type="button" data-close>Cancelar</button>
+          <button class="btn primary" type="submit" id="mSave">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmación -->
+    <dialog class="sheet confirm" id="confirmDlg">
+      <form method="dialog">
+        <h2>¿Eliminar movimiento?</h2>
+        <p class="muted" id="confirmText"></p>
+        <div class="sheet-actions">
+          <button class="btn ghost" value="cancel">Cancelar</button>
+          <button class="btn danger" value="ok">Eliminar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toasts" id="toasts" role="status"></div>
+  </main>
+
+  <script src="/vendor/chart.umd.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
